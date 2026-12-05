@@ -123,6 +123,8 @@ dialog.picker-modal::backdrop { background: rgba(10,15,13,.55); backdrop-filter:
 .card .bd > .btn { width: 100%; margin-top: 8px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease; }
 .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(16,20,18,.09); }
+.card-click { cursor: pointer; }
+.card-click:hover h3 { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1160px) {
   .site-nav { gap: 14px; padding: 0 20px; }

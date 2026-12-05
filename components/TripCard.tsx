@@ -16,7 +16,17 @@ export function TripCard({ trip }: { trip: Trip }) {
   const soldOut = trip.seats_left <= 0;
 
   return (
-    <article className="card">
+    // The whole card opens the trip: big target for novice/elderly users (Fitts's law).
+    // Keyboard and screen-reader users still use the real buttons inside, so the card
+    // itself is not a focusable "button" (no nested interactive elements).
+    <article
+      className="card card-click"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("button, a")) return; // inner controls handle themselves
+        if (window.getSelection()?.toString()) return; // don't hijack text selection
+        openTrip(trip);
+      }}
+    >
       <div className="cv">
         {trip.image_url ? <img src={trip.image_url} alt={tr(trip.title)} loading="lazy" /> : null}
         <span className="tag">
