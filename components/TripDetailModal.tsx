@@ -26,7 +26,7 @@ export function TripDetailModal({
   trip, options, instanceKey, onClose,
 }: { trip: Trip | null; options?: OpenTripOptions; instanceKey?: string; onClose: () => void }) {
   return (
-    <Dialog open={trip !== null} onClose={onClose} className="dg" labelledBy="tripTitle">
+    <Dialog open={trip !== null} onClose={onClose} className="dg trip-dg" labelledBy="tripTitle">
       {trip ? <TripDetailBody key={instanceKey || trip.id} trip={trip} options={options} onClose={onClose} /> : null}
     </Dialog>
   );

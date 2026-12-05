@@ -332,6 +332,8 @@ html[data-text="3"] { font-size: 137.5%; }      /* 22px */
 .form { max-width: 28.75rem; }
 dialog.dg { width: min(35rem, 92vw); }
 dialog.picker-modal { width: min(47.5rem, 94vw); }
+dialog.dg.trip-dg { width: min(50rem, 94vw); }
+dialog.trip-dg .dl .cv { height: 260px; }
 
 /* Hero: grows taller instead of clipping; the "next hike" card moves below the text */
 html:is([data-text="2"], [data-text="3"]) .hero { height: auto; min-height: calc(100svh - 76px); flex-direction: column; align-items: stretch; justify-content: center; padding: 24px 0; }
