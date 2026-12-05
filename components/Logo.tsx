@@ -1,20 +1,18 @@
 type Props = { size?: number; className?: string; title?: string };
 
-/** Circular mountain emblem from the reference design. */
+/** The club's circular emblem (public/logo-*.png, cropped from the original artwork). */
 export function LogoMark({ size = 46, className = "lg", title }: Props) {
   return (
-    <svg
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       className={className}
-      viewBox="0 0 100 100"
+      src={size > 96 ? "/logo-512.png" : "/logo-192.png"}
+      srcSet={size > 96 ? undefined : "/logo-192.png 1x, /logo-512.png 3x"}
       width={size}
       height={size}
-      role={title ? "img" : undefined}
-      aria-label={title}
+      alt={title ?? ""}
       aria-hidden={title ? undefined : true}
-    >
-      <circle cx="50" cy="50" r="46" fill="#F6F7F5" stroke="#1F4D3F" strokeWidth="7" />
-      <path d="M12 68 L38 34 L54 55 L67 41 L88 68 A44 44 0 0 1 12 68 Z" fill="#1F4D3F" />
-      <path d="M38 34 L45 45 L39 50 L33 43 Z" fill="#F6F7F5" />
-    </svg>
+      decoding="async"
+    />
   );
 }

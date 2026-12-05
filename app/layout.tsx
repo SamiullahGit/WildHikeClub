@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: { default: "WILD Hike Club", template: "%s · WILD Hike Club" },
   description:
     "Guided weekend day hikes in Margalla & Galiyat and small-group expeditions across Hunza, Skardu, and Nanga Parbat. Islamabad · Lahore · Faisalabad.",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: [{ url: "/logo-64.png", sizes: "64x64", type: "image/png" }, { url: "/logo-192.png", sizes: "192x192", type: "image/png" }], apple: "/logo-192.png" },
 };
 
 export const viewport: Viewport = {
