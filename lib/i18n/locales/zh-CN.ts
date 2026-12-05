@@ -9,6 +9,8 @@ const dict: Dict = {
   "nav.about": "关于我们",
   "nav.plan": "规划行程",
   "nav.login": "登录",
+  "nav.accountShort": "账户",
+  "nav.loginOrSignup": "登录 / 注册",
   "nav.account": "我的账户",
   "nav.menu": "菜单",
   "nav.region": "地区",

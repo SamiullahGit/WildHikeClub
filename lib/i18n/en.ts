@@ -9,6 +9,8 @@ const en = {
   "nav.about": "About us",
   "nav.plan": "Plan a trip",
   "nav.login": "Log in",
+  "nav.accountShort": "Account",
+  "nav.loginOrSignup": "Log in / Sign up",
   "nav.account": "My account",
   "nav.menu": "Menu",
   "nav.region": "Region",

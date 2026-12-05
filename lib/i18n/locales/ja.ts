@@ -9,6 +9,8 @@ const dict: Dict = {
   "nav.about": "私たちについて",
   "nav.plan": "旅を計画する",
   "nav.login": "ログイン",
+  "nav.accountShort": "アカウント",
+  "nav.loginOrSignup": "ログイン / 新規登録",
   "nav.account": "マイアカウント",
   "nav.menu": "メニュー",
   "nav.region": "地域",

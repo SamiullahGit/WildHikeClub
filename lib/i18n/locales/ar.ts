@@ -8,6 +8,8 @@ const dict: Dict = {
   "nav.about": "من نحن",
   "nav.plan": "خطط لرحلتك",
   "nav.login": "تسجيل الدخول",
+  "nav.accountShort": "الحساب",
+  "nav.loginOrSignup": "تسجيل الدخول / إنشاء حساب",
   "nav.account": "حسابي",
   "nav.menu": "القائمة",
   "nav.region": "المنطقة",

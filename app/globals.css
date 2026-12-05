@@ -72,6 +72,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .plan-link svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 .login-link { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font: 700 0.875rem "DM Sans", sans-serif; text-decoration: none; transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease; }
+.login-link { gap: 7px; padding: 0 16px 0 13px; }
+.login-link svg { width: 19px; height: 19px; flex-shrink: 0; }
 .login-link:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, transparent); color: var(--brand); transform: translateY(-1px); }
 
 .mb { display: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; transition: border-color .16s ease, background .16s ease; }

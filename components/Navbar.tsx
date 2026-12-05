@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Menu, X } from "lucide-react";
+import { CircleUserRound, Compass, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -72,7 +72,7 @@ export function Navbar() {
               </Link>
             ) : (
               <Link href="/login" className={isActive("/login") ? "on" : undefined}>
-                {t("nav.login")}
+                {t("nav.loginOrSignup")}
               </Link>
             )}
           </li>
@@ -141,8 +141,9 @@ export function Navbar() {
           {user ? (
             <AccountMenu />
           ) : (
-            <Link className="login-link" href="/login">
-              {t("nav.login")}
+            <Link className="login-link" href="/login" aria-label={t("nav.loginOrSignup")} title={t("nav.loginOrSignup")}>
+              <CircleUserRound aria-hidden />
+              <span>{t("nav.accountShort")}</span>
             </Link>
           )}
 

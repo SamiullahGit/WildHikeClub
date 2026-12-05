@@ -9,6 +9,8 @@ const dict: Dict = {
   "nav.about": "關於我們",
   "nav.plan": "規劃行程",
   "nav.login": "登入",
+  "nav.accountShort": "帳戶",
+  "nav.loginOrSignup": "登入 / 註冊",
   "nav.account": "我的帳戶",
   "nav.menu": "選單",
   "nav.region": "地區",
