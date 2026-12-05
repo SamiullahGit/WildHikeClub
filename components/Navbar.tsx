@@ -76,6 +76,31 @@ export function Navbar() {
               </Link>
             )}
           </li>
+          {/* Phones: language, currency, accessibility and "Plan a trip" live in the menu so the header stays uncluttered */}
+          <li className="nav-drawer-extra">
+            <div className="nav-drawer-settings">
+              <button type="button" onClick={() => { setMenuOpen(false); setPicker("language"); }} aria-haspopup="dialog">
+                <small>{t("picker.language")}</small>
+                <span>
+                  {lang} <Chevron />
+                </span>
+              </button>
+              <button type="button" onClick={() => { setMenuOpen(false); setPicker("currency"); }} aria-haspopup="dialog">
+                <small>{t("picker.currency")}</small>
+                <span>
+                  <FlagIcon currency={currency} /> {currency} <Chevron />
+                </span>
+              </button>
+              <button type="button" onClick={() => { setMenuOpen(false); openA11y(); }} aria-haspopup="dialog" aria-pressed={isCustomized} className="wide">
+                <UniversalAccessIcon strokeWidth={2} aria-hidden />
+                <span>{t("a11y.open")}</span>
+              </button>
+            </div>
+            <Link className="plan-link nav-drawer-plan" href="/custom">
+              <Compass strokeWidth={2.3} aria-hidden />
+              <span>{t("nav.plan")}</span>
+            </Link>
+          </li>
         </ul>
 
         <div className="nav-actions">

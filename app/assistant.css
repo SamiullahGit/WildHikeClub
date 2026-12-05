@@ -90,3 +90,10 @@
 /* Keep the floating button from covering content */
 .site-footer { padding-bottom: 104px; }
 @media (min-width: 861px) { .hero .nx { bottom: 104px; } }
+
+/* Phones: always the round mic button (the full pill covers too much of a small screen) */
+@media (max-width: 640px) {
+  .va-fab, .va-fab.compact { gap: 0; padding: 0; width: 58px; min-height: 58px; justify-content: center; }
+  .va-fab span { max-width: 0; opacity: 0; }
+  .va-fab svg { width: 26px; height: 26px; }
+}
