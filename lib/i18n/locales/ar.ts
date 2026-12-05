@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "لحظات التقطها مرشدونا وأعضاء مجتمعنا في أنحاء باكستان.",
   "gallery.empty": "صور جديدة للمسارات في الطريق.",
   "common.close": "إغلاق",
+  "common.autoTranslated": "مترجم آليًا",
   "common.gotIt": "فهمت",
 
   "custom.title": "خطط لرحلة مخصصة",

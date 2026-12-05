@@ -91,6 +91,7 @@ const dict: Dict = {
   "gallery.desc": "가이드와 커뮤니티 멤버들이 파키스탄 곳곳에서 담은 순간들.",
   "gallery.empty": "새로운 트레일 사진이 곧 올라옵니다.",
   "common.close": "닫기",
+  "common.autoTranslated": "자동 번역됨",
   "common.gotIt": "확인",
 
   // Custom trip

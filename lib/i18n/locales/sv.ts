@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "Ögonblick fångade av våra guider och community-medlemmar över hela Pakistan.",
   "gallery.empty": "Nya ledbilder är på väg.",
   "common.close": "Stäng",
+  "common.autoTranslated": "Automatiskt översatt",
   "common.gotIt": "Uppfattat",
 
   "custom.title": "Planera en skräddarsydd resa",

@@ -10,6 +10,7 @@ import { Dialog } from "./Dialog";
 import { useLocale } from "./LocaleProvider";
 import { Price } from "./Price";
 import { useOpenTrip } from "./TripModalProvider";
+import { useContentTranslation } from "./ContentTranslation";
 
 const OpenQuizContext = createContext<() => void>(() => undefined);
 export const useOpenQuiz = () => useContext(OpenQuizContext);
@@ -215,15 +216,16 @@ function QuizBody({ trips, onClose }: { trips: Trip[]; onClose: () => void }) {
 
 function ResultCard({ rec, onView }: { rec: Recommendation; onView: () => void }) {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   const { trip, score, reasons } = rec;
   return (
     <li className="quiz-result">
       <div className="qr-head">
         {trip.image_url ? <img src={trip.image_url} alt="" /> : null}
         <div>
-          <strong>{trip.title}</strong>
+          <strong>{tr(trip.title)}</strong>
           <span className="meta">
-            {trip.region} · {trip.date_label}
+            {tr(trip.region)} · {tr(trip.date_label)}
           </span>
           <div className="qr-match">
             <div className="bar" aria-hidden="true">
@@ -255,6 +257,7 @@ function ResultCard({ rec, onView }: { rec: Recommendation; onView: () => void }
 
 function ReasonText({ r }: { r: Reason }) {
   const { t, price } = useLocale();
+  const { tr } = useContentTranslation();
   switch (r.key) {
     case "reason.fitnessOk":
     case "reason.fitnessEasier":
@@ -269,7 +272,7 @@ function ReasonText({ r }: { r: Reason }) {
       return <>{t(r.key, { price: price(r.pkr) })}</>;
     case "reason.dateOk":
     case "reason.dateOff":
-      return <>{t(r.key, { date: r.dateLabel })}</>;
+      return <>{t(r.key, { date: tr(r.dateLabel) })}</>;
     case "reason.fewSeats":
       return <>{t(r.key, { n: r.n })}</>;
     default:

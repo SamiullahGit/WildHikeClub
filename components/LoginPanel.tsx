@@ -9,6 +9,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { useLocale } from "./LocaleProvider";
 import { LogoMark } from "./Logo";
 import { useSessionUser } from "./useSessionUser";
+import { useContentTranslation } from "./ContentTranslation";
 
 const PANEL_PHOTO = "https://images.unsplash.com/photo-1600112779260-17997d2d409d?auto=format&fit=crop&w=1400&q=80";
 
@@ -44,6 +45,7 @@ export function LoginPanel() {
 
 function AuthVisual() {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   return (
     <aside className="auth-visual" style={{ backgroundImage: `url(${PANEL_PHOTO})` }} aria-hidden="true">
       <div className="auth-visual-in">
@@ -60,7 +62,7 @@ function AuthVisual() {
             </li>
           ))}
         </ul>
-        <span className="auth-photo-credit">Fairy Meadows &amp; Nanga Parbat</span>
+        <span className="auth-photo-credit">{tr("Fairy Meadows & Nanga Parbat")}</span>
       </div>
     </aside>
   );

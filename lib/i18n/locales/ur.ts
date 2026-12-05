@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "پاکستان بھر میں ہمارے گائیڈز اور کمیونٹی ممبرز کے قید کیے ہوئے لمحات۔",
   "gallery.empty": "ٹریل کی نئی تصاویر جلد آ رہی ہیں۔",
   "common.close": "بند کریں",
+  "common.autoTranslated": "خودکار ترجمہ",
   "common.gotIt": "سمجھ گیا",
 
   "custom.title": "کسٹم ٹرپ پلان کریں",

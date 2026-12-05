@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "Detik yang dirakam oleh pemandu dan ahli komuniti kami di seluruh Pakistan.",
   "gallery.empty": "Foto denai baharu akan menyusul.",
   "common.close": "Tutup",
+  "common.autoTranslated": "Diterjemah secara automatik",
   "common.gotIt": "Faham",
 
   "custom.title": "Rancang Trip Tersuai",

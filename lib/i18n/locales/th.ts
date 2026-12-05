@@ -91,6 +91,7 @@ const dict: Dict = {
   "gallery.desc": "ช่วงเวลาที่ไกด์และสมาชิกชุมชนบันทึกไว้ทั่วปากีสถาน",
   "gallery.empty": "ภาพถ่ายเส้นทางใหม่กำลังจะมา",
   "common.close": "ปิด",
+  "common.autoTranslated": "แปลโดยอัตโนมัติ",
   "common.gotIt": "เข้าใจแล้ว",
 
   // Custom trip

@@ -4,6 +4,7 @@ import { MapPin, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useDisplayPrefs } from "./DisplayPrefs";
 import { useLocale } from "./LocaleProvider";
+import { useContentTranslation } from "./ContentTranslation";
 
 /**
  * Full-resolution photos of Pakistan (Unsplash License — free for commercial
@@ -27,6 +28,7 @@ const src = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=f
 
 export function HeroSlideshow() {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   const { reducedMotion } = useDisplayPrefs();
   const [index, setIndex] = useState(0);
   // null = follow the motion preference; true/false = the visitor pressed pause/play.
@@ -67,7 +69,7 @@ export function HeroSlideshow() {
             src={src(s.id, 1920)}
             srcSet={WIDTHS.map((w) => `${src(s.id, w)} ${w}w`).join(", ")}
             sizes="100vw"
-            alt={i === index ? s.place : ""}
+            alt={i === index ? tr(s.place) : ""}
             aria-hidden={i !== index}
             loading={i === 0 ? "eager" : "lazy"}
             decoding="async"
@@ -79,7 +81,7 @@ export function HeroSlideshow() {
       <div className="hero-loc">
         <span className="hero-place" aria-live={paused ? "polite" : "off"}>
           <MapPin aria-hidden />
-          {current.place}
+          {tr(current.place)}
         </span>
         <div className="hero-ctrl">
           {/* WCAG 2.2.2: auto-advancing content must be pausable */}
@@ -99,7 +101,7 @@ export function HeroSlideshow() {
                 type="button"
                 role="tab"
                 aria-selected={i === index}
-                aria-label={s.place}
+                aria-label={tr(s.place)}
                 className={i === index ? "on" : undefined}
                 onClick={() => go(i)}
               >

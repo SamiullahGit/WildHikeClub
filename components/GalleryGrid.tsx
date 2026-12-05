@@ -5,9 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { GalleryItem } from "@/lib/types";
 import { Dialog } from "./Dialog";
 import { useLocale } from "./LocaleProvider";
+import { useContentTranslation } from "./ContentTranslation";
 
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   const [index, setIndex] = useState<number | null>(null);
   const item = index !== null ? items[index] : null;
 
@@ -36,7 +38,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             key={g.id}
             tabIndex={0}
             role="button"
-            aria-label={`Open photo: ${g.title}`}
+            aria-label={tr(g.title)}
             onClick={() => setIndex(i)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -45,11 +47,11 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               }
             }}
           >
-            <img src={g.image_url} alt={g.title} loading="lazy" />
+            <img src={g.image_url} alt={tr(g.title)} loading="lazy" />
             <figcaption>
-              <strong>{g.title}</strong>
+              <strong>{tr(g.title)}</strong>
               <br />
-              {g.location_label}
+              {tr(g.location_label)}
             </figcaption>
           </figure>
         ))}
@@ -58,10 +60,10 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       <Dialog open={item !== null} onClose={() => setIndex(null)} className="lb">
         {item ? (
           <>
-            <img src={item.image_url} alt={item.title} />
+            <img src={item.image_url} alt={tr(item.title)} />
             <div style={{ padding: "14px 18px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <span>
-                {item.title} — {item.location_label}
+                {tr(item.title)} — {tr(item.location_label)}
               </span>
               <span style={{ display: "flex", gap: 8 }}>
                 {items.length > 1 ? (

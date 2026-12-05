@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { ContentTranslationProvider } from "@/components/ContentTranslation";
 import { DISPLAY_INIT_SCRIPT, DisplayPrefsProvider } from "@/components/DisplayPrefs";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { ToastProvider } from "@/components/Toast";
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <DisplayPrefsProvider>
           <LocaleProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ContentTranslationProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </ContentTranslationProvider>
           </LocaleProvider>
         </DisplayPrefsProvider>
       </body>

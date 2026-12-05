@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "لحظه‌هایی که راهنمایان و اعضای جامعهٔ ما در سراسر پاکستان ثبت کرده‌اند.",
   "gallery.empty": "عکس‌های جدید مسیرها به‌زودی می‌رسند.",
   "common.close": "بستن",
+  "common.autoTranslated": "ترجمه خودکار",
   "common.gotIt": "متوجه شدم",
 
   "custom.title": "برنامه‌ریزی سفر اختصاصی",

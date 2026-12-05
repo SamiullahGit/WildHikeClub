@@ -129,6 +129,14 @@ export type GalleryItemInsert = {
   created_at?: string;
 };
 
+export type ContentTranslation = {
+  lang: string;
+  source_hash: string;
+  source: string;
+  translated: string;
+  created_at: string;
+};
+
 type Tbl<Row, Insert, Rel = []> = {
   Row: Row;
   Insert: Insert;
@@ -156,6 +164,7 @@ export type Database = {
       >;
       custom_trip_requests: Tbl<CustomTripRequest, CustomTripRequestInsert>;
       gallery_items: Tbl<GalleryItem, GalleryItemInsert>;
+      content_translations: Tbl<ContentTranslation, Omit<ContentTranslation, "created_at"> & { created_at?: string }>;
     };
     Views: { [_ in never]: never };
     Functions: {

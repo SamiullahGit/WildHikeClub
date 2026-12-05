@@ -388,3 +388,17 @@ create policy "payment-proofs: admin read" on storage.objects
 drop policy if exists "payment-proofs: admin delete" on storage.objects;
 create policy "payment-proofs: admin delete" on storage.objects
   for delete using (bucket_id = 'payment-proofs' and public.is_admin());
+
+-- =====================================================================
+-- Translation cache for trip / gallery content (machine translation,
+-- stored once per sentence per language). Server-only: RLS on, no policies.
+-- =====================================================================
+create table if not exists public.content_translations (
+  lang         text not null,
+  source_hash  text not null,
+  source       text not null,
+  translated   text not null,
+  created_at   timestamptz not null default now(),
+  primary key (lang, source_hash)
+);
+alter table public.content_translations enable row level security;

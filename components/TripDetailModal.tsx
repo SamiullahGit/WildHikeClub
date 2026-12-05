@@ -10,6 +10,7 @@ import { useLocale } from "./LocaleProvider";
 import { Price } from "./Price";
 import { useSessionUser } from "./useSessionUser";
 import { WeatherPanel } from "./Weather";
+import { useContentTranslation } from "./ContentTranslation";
 
 type Step = "details" | "book" | "done";
 type BookingResult = { bookingCode: string; amountLabel: string };
@@ -59,6 +60,7 @@ function CloseX({ onClose }: { onClose: () => void }) {
 
 function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: OpenTripOptions; onClose: () => void }) {
   const { currency, currencyMeta, price, t } = useLocale();
+  const { tr, isMachine } = useContentTranslation();
   const { user } = useSessionUser();
   const prefill = options?.prefill;
   const [step, setStep] = useState<Step>(options?.book && trip.seats_left > 0 ? "book" : "details");
@@ -164,7 +166,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
         <Steps step={3} />
         <h3 id="tripTitle">{t("done.title")}</h3>
         <p className="meta">
-          <strong>{trip.title}</strong> ({trip.date_label}) · {seats === 1 ? t("book.seat1") : t("book.seatsN", { n: seats })}
+          <strong>{tr(trip.title)}</strong> ({tr(trip.date_label)}) · {seats === 1 ? t("book.seat1") : t("book.seatsN", { n: seats })}
           <br />
           {t("done.code")}
         </p>
@@ -190,11 +192,11 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
         <CloseX onClose={onClose} />
         <Steps step={2} />
         <div className="meta">
-          {trip.region} · {trip.date_label}
+          {tr(trip.region)} · {tr(trip.date_label)}
         </div>
         <h3 id="tripTitle">{t("book.title")}</h3>
         <p className="meta" style={{ margin: "6px 0 0" }}>
-          {trip.title}
+          {tr(trip.title)}
         </p>
 
         <label htmlFor="bkName">{t("book.fullName")}</label>
@@ -293,13 +295,14 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   return (
     <div className="dl">
       <CloseX onClose={onClose} />
-      <div className="cv">{trip.image_url ? <img src={trip.image_url} alt={trip.title} /> : null}</div>
+      <div className="cv">{trip.image_url ? <img src={trip.image_url} alt={tr(trip.title)} /> : null}</div>
       <Steps step={1} />
       <div className="meta">
-        {trip.region} · {trip.date_label} · {t(`diff.${trip.difficulty}`)}
+        {tr(trip.region)} · {tr(trip.date_label)} · {t(`diff.${trip.difficulty}`)}
       </div>
-      <h3 id="tripTitle">{trip.title}</h3>
-      <p className="meta">{trip.summary}</p>
+      <h3 id="tripTitle">{tr(trip.title)}</h3>
+      <p className="meta">{tr(trip.summary)}</p>
+      {isMachine ? <p className="auto-tr">{t("common.autoTranslated")}</p> : null}
       <p className="diff-help">
         <Info aria-hidden />
         <span>{t(`diff.help.${trip.difficulty}`)}</span>
@@ -310,7 +313,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           <h4>{t("trip.itinerary")}</h4>
           <ol>
             {trip.itinerary.map((s, i) => (
-              <li key={i}>{s}</li>
+              <li key={i}>{tr(s)}</li>
             ))}
           </ol>
         </>
@@ -320,7 +323,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           <h4>{t("trip.included")}</h4>
           {trip.includes.map((inc) => (
             <div className="tier" key={inc}>
-              <span>{inc}</span>
+              <span>{tr(inc)}</span>
               <strong>{t("trip.includedTag")}</strong>
             </div>
           ))}

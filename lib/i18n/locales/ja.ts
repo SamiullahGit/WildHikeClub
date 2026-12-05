@@ -91,6 +91,7 @@ const dict: Dict = {
   "gallery.desc": "ガイドやコミュニティの仲間が撮影した、パキスタン各地の瞬間。",
   "gallery.empty": "新しいトレイル写真を準備中です。",
   "common.close": "閉じる",
+  "common.autoTranslated": "自動翻訳",
   "common.gotIt": "了解",
 
   // Custom trip

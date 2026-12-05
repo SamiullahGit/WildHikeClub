@@ -83,6 +83,7 @@ const dict: Dict = {
   "gallery.desc": "Momentos captados pelos nossos guias e membros da comunidade por todo o Paquistão.",
   "gallery.empty": "Novas fotos dos trilhos a caminho.",
   "common.close": "Fechar",
+  "common.autoTranslated": "Traduzido automaticamente",
   "common.gotIt": "Entendi",
 
   "custom.title": "Planeie uma viagem personalizada",

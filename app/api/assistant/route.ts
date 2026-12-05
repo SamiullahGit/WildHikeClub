@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { TOOL_DECLARATIONS, buildSystemInstruction } from "@/lib/assistant";
 import { CURRENCIES, LANGUAGES } from "@/lib/currency";
 import { getPublishedTrips } from "@/lib/data";
+import { callGemini, geminiConfigured, type GeminiContent } from "@/lib/gemini";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
@@ -13,10 +14,6 @@ export const runtime = "nodejs";
 // Gemini calls can take a while; allow up to 60s on Vercel (Hobby plan maximum).
 export const maxDuration = 60;
 
-const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
-// Model names change often — try the configured one first, then fall back.
-const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
-let workingModel: string | null = null;
 
 // Very small per-IP rate limit (protects the API key from abuse).
 const hits = new Map<string, number[]>();
@@ -28,12 +25,10 @@ function rateLimited(ip: string): boolean {
   return recent.length > 60;
 }
 
-type Part = Record<string, unknown>;
-type Content = { role: "user" | "model"; parts: Part[] };
+type Content = GeminiContent;
 
 export async function POST(req: NextRequest) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) {
+  if (!geminiConfigured()) {
     return NextResponse.json({ error: "The voice assistant isn't set up yet (missing GEMINI_API_KEY)." }, { status: 503 });
   }
 
@@ -81,38 +76,10 @@ export async function POST(req: NextRequest) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
   };
 
-  const models = [...new Set([workingModel, process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[])];
-  let lastError = "The assistant is unavailable right now.";
-
-  for (const model of models) {
-    try {
-      const res = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(30_000),
-      });
-      const json = (await res.json().catch(() => ({}))) as {
-        candidates?: { content?: Content; finishReason?: string }[];
-        error?: { message?: string; status?: string };
-      };
-
-      if (!res.ok) {
-        lastError = json.error?.message ?? `Gemini error ${res.status}`;
-        // Unknown / unavailable model → try the next one. Anything else is a real error.
-        if (res.status === 404 || /not found|not supported|unknown model/i.test(lastError)) continue;
-        return NextResponse.json({ error: lastError }, { status: res.status === 429 ? 429 : 502 });
-      }
-
-      const content = json.candidates?.[0]?.content;
-      if (!content?.parts?.length) {
-        return NextResponse.json({ error: "I couldn't answer that. Please try saying it another way." }, { status: 502 });
-      }
-      workingModel = model;
-      return NextResponse.json({ content: { role: "model", parts: content.parts }, model });
-    } catch {
-      lastError = "The assistant took too long to answer. Please try again.";
-    }
+  const result = await callGemini(payload);
+  if (!result.ok) {
+    const message = result.status === 502 && /empty/i.test(result.error) ? "I couldn't answer that. Please try saying it another way." : result.error;
+    return NextResponse.json({ error: message }, { status: result.status });
   }
-  return NextResponse.json({ error: lastError }, { status: 502 });
+  return NextResponse.json({ content: result.content, model: result.model });
 }

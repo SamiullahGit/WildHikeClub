@@ -91,6 +91,7 @@ const en = {
   "gallery.desc": "Moments captured by our guides and community members across Pakistan.",
   "gallery.empty": "New trail photos are on their way.",
   "common.close": "Close",
+  "common.autoTranslated": "Translated automatically",
   "common.gotIt": "Got it",
 
   // Custom trip

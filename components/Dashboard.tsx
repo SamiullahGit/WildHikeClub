@@ -19,6 +19,7 @@ import { StatusBadge } from "./admin/StatusBadge";
 import { useLocale } from "./LocaleProvider";
 import { useToast } from "./Toast";
 import { useOpenTrip } from "./TripModalProvider";
+import { useContentTranslation } from "./ContentTranslation";
 import { useOpenQuiz } from "./TripQuiz";
 import { useProfile, useSignOut } from "./useProfile";
 import { WeatherLine } from "./Weather";
@@ -401,6 +402,7 @@ function countdown(start: string | null, t: ReturnType<typeof useLocale>["t"]): 
 
 function NextTrip({ booking: b, onOpen }: { booking: MyBooking; onOpen: () => void }) {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   const trip = b.trips!;
   const when = countdown(trip.start_date, t);
   return (
@@ -411,9 +413,9 @@ function NextTrip({ booking: b, onOpen }: { booking: MyBooking; onOpen: () => vo
       </div>
       <div className="dash-next-body">
         <StatusBadge status={b.payment_status} />
-        <h3>{trip.title}</h3>
+        <h3>{tr(trip.title)}</h3>
         <p className="meta">
-          {trip.region} · {trip.date_label} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })}
+          {tr(trip.region)} · {tr(trip.date_label)} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })}
         </p>
         <WeatherLine trip={trip} />
         <p className="dash-help">{t(STATUS_HELP[b.payment_status])}</p>
@@ -427,6 +429,7 @@ function NextTrip({ booking: b, onOpen }: { booking: MyBooking; onOpen: () => vo
 
 function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
   const { t } = useLocale();
+  const { tr } = useContentTranslation();
   const reason = b.payment_status === "rejected" && b.admin_notes ? b.admin_notes.replace(/^Rejected:\s*/i, "") : null;
   return (
     <li className="dash-booking">
@@ -434,12 +437,12 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
       <div className="dash-booking-body">
         <div className="dash-booking-top">
           <button type="button" className="link-btn dash-booking-title" onClick={onOpen} disabled={!b.trips}>
-            {b.trips?.title ?? "Trip"}
+            {tr(b.trips?.title ?? "Trip")}
           </button>
           <StatusBadge status={b.payment_status} />
         </div>
         <p className="meta">
-          {b.trips?.date_label} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })} ·{" "}
+          {tr(b.trips?.date_label)} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })} ·{" "}
           <span dir="ltr">{formatPkr(Number(b.amount_pkr))}</span>
         </p>
         <p className="dash-booking-code">
