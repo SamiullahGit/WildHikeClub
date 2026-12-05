@@ -346,7 +346,7 @@ const dict: Dict = {
   "ct.pickup": "Miasto odbioru",
   "ct.pickupOther": "Inne",
   "ct.step3": "Dane kontaktowe",
-  "ct.namePh": "np. Sami Ullah",
+  "ct.namePh": "np. Ali Raza",
   "ct.phonePh": "np. 0300 1234567",
   "ct.phoneHint": "Wycenę wyślemy przez WhatsApp.",
   "ct.step4": "Coś jeszcze?",

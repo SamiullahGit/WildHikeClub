@@ -363,7 +363,7 @@ const en = {
   "ct.pickup": "Pickup city",
   "ct.pickupOther": "Other",
   "ct.step3": "Your contact details",
-  "ct.namePh": "e.g. Sami Ullah",
+  "ct.namePh": "e.g. Ali Raza",
   "ct.phonePh": "e.g. 0300 1234567",
   "ct.phoneHint": "We'll send your quote on WhatsApp.",
   "ct.step4": "Anything else?",

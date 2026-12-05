@@ -362,7 +362,7 @@ const dict: Dict = {
   "ct.pickup": "탑승 도시",
   "ct.pickupOther": "기타",
   "ct.step3": "연락처",
-  "ct.namePh": "예: Sami Ullah",
+  "ct.namePh": "예: Ali Raza",
   "ct.phonePh": "예: 0300 1234567",
   "ct.phoneHint": "견적은 WhatsApp으로 보내 드립니다.",
   "ct.step4": "더 필요한 것이 있나요?",

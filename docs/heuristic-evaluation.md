@@ -73,7 +73,7 @@ The original form was a single narrow column of plain inputs. A heuristic review
 
 | Problem (before) | Heuristic | Redesign (after) |
 |---|---|---|
-| Placeholders "Sami Ullah" and the default "10" looked like already-filled answers | H2, H5 | Placeholders start with "e.g." and are lighter; group size uses a labelled stepper |
+| A sample-name placeholder and the default "10" looked like already-filled answers | H2, H5 | Placeholders start with "e.g." and are lighter; group size uses a labelled stepper |
 | Destination hidden in a dropdown; users had to recall place names | H6 Recognition over recall | Six photo cards (Hunza, Skardu, Fairy Meadows, Swat, Neelum, Galiyat) + "Somewhere else" |
 | Dates, pickup city and trip length typed into one free-text "Notes" box | H5 Error prevention | Date picker (past dates blocked), "My dates are flexible" checkbox, trip-length and pickup-city buttons |
 | Group size in a small number box, hard to adjust on touch screens or for older users | Accessibility | Large − / + stepper (48px buttons), limited to 4–100 |

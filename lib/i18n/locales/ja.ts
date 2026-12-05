@@ -362,7 +362,7 @@ const dict: Dict = {
   "ct.pickup": "お迎えの都市",
   "ct.pickupOther": "その他",
   "ct.step3": "ご連絡先",
-  "ct.namePh": "例:Sami Ullah",
+  "ct.namePh": "例:Ali Raza",
   "ct.phonePh": "例:0300 1234567",
   "ct.phoneHint": "お見積りはWhatsAppでお送りします。",
   "ct.step4": "ほかにご希望は?",

@@ -198,7 +198,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
         </p>
 
         <label htmlFor="bkName">{t("book.fullName")}</label>
-        <input id="bkName" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Sami Ullah" autoComplete="name" />
+        <input id="bkName" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("ct.namePh")} autoComplete="name" />
 
         <div className="row2">
           <div>

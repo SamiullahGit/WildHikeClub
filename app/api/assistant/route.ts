@@ -10,6 +10,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
  * the model returns; this route only adds the system instructions + tools.
  */
 export const runtime = "nodejs";
+// Gemini calls can take a while; allow up to 60s on Vercel (Hobby plan maximum).
+export const maxDuration = 60;
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 // Model names change often — try the configured one first, then fall back.

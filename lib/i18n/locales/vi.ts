@@ -346,7 +346,7 @@ const dict: Dict = {
   "ct.pickup": "Thành phố đón",
   "ct.pickupOther": "Khác",
   "ct.step3": "Thông tin liên hệ của bạn",
-  "ct.namePh": "ví dụ: Sami Ullah",
+  "ct.namePh": "ví dụ: Ali Raza",
   "ct.phonePh": "ví dụ: 0300 1234567",
   "ct.phoneHint": "Chúng tôi sẽ gửi báo giá qua WhatsApp.",
   "ct.step4": "Còn gì nữa không?",
