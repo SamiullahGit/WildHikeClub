@@ -199,7 +199,7 @@ function AuthForm() {
         <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "on" : undefined} onClick={() => switchMode("signin")}>
           {t("auth.tabSignIn")}
         </button>
-        <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : undefined} onClick={() => switchMode("signup")}>
+        <button type="button" role="tab" aria-selected={mode === "signup"} className={`signup-tab${mode === "signup" ? " on" : ""}`} onClick={() => switchMode("signup")}>
           {t("auth.tabSignUp")}
         </button>
       </div>
@@ -257,7 +257,7 @@ function AuthForm() {
           </p>
         ) : null}
 
-        <button className="btn auth-submit" type="submit" disabled={busy}>
+        <button className={`btn auth-submit${mode === "signup" ? " signup" : ""}`} type="submit" disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {mode === "signin" ? t("login.signIn") : t("login.create")}
         </button>
