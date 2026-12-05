@@ -1,0 +1,164 @@
+/* =====================================================================
+   High-contrast themes, modelled on Windows "Contrast themes".
+
+   Like Windows, these don't just darken a few colours: they REPLACE the
+   whole palette with a small set of system colours —
+     background · text · links · selected item · button outline · disabled
+   — remove shadows/tints, put a solid backplate behind text that sits on
+   photos, and draw clear outlines around every control.
+
+   html[data-color="dark"]  ≈ Windows "Night sky"  (black, white, yellow links, cyan selection)
+   html[data-color="light"]  ≈ Windows "Desert"     (white, black, blue links, purple selection)
+
+   Loaded after globals.css, and uses !important on purpose: a contrast
+   theme must win over every component colour, including inline styles.
+   ===================================================================== */
+
+:root[data-color="dark"] {
+  --hc-bg: #000000;
+  --hc-fg: #FFFFFF;
+  --hc-link: #FFFF00;
+  --hc-sel-bg: #1AEBFF;
+  --hc-sel-fg: #000000;
+  --hc-border: #FFFFFF;
+  --hc-disabled: #3FF23F;
+  --hc-focus: #FFFF00;
+  color-scheme: dark;
+}
+:root[data-color="light"] {
+  --hc-bg: #FFFFFF;
+  --hc-fg: #000000;
+  --hc-link: #00009F;
+  --hc-sel-bg: #37006E;
+  --hc-sel-fg: #FFFFFF;
+  --hc-border: #000000;
+  --hc-disabled: #600000;
+  --hc-focus: #37006E;
+  color-scheme: light;
+}
+
+/* Re-point the design tokens too, so anything built on them follows. */
+:root:is([data-color="dark"], [data-color="light"]) {
+  --bg: var(--hc-bg);
+  --surface: var(--hc-bg);
+  --ink: var(--hc-fg);
+  --muted: var(--hc-fg);
+  --line: var(--hc-border);
+  --brand: var(--hc-fg);
+  --bi: var(--hc-bg);
+  --accent: var(--hc-fg);
+  --danger: var(--hc-fg);
+  --series-1: var(--hc-fg);
+  --viz-track: var(--hc-bg);
+  --viz-grid: var(--hc-border);
+  --viz-text-2: var(--hc-fg);
+  --viz-tint: var(--hc-bg);
+}
+
+/* 1. Every element: system background + text + border, no shadows. */
+:root:is([data-color="dark"], [data-color="light"]) body,
+:root:is([data-color="dark"], [data-color="light"]) *:not(svg):not(svg *):not(img):not(video):not(picture) {
+  background-color: var(--hc-bg) !important;
+  color: var(--hc-fg) !important;
+  border-color: var(--hc-border) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) *::before,
+:root:is([data-color="dark"], [data-color="light"]) *::after { box-shadow: none !important; }
+
+/* Gradients and tints are decoration — remove them (photos stay). */
+:root:is([data-color="dark"], [data-color="light"]) .hero::after,
+:root:is([data-color="dark"], [data-color="light"]) .cat::after,
+:root:is([data-color="dark"], [data-color="light"]) .auth-visual::before { background: none !important; }
+
+/* 2. Text on photos gets a solid backplate (Windows does the same). */
+:root:is([data-color="dark"], [data-color="light"]) :is(.hero .in, .nx, .cat div, .tag, .info, .wx-badge, .dash-countdown, .hero-place, .auth-visual-in, .hero-pause, .dg-close) {
+  background-color: var(--hc-bg) !important;
+  border: 2px solid var(--hc-border) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) .hero .in { border-radius: 18px; margin: 24px; padding: 28px 32px; }
+:root:is([data-color="dark"], [data-color="light"]) .auth-visual-in { margin: 20px; border-radius: 18px; }
+
+/* Layout wrappers that sit over photos stay transparent (only the controls get a plate). */
+:root:is([data-color="dark"], [data-color="light"]) :is(.hero-loc, .hero-ctrl, .hero-dots, .hero-dots button, .viz-bars, .viz-hit) { background-color: transparent !important; }
+
+/* 3. Links: their own colour + always underlined. */
+:root:is([data-color="dark"], [data-color="light"]) a:not(.btn):not(.plan-link):not(.login-link):not(.logo):not(.cat):not(.hero-link):not(.acct-item):not(.dash-nav-item):not(.admin-glance-row):not([role="tab"]):not(.site-nav ul a):not(.dest-card),
+:root:is([data-color="dark"], [data-color="light"]) :is(.text-link, .link-btn) {
+  color: var(--hc-link) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+/* 4. Buttons and controls: outlined, never colour-filled. */
+:root:is([data-color="dark"], [data-color="light"]) :is(button, .btn, .plan-link, .login-link, .hero-link, .mb, .chip, .pay-opt, .quiz-opt, .dest-card, .acct-trigger, .locale-bar, .seg, .viz-toggle, .stepper button) {
+  border: 2px solid var(--hc-border) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) :is(.locale-btn, .seg button, .viz-toggle button, .pm-item, .acct-item, .dash-nav-item, .hero-dots button, .pw-toggle, .info) { border-width: 0 !important; }
+:root:is([data-color="dark"], [data-color="light"]) :is(input, select, textarea) {
+  border: 2px solid var(--hc-border) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) ::placeholder { color: var(--hc-fg) !important; opacity: .7; }
+
+/* 5. Selected / current item: the system highlight pair. */
+:root:is([data-color="dark"], [data-color="light"]) :is([aria-selected="true"], [aria-checked="true"], [aria-current="page"], [aria-pressed="true"], .on, .site-nav ul a.on, .seg button.on, .dash-nav-item.on, .quiz-opt.on, .pay-opt.on, .dest-card.on),
+:root:is([data-color="dark"], [data-color="light"]) :is([aria-selected="true"], [aria-checked="true"], [aria-current="page"], .on) * {
+  background-color: var(--hc-sel-bg) !important;
+  color: var(--hc-sel-fg) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) ::selection { background: var(--hc-sel-bg); color: var(--hc-sel-fg); }
+
+/* 6. Disabled controls: the "disabled text" colour, dashed outline. */
+:root:is([data-color="dark"], [data-color="light"]) :is(button, .btn, input, select, textarea):disabled {
+  color: var(--hc-disabled) !important;
+  border-style: dashed !important;
+  border-color: var(--hc-disabled) !important;
+  opacity: 1 !important;
+}
+
+/* 7. Focus: thick, impossible to miss. */
+:root:is([data-color="dark"], [data-color="light"]) :focus-visible {
+  outline: 3px solid var(--hc-focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* 8. Data must stay visible: bar fills use the text colour, tracks get an outline. */
+:root:is([data-color="dark"], [data-color="light"]) :is(.bar, .viz-progress-bar, .viz-rank-bar, .viz-track, .pw-meter span, .steps-bar span, .hero-dots span) {
+  border: 1px solid var(--hc-border) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) :is(.bar span, .viz-progress-bar span, .viz-rank-bar span, .viz-fill, .viz-col-bar, .steps-bar span.on, .hero-dots .on span, .pw-meter.s1 span:nth-child(1), .pw-meter.s2 span:nth-child(-n+2), .pw-meter.s3 span, .viz-swatch, .viz-rank-n.first) {
+  background-color: var(--hc-fg) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) .viz-rank-n.first { color: var(--hc-bg) !important; }
+
+/* Avatars / initials badges: inverted so they still read as a badge. */
+:root:is([data-color="dark"], [data-color="light"]) :is(.acct-mini, .acct-avatar, .admin-user-avatar, .ct-num, .viz-count, .auth-tick) {
+  background-color: var(--hc-fg) !important;
+  color: var(--hc-bg) !important;
+}
+:root:is([data-color="dark"], [data-color="light"]) :is(.auth-tick, .acct-mini, .acct-avatar, .admin-user-avatar) svg { color: var(--hc-bg) !important; }
+
+/* Sign-out keeps its "danger" meaning through an outline + label, not red fill. */
+:root:is([data-color="dark"], [data-color="light"]) .admin-signout { border: 2px solid var(--hc-border) !important; }
+
+/* The skip link must still stand out when focused. */
+:root:is([data-color="dark"], [data-color="light"]) .skip-link:focus { background-color: var(--hc-sel-bg) !important; color: var(--hc-sel-fg) !important; }
+
+/* =====================================================================
+   Windows' OWN contrast themes (forced-colors). If the visitor has turned
+   on a contrast theme in Windows, the browser already repaints the page
+   with system colours; these rules just keep meaningful fills visible.
+   ===================================================================== */
+@media (forced-colors: active) {
+  .bar span, .viz-progress-bar span, .viz-rank-bar span, .viz-fill, .viz-col-bar, .steps-bar span.on, .hero-dots .on span,
+  .pw-meter span, .viz-swatch, .acct-mini, .acct-avatar, .admin-user-avatar, .ct-num {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .bar, .viz-progress-bar, .viz-rank-bar, .viz-track, .steps-bar span, .hero-dots span { border: 1px solid CanvasText; }
+  .tag, .info, .wx-badge, .dash-countdown, .hero-place, .nx, .hero .in { border: 2px solid CanvasText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}

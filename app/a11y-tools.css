@@ -1,0 +1,110 @@
+/* =====================================================================
+   Accessibility toolbar: the side drawer + every adjustment it controls.
+   Each adjustment is driven by a data-* attribute on <html>.
+   ===================================================================== */
+
+/* ---------- Drawer ---------- */
+dialog.a11y-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0;
+  width: min(26.25rem, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  border-radius: 22px 0 0 22px; overflow: hidden;
+  background: var(--surface); color: var(--ink);
+  box-shadow: -18px 0 50px rgba(0, 0, 0, .25);
+  animation: a11y-in .22s ease-out;
+}
+dialog.a11y-drawer::backdrop { background: rgba(10, 15, 13, .35); }
+[dir="rtl"] dialog.a11y-drawer { inset: 0 auto 0 0; border-radius: 0 22px 22px 0; animation-name: a11y-in-rtl; }
+@keyframes a11y-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes a11y-in-rtl { from { transform: translateX(-100%); } to { transform: none; } }
+@media (max-width: 480px) { dialog.a11y-drawer { border-radius: 0; } }
+
+.a11y-d { display: flex; flex-direction: column; height: 100%; }
+.a11y-d-top, .a11y-d-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--brand); color: var(--bi); }
+.a11y-d-foot { justify-content: flex-start; }
+.a11y-d-topbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: 600 0.9375rem "DM Sans", sans-serif; cursor: pointer; }
+.a11y-d-topbtn svg { width: 18px; height: 18px; }
+.a11y-d-topbtn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 16%, transparent); }
+.a11y-d-topbtn:disabled { opacity: .55; }
+.a11y-d-body { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 16px; background: var(--bg); }
+
+.a11y-sec { padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.a11y-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.a11y-sec-head h3 { margin: 0; font: 700 1rem "DM Sans", sans-serif; }
+.a11y-sec-toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: var(--brand); color: var(--bi); cursor: pointer; }
+.a11y-sec-toggle svg { width: 16px; height: 16px; }
+
+.a11y-profiles { display: grid; gap: 6px; }
+.a11y-profile { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 600 0.9375rem "DM Sans", sans-serif; text-align: start; cursor: pointer; }
+.a11y-profile svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+.a11y-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.a11y-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 80px; padding: 10px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 600 0.875rem/1.25 "DM Sans", sans-serif; text-align: center; cursor: pointer; }
+.a11y-tile svg { width: 21px; height: 21px; }
+.a11y-tile svg.hollow { fill: #fff; color: #101412; }
+.a11y-tile small { font-size: 0.6875rem; font-weight: 500; opacity: .8; }
+
+.a11y-steps { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); }
+.a11y-steps-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; font-size: 0.9375rem; }
+.a11y-steps-label svg { width: 18px; height: 18px; }
+.a11y-steps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.a11y-steps-row button { min-height: 40px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 800 1rem "DM Sans", sans-serif; letter-spacing: .12em; cursor: pointer; }
+
+/* hover + pressed states for every toggle */
+:is(.a11y-profile, .a11y-tile, .a11y-steps-row button):hover { border-color: var(--brand); }
+:is(.a11y-profile, .a11y-tile, .a11y-steps-row button)[aria-pressed="true"] { background: var(--brand); color: var(--bi); border-color: var(--brand); }
+.a11y-tile[aria-pressed="true"] svg.hollow { fill: #fff; color: #101412; }
+
+.a11y-help { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9375rem; }
+
+/* ---------- Content adjustments ---------- */
+/* Fonts (self-hosted: Atkinson Hyperlegible — Braille Institute; OpenDyslexic) */
+html[data-font="readable"] body,
+html[data-font="readable"] body *:not(svg):not(svg *) { font-family: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif !important; }
+html[data-font="dyslexic"] body,
+html[data-font="dyslexic"] body *:not(svg):not(svg *) { font-family: "OpenDyslexic", "Comic Sans MS", sans-serif !important; }
+
+/* Highlight headings / buttons (links: see "Highlight links" in globals.css) */
+html[data-headings="on"] :is(h1, h2, h3, h4, h5, h6):not(.vh):not(.a11y-drawer *) {
+  outline: 3px dashed var(--accent); outline-offset: 4px; border-radius: 6px;
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-buttons="on"] :is(button, .btn, .plan-link, .login-link, .hero-link, [role="button"], input[type="submit"]):not(.a11y-drawer *) {
+  outline: 3px solid var(--accent) !important; outline-offset: 2px;
+}
+
+/* Hide images (photos only — icons, flags and the logo stay) */
+html[data-images="hide"] img { visibility: hidden !important; }
+html[data-images="hide"] :is(.auth-visual) { background-image: none !important; }
+html[data-images="hide"] :is(.cv, .cat, .ph figure, .dest-card, .dash-next-img, .dash-booking-img) { background-color: var(--line); }
+
+/* ---------- Colour adjustments ----------
+   Dark / light contrast are full themes (see contrast.css).
+   The others are filters on the page — never on the toolbar itself, so it
+   always stays readable and the visitor can switch back. */
+html[data-color] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { transition: filter .2s ease; }
+html[data-color="invert"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { filter: invert(1) hue-rotate(180deg); }
+/* the main area needs its own background so the inversion covers it (otherwise inverted text sits on the un-inverted page) */
+html[data-color="invert"] .site-main { background-color: var(--bg); }
+html[data-color="invert"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) :is(img, video, .auth-visual) { filter: invert(1) hue-rotate(180deg); }
+html[data-color="high"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { filter: contrast(1.35); }
+html[data-color="highsat"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { filter: saturate(1.9); }
+html[data-color="lowsat"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { filter: saturate(0.4); }
+html[data-color="mono"] :is(.site-nav, .site-main, .site-footer, dialog:not(.a11y-drawer)) { filter: grayscale(1); }
+
+/* ---------- Orientation adjustments ---------- */
+.reading-guide {
+  position: fixed; left: 0; right: 0; top: 0; height: 12px; z-index: 2147483000; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+}
+.reading-mask { position: fixed; left: 0; right: 0; z-index: 2147483000; pointer-events: none; background: rgba(0, 0, 0, .62); }
+.reading-mask.top { top: 0; }
+.reading-mask.bottom { bottom: 0; }
+
+/* Big cursors (48px arrow with a contrasting outline) */
+html[data-cursor="black"], html[data-cursor="black"] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l14 11.5-6.2.6 3.8 7.4-2.8 1.4-3.7-7.5L4 20z' fill='%23000' stroke='%23fff' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto !important;
+}
+html[data-cursor="white"], html[data-cursor="white"] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l14 11.5-6.2.6 3.8 7.4-2.8 1.4-3.7-7.5L4 20z' fill='%23fff' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto !important;
+}

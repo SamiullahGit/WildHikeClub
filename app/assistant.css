@@ -1,0 +1,92 @@
+/* =====================================================================
+   Voice assistant: floating button + chat panel.
+   Large targets, clear status, readable text (elderly / low vision).
+   ===================================================================== */
+
+.va-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 90;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 56px; padding: 0 22px 0 18px; border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--brand) 80%, #000);
+  background: var(--brand); color: var(--bi);
+  font: 700 1rem "DM Sans", sans-serif; cursor: pointer;
+  box-shadow: 0 10px 28px rgba(16, 20, 18, .28);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.va-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(16, 20, 18, .34); }
+.va-fab svg { width: 22px; height: 22px; flex-shrink: 0; }
+.va-fab span { max-width: 12rem; overflow: hidden; white-space: nowrap; transition: max-width .2s ease, opacity .2s ease; }
+/* Compact after scrolling: round mic button; label slides back on hover / keyboard focus */
+.va-fab.compact { gap: 0; padding: 0; width: 60px; min-height: 60px; justify-content: center; }
+.va-fab.compact span { max-width: 0; opacity: 0; }
+.va-fab.compact:hover, .va-fab.compact:focus-visible { width: auto; gap: 10px; padding: 0 22px 0 18px; }
+.va-fab.compact:hover span, .va-fab.compact:focus-visible span { max-width: 12rem; opacity: 1; }
+.va-fab.compact svg { width: 26px; height: 26px; }
+[dir="rtl"] .va-fab { right: auto; left: 24px; }
+@media (max-width: 560px) { .va-fab { right: 14px; bottom: 14px; min-height: 52px; padding: 0 18px 0 14px; } [dir="rtl"] .va-fab { left: 14px; } }
+
+.va-panel {
+  position: fixed; right: 24px; bottom: 24px; z-index: 95;
+  display: flex; flex-direction: column;
+  width: min(25.5rem, calc(100vw - 40px)); height: min(41rem, calc(100dvh - 40px));
+  border-radius: 22px; overflow: hidden;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .3);
+  animation: va-in .2s ease-out;
+}
+[dir="rtl"] .va-panel { right: auto; left: 24px; }
+@keyframes va-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) { .va-panel { left: 0; right: 0; bottom: 0; width: 100vw; height: min(85dvh, 40rem); border-radius: 22px 22px 0 0; } }
+
+.va-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 12px 18px; background: var(--brand); color: var(--bi); }
+.va-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 1.0625rem "DM Sans", sans-serif; }
+.va-head h2 svg { width: 20px; height: 20px; }
+.va-head-actions { display: flex; gap: 4px; }
+.va-icon { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; }
+.va-icon:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.va-icon svg { width: 20px; height: 20px; }
+.va-icon[aria-pressed="false"] { opacity: .7; }
+
+.va-log { list-style: none; margin: 0; padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.va-msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.va-msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.va-msg.user { align-self: flex-end; background: var(--brand); color: var(--bi); border-bottom-right-radius: 6px; }
+.va-msg.user.interim { opacity: .65; font-style: italic; }
+.va-msg.action, .va-msg.error { align-self: center; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 12px; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; }
+.va-msg.action { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--brand); }
+.va-msg.error { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
+.va-msg.action svg, .va-msg.error svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.va-examples { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; background: var(--bg); }
+.va-examples p { width: 100%; margin: 0 0 2px; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.va-examples button { padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 500 0.875rem "DM Sans", sans-serif; cursor: pointer; text-align: start; }
+.va-examples button:hover { border-color: var(--brand); color: var(--brand); }
+
+.va-status { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 18px; border-top: 1px solid var(--line); font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.va-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.va-status.listening .va-dot { background: #dc3c3d; animation: va-pulse 1s ease-in-out infinite; }
+.va-status.thinking .va-dot { background: var(--accent); animation: va-pulse 1s ease-in-out infinite; }
+.va-status.speaking .va-dot { background: var(--brand); animation: va-pulse 1.2s ease-in-out infinite; }
+@keyframes va-pulse { 50% { transform: scale(1.45); opacity: .55; } }
+
+.va-controls { display: grid; gap: 10px; padding: 12px 16px 14px; }
+.va-mic {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 60px; border-radius: 999px; border: 0;
+  background: var(--brand); color: var(--bi); font: 700 1.0625rem "DM Sans", sans-serif; cursor: pointer;
+}
+.va-mic svg { width: 24px; height: 24px; }
+.va-mic.live { background: #b42318; animation: va-glow 1.4s ease-in-out infinite; }
+.va-mic.stop { background: var(--ink); color: var(--surface); }
+.va-mic:disabled { opacity: .6; }
+@keyframes va-glow { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, #b42318 22%, transparent); } }
+.va-type { display: flex; gap: 8px; }
+.va-type input { flex: 1; min-height: 46px; border-radius: 999px; padding: 0 16px; }
+.va-send { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; padding: 0; border-radius: 50%; border: 0; background: var(--brand); color: var(--bi); cursor: pointer; }
+.va-send:disabled { opacity: .45; }
+.va-send svg { width: 19px; height: 19px; }
+.va-hint { margin: 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
+
+/* Keep the floating button from covering content */
+.site-footer { padding-bottom: 104px; }
+@media (min-width: 861px) { .hero .nx { bottom: 104px; } }

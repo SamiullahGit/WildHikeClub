@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WILD Hike Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,800;125,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F7F5;--surface:#fff;--ink:#101412;--muted:#5B6560;--line:#DDE2DE;--brand:#1F4D3F;--bi:#fff;--accent:#E9A23B;--hero:#101412;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1110;--surface:#161C1A;--ink:#EEF1EF;--muted:#9AA6A0;--line:#27312D;--brand:#6FCF9F;--bi:#0D1110}}
+*{box-sizing:border-box}html{height:auto;scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,"Arial Black",sans-serif;font-weight:800;line-height:1.08;margin:0}
+a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:60}
+
+/* Eye-Catching Header */
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;height:76px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(16,20,18,.04);display:flex;align-items:center;gap:24px;padding:0 36px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:rgba(22,28,26,.95)}}
+
+/* Left Brand Lockup */
+.logo{text-decoration:none;display:flex;gap:12px;align-items:center;color:var(--brand);padding:4px 8px 4px 4px;border-radius:999px;transition:transform .16s ease}
+.logo:hover{transform:translateY(-1px)}
+.logo img{width:46px;height:46px;border-radius:50%;display:block;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent);transition:box-shadow .16s ease}
+.logo:hover img{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 28%,transparent)}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-title{font:800 26px Archivo,sans-serif;font-stretch:125%;letter-spacing:-0.02em;color:var(--brand)}
+.logo-sub{font:700 10px "DM Sans",sans-serif;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+/* Center Pill-Track Navigation */
+nav ul{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:999px}
+nav ul a{text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);padding:8px 16px;border-radius:999px;display:inline-block;transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+nav ul a:hover:not(.on){background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+nav ul a.on{background:var(--brand);color:var(--bi);font-weight:700;box-shadow:0 4px 12px color-mix(in srgb,var(--brand) 32%,transparent)}
+
+/* Prominent Right-Side Action Cluster */
+.nav-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+
+/* Framed Locale Capsule (Flag | EN | PKR) */
+.locale-bar{display:inline-flex;align-items:center;padding:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;box-shadow:0 2px 8px rgba(16,20,18,.04);font-size:13px;font-weight:700;color:var(--ink);transition:border-color .16s ease,box-shadow .16s ease}
+.locale-bar:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));box-shadow:0 4px 12px rgba(16,20,18,.07)}
+.locale-btn{background:transparent;border:0;color:inherit;font:inherit;padding:6px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s ease,color .15s ease}
+.locale-btn:hover{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+.locale-sep{width:1px;height:16px;background:var(--line);display:inline-block}
+.flag-icon{width:20px;height:14px;border-radius:2px;display:inline-block;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.chevron{width:11px;height:11px;opacity:.65}
+
+/* Eye-Catching Primary CTA: Plan a trip */
+.plan-link{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:#101412;border:1.5px solid color-mix(in srgb,var(--accent) 80%,#000);font:700 14.5px "DM Sans",sans-serif;text-decoration:none;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 38%,transparent);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.plan-link:hover{transform:translateY(-1.5px);box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 52%,transparent);filter:brightness(1.03)}
+.plan-link:active{transform:translateY(0)}
+.plan-link svg{width:16px;height:16px;flex-shrink:0}
+
+/* Crisp Outlined Log in Pill */
+.login-link{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;height:44px;padding:0 18px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font:700 14px "DM Sans",sans-serif;text-decoration:none;transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease}
+.login-link:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent);color:var(--brand);transform:translateY(-1px)}
+
+/* Mobile Menu Button (hidden on desktop) */
+.mb{display:none;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);align-items:center;justify-content:center;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.mb:hover{border-color:var(--brand);background:var(--bg)}
+
+.btn{font:700 15px "DM Sans";border:2px solid var(--brand);background:var(--brand);color:var(--bi);padding:10px 20px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;min-height:44px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{box-shadow:0 5px 14px rgba(16,20,18,.14);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+
+/* Wego-style Language & Currency Searchable Modal */
+dialog.picker-modal{border:0;border-radius:20px;padding:0;width:min(760px,94vw);max-height:84vh;background:#fff;color:#101412;box-shadow:0 24px 70px rgba(0,0,0,.32);overflow:hidden}
+dialog.picker-modal::backdrop{background:rgba(10,15,13,.55);backdrop-filter:blur(2px)}
+.pm-wrap{display:flex;flex-direction:column;max-height:84vh}
+.pm-head{display:flex;align-items:center;justify-content:space-between;padding:24px 28px 14px}
+.pm-head h3{font:700 20px "DM Sans",sans-serif;color:#101412;margin:0}
+.pm-close{background:transparent;border:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#4A524E;font-size:22px;line-height:1}
+.pm-close:hover{background:#F2F4F3;color:#101412}
+.pm-search-box{padding:0 28px 18px}
+.pm-search{display:flex;align-items:center;gap:10px;border:1.5px solid #68B849;border-radius:10px;padding:0 14px;height:46px;background:#fff;transition:box-shadow .15s ease}
+.pm-search:focus-within{box-shadow:0 0 0 3px rgba(104,184,73,.2)}
+.pm-search svg{width:18px;height:18px;color:#7A827E;flex-shrink:0}
+.pm-search input{border:0;outline:none;padding:0;height:100%;font-size:15px;color:#101412;background:transparent;width:100%}
+.pm-grid{padding:4px 28px 28px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px}
+.pm-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:transparent;border-radius:10px;cursor:pointer;text-align:left;font:400 14.5px "DM Sans",sans-serif;color:#1E2421;transition:background .12s ease}
+.pm-item:hover{background:#F4F6F5}
+.pm-item b{font-weight:700;color:#101412;min-width:34px;font-size:13.5px}
+.pm-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-check{margin-left:auto;color:#4CA62B;font-weight:800;font-size:15px;flex-shrink:0}
+.pm-empty{grid-column:1/-1;text-align:center;padding:32px 0;color:#6B7570;font-size:15px}
+@media(max-width:720px){
+  .pm-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 18px 22px}
+  .pm-head{padding:20px 18px 12px}
+  .pm-search-box{padding:0 18px 14px}
+}
+@media(max-width:480px){
+  .pm-grid{grid-template-columns:1fr}
+}
+
+.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px}
+.section-heading>div>p{color:var(--muted);margin:6px 0 0}
+.section-heading h2{margin:0}
+.text-link{font-weight:700;color:var(--brand);text-decoration:none;padding:10px 0;white-space:nowrap}
+.text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.availability{display:grid;gap:6px}
+.availability .meta{font-size:13px}
+.info{width:auto;min-width:76px;height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.96);color:#101412;font:700 12px "DM Sans";cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.card .bd>.btn{width:100%;margin-top:8px}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(16,20,18,.09)}
+.hs{border-radius:18px;align-items:center}
+.hs input{padding:12px 14px;min-height:46px}
+.hs select{min-height:46px;padding:10px 36px 10px 14px}
+.hs .btn{min-width:124px}
+
+@media(max-width:1160px){
+ nav{gap:14px;padding:0 20px}
+ nav ul a{padding:7px 11px;font-size:14px}
+ .nav-actions{gap:8px}
+ .plan-link{padding:0 15px;font-size:13.5px}
+ .login-link{padding:0 14px;font-size:13.5px}
+}
+@media(max-width:980px){
+ nav{gap:10px;padding:0 16px;height:68px}
+ nav ul{display:none}
+ nav ul.open{display:flex;flex-direction:column;align-items:stretch;position:absolute;top:68px;left:0;right:0;background:var(--surface);padding:16px 20px;gap:8px;border-bottom:1px solid var(--line);border-radius:0;margin:0}
+ .mb{display:inline-flex}
+ .section-heading{align-items:flex-start}
+}
+@media(max-width:640px){
+ nav{padding:0 12px;gap:6px}
+ .logo-title{font-size:21px}
+ .logo-sub{display:none}
+ .logo img{width:38px;height:38px}
+ .login-link{display:none}
+ .locale-btn{padding:5px 7px;font-size:12px}
+ .plan-link{height:38px;padding:0 13px;font-size:12.5px}
+ .plan-link svg{display:none}
+ .mb{width:38px;height:38px}
+ .section-heading{display:block}
+ .section-heading .text-link{display:inline-block;padding:0;margin-top:8px}
+ .hs{display:grid;grid-template-columns:1fr 1fr;border-radius:18px}
+ .hs input{grid-column:1/-1}
+ .hs select,.hs .btn{width:100%}
+}
+
+main{padding-top:76px;min-height:100vh}
+@media(max-width:980px){main{padding-top:68px}}
+.hero{position:relative;min-height:max(620px,calc(100svh - 76px));display:flex;align-items:center;color:#fff;overflow:hidden;background:#101C26}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,16,.8),rgba(8,14,16,.12) 72%),linear-gradient(0deg,rgba(8,14,16,.55),transparent 40%)}
+.hero .in{position:relative;z-index:2;padding:48px 56px;max-width:760px}
+.hl{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.2);margin-bottom:22px;display:block;background:#fff}
+.hero h1{font-size:clamp(44px,7.4vw,96px);font-stretch:125%}
+.hero p{font-size:19px;max-width:54ch;margin:16px 0 26px;opacity:.94}
+.hs{display:flex;gap:8px;background:#fff;border-radius:999px;padding:8px;max-width:640px;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+.hs input{border:0;background:transparent;color:#101412;flex:1;min-width:140px;width:auto}
+.hs select{border:0;width:auto;background:#EEF1EE;color:#101412;border-radius:999px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hero-custom{display:inline-flex;align-items:center;gap:6px;margin-top:20px;padding:10px 0;color:#fff;text-decoration:none;font-size:15px}
+.hero-custom strong{text-decoration:underline;text-underline-offset:4px}
+.hero-custom:hover strong{text-decoration-thickness:2px}
+@media(max-width:560px){.hero-custom{font-size:14px;margin-top:14px}}
+
+.nx{position:absolute;right:48px;bottom:40px;z-index:2;background:#fff;color:#101412;border-radius:20px;padding:18px 20px;width:300px;display:flex;flex-direction:column;gap:4px;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+.nx small{color:#5B6560;font-weight:700}.nx b{font:800 18px Archivo}.nx .btn{margin-top:8px}.nx .g{color:#101412}
+.sec{width:100%;padding:60px 36px;max-width:1600px;margin:0 auto}
+.sec h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}.sec>p{color:var(--muted);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.trips-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.trips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.trips-grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.cv{height:180px;position:relative;overflow:hidden}.cv img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.tag{position:absolute;top:12px;left:12px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px}
+.info{position:absolute;top:10px;right:10px;border-radius:999px;cursor:pointer}
+.bd{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}.bd h3{font-size:20px}
+.meta{color:var(--muted);font-size:14px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.bar span{display:block;height:100%;background:var(--accent)}
+.pr{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:8px}.pr b{font:800 23px Archivo}.pr s{color:var(--muted);font-size:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.cat{position:relative;height:260px;border-radius:22px;overflow:hidden;display:flex;align-items:flex-end;color:#fff;text-decoration:none}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 60%)}
+.cat div{position:relative;z-index:2;padding:22px}.cat h3{font-size:30px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.why div{border-left:3px solid var(--brand);padding:2px 0 2px 16px}.why b{display:block;font-size:18px}.why span{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;background:var(--hero);color:#F6F7F5;border-radius:22px;padding:32px;margin:0 auto;width:calc(100% - 96px);max-width:1144px}
+.stats b{display:block;font:800 40px Archivo}.stats span{opacity:.75}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+input,select,textarea{font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:100%}
+.tools input{flex:1;min-width:200px;width:auto}.tools select{width:auto}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.ph figure{margin:0;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line);cursor:pointer}.ph img{width:100%;height:240px;object-fit:cover;display:block;transition:transform .2s ease}.ph figure:hover img{transform:scale(1.03)}.ph figcaption{padding:10px 12px;color:var(--muted);font-size:13px}
+.note{background:color-mix(in srgb,var(--accent) 22%,transparent);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:18px 0}
+.form{max-width:460px}.form label{display:block;font-weight:700;margin:14px 0 6px}
+details.q{border-bottom:1px solid var(--line);padding:14px 0}details.q summary{cursor:pointer;font-weight:700}
+footer{background:var(--hero);color:#F6F7F5;padding:48px;display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:30px;font-size:15px}
+footer h3{font-size:16px;margin-bottom:10px}footer a{display:block;opacity:.8;text-decoration:none;margin:4px 0}footer input{margin-bottom:8px;color:#101412;background:#fff}
+dialog#dg{border:0;border-radius:22px;padding:0;width:min(560px,92vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog#dg::backdrop{background:rgba(0,0,0,.55)}.dl{padding:0 26px 26px}.dl .cv{margin:0 -26px 18px;height:200px}.dl h3{font-size:26px}
+.dl h4{margin:18px 0 6px;font:800 16px Archivo}.dl ol{margin:0;padding-left:20px;color:var(--muted)}
+.tier{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0}
+.acts{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+dialog.lb{border:0;border-radius:16px;padding:0;width:min(900px,96vw);background:#000}dialog.lb::backdrop{background:rgba(0,0,0,.75)}dialog.lb img{width:100%;height:auto;max-height:85vh;object-fit:contain;display:block}
+@media(max-width:860px){
+.sec{padding:44px 20px}.stats{width:calc(100% - 40px)}
+footer{grid-template-columns:1fr;padding:32px 20px}.hero .in{padding:32px 20px 24px}.nx{position:static;margin:0 20px 28px;width:auto}.hero{flex-direction:column;align-items:stretch;justify-content:center}.hs{flex-wrap:wrap;border-radius:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="logo" href="#home" aria-label="WILD Hike Club home">
+    <img class="lg" alt="" width="46" height="46">
+    <span class="logo-text">
+      <span class="logo-title">WILD</span>
+      <span class="logo-sub">Hike Club</span>
+    </span>
+  </a>
+  <ul id="nl">
+    <li><a href="#hikes">Hikes</a></li>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#tours">Tours</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#about">About us</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Framed Wego-style Flag | Language | Currency Capsule -->
+    <div class="locale-bar" role="group" aria-label="Region, Language, and Currency">
+      <button type="button" class="locale-btn" id="btnRegion" title="Region: Pakistan">
+        <svg class="flag-icon" viewBox="0 0 30 20" aria-hidden="true">
+          <rect width="30" height="20" fill="#01411C"/>
+          <rect width="7.5" height="20" fill="#fff"/>
+          <circle cx="19.5" cy="10" r="5.5" fill="#fff"/>
+          <circle cx="21" cy="8.8" r="4.5" fill="#01411C"/>
+          <polygon points="22.5,6.2 23.2,8.1 25.1,8.1 23.6,9.2 24.1,11.1 22.5,10 20.9,11.1 21.4,9.2 19.9,8.1 21.8,8.1" fill="#fff"/>
+        </svg>
+      </button>
+      <span class="locale-sep" aria-hidden="true"></span>
+      <button type="button" class="locale-btn" id="btnLang" aria-haspopup="dialog">
+        <span id="langCode">EN</span>
+        <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+      </button>
+      <span class="locale-sep" aria-hidden="true"></span>
+      <button type="button" class="locale-btn" id="btnCurr" aria-haspopup="dialog">
+        <span id="currCode">PKR</span>
+        <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+      </button>
+    </div>
+
+    <!-- High-Contrast Amber Primary CTA -->
+    <a class="plan-link" href="#custom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+      </svg>
+      <span>Plan a trip</span>
+    </a>
+
+    <!-- Crisp Outlined Log in Pill -->
+    <a class="login-link" href="#login">Log in</a>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mb" id="mb" aria-expanded="false" aria-controls="nl" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main id="app"></main>
+
+<footer>
+  <div><img class="lg" alt="WILD Hike Club" width="64" height="64" style="border-radius:50%;margin-bottom:10px;background:#fff"><br><span style="opacity:.8">Hike. Explore. Connect.<br>Islamabad · Lahore · Faisalabad</span><a href="#">Instagram: @wildhikeclub</a><a href="#">WhatsApp chat</a></div>
+  <div><h3>Explore</h3><a href="#tours">Tours</a><a href="#hikes">Hikes</a><a href="#gallery">Gallery</a><a href="#custom">Custom trip</a></div>
+  <div><h3>Help</h3><a href="#" data-pay>Payment details</a><a href="#about">FAQ</a><a href="#about">About us</a></div>
+  <div><h3>Get trip updates</h3><input type="email" placeholder="Your email" aria-label="Email"><label style="font-size:13px;opacity:.8"><input type="checkbox" style="width:auto;margin:0 6px 0 0">Send me updates about future trips</label><br><br><button class="btn">Subscribe</button></div>
+</footer>
+
+<dialog id="dg"></dialog>
+<dialog id="lb" class="lb"></dialog>
+
+<!-- Searchable Wego-style Language & Currency Modal -->
+<dialog id="pickerModal" class="picker-modal" aria-labelledby="pmTitle">
+  <div class="pm-wrap">
+    <div class="pm-head">
+      <h3 id="pmTitle">Language</h3>
+      <button type="button" class="pm-close" id="pmClose" aria-label="Close">✕</button>
+    </div>
+    <div class="pm-search-box">
+      <div class="pm-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="pmInput" placeholder="Search" autocomplete="off">
+      </div>
+    </div>
+    <div class="pm-grid" id="pmGrid" role="listbox"></div>
+  </div>
+</dialog>
+
+<script>
+const LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#F6F7F5" stroke="#1F4D3F" stroke-width="7"/><path d="M12 68 L38 34 L54 55 L67 41 L88 68 A44 44 0 0 1 12 68 Z" fill="#1F4D3F"/><path d="M38 34 L45 45 L39 50 L33 43 Z" fill="#F6F7F5"/></svg>');
+document.querySelectorAll('.lg').forEach(img => img.src = LOGO);
+
+const LANGUAGES = [
+  { code: "EN", name: "English" },
+  { code: "UR", name: "اردو" },
+  { code: "AR", name: "العربية" },
+  { code: "DE", name: "Deutsch" },
+  { code: "ES", name: "Español" },
+  { code: "FA", name: "فارسی" },
+  { code: "FR", name: "Français" },
+  { code: "ID", name: "Bahasa Indonesia" },
+  { code: "IT", name: "Italiano" },
+  { code: "JA", name: "日本語" },
+  { code: "KO", name: "한국어" },
+  { code: "MS", name: "Bahasa Melayu" },
+  { code: "NL", name: "Nederlands" },
+  { code: "PL", name: "Polski" },
+  { code: "PT", name: "Português" },
+  { code: "RU", name: "Русский" },
+  { code: "SV", name: "Svenska" },
+  { code: "TH", name: "ไทย" },
+  { code: "TR", name: "Türkçe" },
+  { code: "VI", name: "Tiếng Việt" },
+  { code: "CN", name: "简体中文" },
+  { code: "HK", name: "繁體中文" },
+  { code: "TW", name: "繁體中文" }
+];
+
+const CURRENCIES = [
+  { code: "PKR", name: "Pakistani Rupee", symbol: "Rs ", rate: 1, intl: false },
+  { code: "USD", name: "US Dollar", symbol: "$", rate: 0.0118, intl: true },
+  { code: "AED", name: "Emirates Dirham", symbol: "AED ", rate: 0.0433, intl: true },
+  { code: "EUR", name: "Euro", symbol: "€", rate: 0.0109, intl: true },
+  { code: "GBP", name: "British Pound", symbol: "£", rate: 0.0093, intl: true },
+  { code: "SAR", name: "Saudi Riyal", symbol: "SAR ", rate: 0.0442, intl: true },
+  { code: "ARS", name: "Argentine Peso", symbol: "ARS ", rate: 11.8, intl: true },
+  { code: "AUD", name: "Australian Dollar", symbol: "A$", rate: 0.0181, intl: true },
+  { code: "BDT", name: "Bangladeshi Taka", symbol: "৳", rate: 1.41, intl: true },
+  { code: "BHD", name: "Bahraini Dinar", symbol: "BHD ", rate: 0.0044, intl: true },
+  { code: "BRL", name: "Brazilian Real", symbol: "R$", rate: 0.068, intl: true },
+  { code: "CAD", name: "Canadian Dollar", symbol: "C$", rate: 0.0165, intl: true },
+  { code: "CHF", name: "Swiss Franc", symbol: "CHF ", rate: 0.0104, intl: true },
+  { code: "CNY", name: "Chinese Yuan", symbol: "¥", rate: 0.085, intl: true },
+  { code: "EGP", name: "Egyptian Pound", symbol: "EGP ", rate: 0.58, intl: true },
+  { code: "HKD", name: "Hong Kong Dollar", symbol: "HK$", rate: 0.092, intl: true },
+  { code: "IDR", name: "Indonesian Rupiah", symbol: "Rp ", rate: 186, intl: true },
+  { code: "INR", name: "Indian Rupee", symbol: "₹", rate: 0.99, intl: true },
+  { code: "JOD", name: "Jordanian Dinar", symbol: "JOD ", rate: 0.0084, intl: true },
+  { code: "JPY", name: "Japanese Yen", symbol: "¥", rate: 1.81, intl: true },
+  { code: "KRW", name: "Korean Won", symbol: "₩", rate: 16.4, intl: true },
+  { code: "KWD", name: "Kuwaiti Dinar", symbol: "KWD ", rate: 0.0036, intl: true },
+  { code: "LKR", name: "Sri Lankan Rupee", symbol: "LKR ", rate: 3.45, intl: true },
+  { code: "MYR", name: "Malaysian Ringgit", symbol: "RM ", rate: 0.052, intl: true },
+  { code: "OMR", name: "Omani Rial", symbol: "OMR ", rate: 0.0045, intl: true },
+  { code: "QAR", name: "Qatari Riyal", symbol: "QAR ", rate: 0.043, intl: true },
+  { code: "SGD", name: "Singapore Dollar", symbol: "S$", rate: 0.0158, intl: true },
+  { code: "TRY", name: "Turkish Lira", symbol: "₺", rate: 0.41, intl: true }
+];
+
+const IMAGES = {
+  hero: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&w=1800&q=80",
+  hunza: "https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=900&q=80",
+  skardu: "https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80",
+  fairy: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+  swat: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+  margalla: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=80",
+  mushkpuri: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80",
+  miranjani: "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=900&q=80",
+  makra: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80"
+};
+
+const TRIPS = [
+  {
+    id: "hunza-autumn",
+    type: "tour",
+    title: "Hunza & Attabad Autumn Expedition",
+    region: "Gilgit-Baltistan",
+    days: 5,
+    difficulty: "Easy",
+    date: "Dec 12 – 16",
+    seatsLeft: 4,
+    totalSeats: 16,
+    pkr: 24500,
+    oldPkr: 28000,
+    img: IMAGES.hunza,
+    summary: "Golden poplar valleys, Passu Cones sunrise, Hussaini Suspension Bridge, and lakeside glamping at Attabad.",
+    itinerary: [
+      "Day 1: Departure from Islamabad via Karakoram Highway, night stay in Chilas.",
+      "Day 2: Drive to Karimabad, sunset at Eagle's Nest viewpoint.",
+      "Day 3: Attabad Lake boating, Passu Cones, and Hussaini Bridge walk.",
+      "Day 4: Khunjerab Pass excursion & Altit Fort heritage walk.",
+      "Day 5: Return journey via Babusar / KKH to Islamabad."
+    ],
+    includes: ["4x4 & Coaster Transport", "3-Star Boutique Hotels", "Daily Breakfast & Dinner", "Certified Mountain Guide"]
+  },
+  {
+    id: "skardu-shangrila",
+    type: "tour",
+    title: "Skardu, Deosai & Cold Desert",
+    region: "Gilgit-Baltistan",
+    days: 6,
+    difficulty: "Moderate",
+    date: "Dec 19 – 24",
+    seatsLeft: 3,
+    totalSeats: 14,
+    pkr: 31000,
+    oldPkr: 35500,
+    img: IMAGES.skardu,
+    summary: "Explore Lower & Upper Kachura Lakes, Sarfaranga Cold Desert dunes, Shigar Fort, and Mantokha Waterfall.",
+    itinerary: [
+      "Day 1: Evening departure from Islamabad / Lahore.",
+      "Day 2: Scenic Indus River gorge drive into Skardu Valley.",
+      "Day 3: Upper Kachura hike & Shangrila lakeside walk.",
+      "Day 4: Shigar Valley, Amburiq Mosque & Sarfaranga sand dunes.",
+      "Day 5: Basho Valley pine forest jeep safari & bonfire.",
+      "Day 6: Return arrival in Islamabad."
+    ],
+    includes: ["Dedicated Transport & 4x4 Jeeps", "Standard Twin-Sharing Rooms", "Breakfast & Dinner", "First Aid & Sat-Comms"]
+  },
+  {
+    id: "fairy-meadows",
+    type: "tour",
+    title: "Fairy Meadows & Nanga Parbat Base",
+    region: "Diamer",
+    days: 4,
+    difficulty: "Challenging",
+    date: "Dec 26 – 29",
+    seatsLeft: 6,
+    totalSeats: 12,
+    pkr: 22500,
+    oldPkr: 25000,
+    img: IMAGES.fairy,
+    summary: "Thrilling Raikot jeep track followed by a 3-hour pine forest trek facing the Rupal & Raikot walls of Nanga Parbat.",
+    itinerary: [
+      "Day 1: Overnight drive from Islamabad to Raikot Bridge.",
+      "Day 2: 4x4 jeep to Tattu village & 3-hour trek to Fairy Meadows wooden huts.",
+      "Day 3: Guided day hike to Beyal Camp & Nanga Parbat Viewpoint.",
+      "Day 4: Descend to Tattu and drive back to Islamabad."
+    ],
+    includes: ["Raikot 4x4 Jeeps", "Wooden Huts & Camping Gear", "All Meals on Mountain", "Lead Trekking Guide"]
+  },
+  {
+    id: "trail-5-margalla",
+    type: "hike",
+    title: "Margalla Trail 5 Sunrise Ridge",
+    region: "Islamabad",
+    days: 1,
+    difficulty: "Easy",
+    date: "This Saturday · 6:30 AM",
+    seatsLeft: 5,
+    totalSeats: 20,
+    pkr: 2200,
+    oldPkr: 2800,
+    img: IMAGES.margalla,
+    summary: "Stream crossings, shaded oak canopy, and panoramic views over Rawal Lake from Pir Sohawa ridge.",
+    itinerary: [
+      "06:30 AM: Meetup at Trail 5 Parking & warm-up briefing.",
+      "07:00 AM: Ascent along the mountain stream to main viewpoint.",
+      "09:15 AM: Summit breakfast & group photography at Pir Sohawa.",
+      "11:30 AM: Descent via ridge loop back to Trail 5 base."
+    ],
+    includes: ["Trail Breakfast & Chai", "Lead & Sweep Guides", "First-Aid Kit", "Photography Coverage"]
+  },
+  {
+    id: "mushkpuri-top",
+    type: "hike",
+    title: "Mushkpuri Top Pine Loop",
+    region: "Galiyat",
+    days: 1,
+    difficulty: "Moderate",
+    date: "This Sunday · 7:00 AM",
+    seatsLeft: 7,
+    totalSeats: 18,
+    pkr: 4500,
+    oldPkr: 5200,
+    img: IMAGES.mushkpuri,
+    summary: "Classic 9,200 ft Galiyat summit through dense cedar forests starting from Dunga Gali and descending to Nathiagali.",
+    itinerary: [
+      "07:00 AM: Departure from Islamabad (F-7 Markaz).",
+      "09:30 AM: Start trek from Dunga Gali Pipeline Track.",
+      "11:30 AM: Summit Mushkpuri Top (2,800m) with Kashmir valley views.",
+      "03:30 PM: Lunch in Nathiagali & return drive."
+    ],
+    includes: ["AC Coaster from Islamabad", "Hot Lunch & Refreshments", "Forest Entry Tickets", "Certified Hike Leaders"]
+  },
+  {
+    id: "miranjani-summit",
+    type: "hike",
+    title: "Miranjani Summit (9,816 ft)",
+    region: "Galiyat",
+    days: 1,
+    difficulty: "Challenging",
+    date: "Next Saturday · 6:30 AM",
+    seatsLeft: 4,
+    totalSeats: 15,
+    pkr: 4900,
+    oldPkr: 5600,
+    img: IMAGES.miranjani,
+    summary: "Highest peak in the Galiyat range offering clear-day views of Nanga Parbat and Tarbela Dam.",
+    itinerary: [
+      "06:30 AM: Departure from Islamabad.",
+      "09:15 AM: Trek start from Governor's House gate, Nathiagali.",
+      "12:00 PM: Reach Miranjani summit cairn & meadow rest.",
+      "04:00 PM: Post-hike meal & return to Islamabad."
+    ],
+    includes: ["Round-trip Transport", "Summit Snacks & Lunch", "Pace-Matched Guides", "Emergency Oxygen & Kit"]
+  }
+];
+
+const GALLERY = [
+  { img: IMAGES.hunza, title: "Passu Cones at First Light", loc: "Upper Hunza · Oct 2026" },
+  { img: IMAGES.fairy, title: "Nanga Parbat Raikot Face", loc: "Fairy Meadows · Sep 2026" },
+  { img: IMAGES.mushkpuri, title: "Cedar Mist on Mushkpuri Ridge", loc: "Galiyat · Nov 2026" },
+  { img: IMAGES.skardu, title: "Indus Confluence & High Peaks", loc: "Skardu · Aug 2026" },
+  { img: IMAGES.swat, title: "Alpine Meadow Camp", loc: "Kalam Valley · Jul 2026" },
+  { img: IMAGES.makra, title: "Above the Cloud Inversion", loc: "Makra Peak · Oct 2026" }
+];
+
+let state = {
+  route: location.hash.replace("#", "") || "home",
+  lang: "EN",
+  currency: "PKR",
+  pickerMode: "language",
+  search: "",
+  diff: "all"
+};
+
+function fmtPrice(trip) {
+  const c = CURRENCIES.find(x => x.code === state.currency) || CURRENCIES[0];
+  if (c.code === "PKR") {
+    return `<b>Rs ${trip.pkr.toLocaleString()}</b> <s>Rs ${trip.oldPkr.toLocaleString()}</s>`;
+  }
+  const val = Math.max(1, Math.round(trip.pkr * c.rate));
+  const oldVal = Math.max(1, Math.round(trip.oldPkr * c.rate));
+  return `<b>${c.symbol}${val.toLocaleString()}</b> <s>${c.symbol}${oldVal.toLocaleString()}</s>`;
+}
+
+function cardHTML(t) {
+  const pct = Math.round(((t.totalSeats - t.seatsLeft) / t.totalSeats) * 100);
+  return `
+  <article class="card">
+    <div class="cv">
+      <img src="${t.img}" alt="${t.title}" loading="lazy">
+      <span class="tag">${t.difficulty} · ${t.days === 1 ? "Day Hike" : t.days + " Days"}</span>
+      <button class="info" type="button" data-trip="${t.id}">Details</button>
+    </div>
+    <div class="bd">
+      <div class="meta">${t.region} · ${t.date}</div>
+      <h3>${t.title}</h3>
+      <p class="meta" style="margin:0">${t.summary}</p>
+      <div class="availability">
+        <div class="bar"><span style="width:${pct}%"></span></div>
+        <div class="meta"><strong>${t.seatsLeft} spots left</strong> of ${t.totalSeats}</div>
+      </div>
+      <div class="pr">${fmtPrice(t)}</div>
+      <button class="btn" type="button" data-trip="${t.id}">Reserve seat</button>
+    </div>
+  </article>`;
+}
+
+/* Wego-style Picker Modal Logic */
+const pickerModal = document.getElementById("pickerModal");
+const pmTitle = document.getElementById("pmTitle");
+const pmInput = document.getElementById("pmInput");
+const pmGrid = document.getElementById("pmGrid");
+
+function openPicker(mode) {
+  state.pickerMode = mode;
+  pmTitle.textContent = mode === "language" ? "Language" : "Currency";
+  pmInput.value = "";
+  renderPickerGrid("");
+  pickerModal.showModal();
+  setTimeout(() => pmInput.focus(), 30);
+}
+
+function renderPickerGrid(query) {
+  const q = query.trim().toLowerCase();
+  const list = state.pickerMode === "language" ? LANGUAGES : CURRENCIES;
+  const activeCode = state.pickerMode === "language" ? state.lang : state.currency;
+
+  const filtered = list.filter(item =>
+    item.code.toLowerCase().includes(q) || item.name.toLowerCase().includes(q)
+  );
+
+  if (!filtered.length) {
+    pmGrid.innerHTML = `<div class="pm-empty">No matching ${state.pickerMode} found for "${query}"</div>`;
+    return;
+  }
+
+  pmGrid.innerHTML = filtered.map(item => {
+    const isSelected = item.code === activeCode;
+    return `
+      <button type="button" class="pm-item" role="option" aria-selected="${isSelected}" data-pick-code="${item.code}">
+        <b>${item.code}</b>
+        <span>${item.name}</span>
+        ${isSelected ? `<span class="pm-check" aria-hidden="true">✓</span>` : ""}
+      </button>`;
+  }).join("");
+}
+
+document.getElementById("btnLang").addEventListener("click", () => openPicker("language"));
+document.getElementById("btnCurr").addEventListener("click", () => openPicker("currency"));
+document.getElementById("btnRegion").addEventListener("click", () => openPicker("currency"));
+document.getElementById("pmClose").addEventListener("click", () => pickerModal.close());
+
+pickerModal.addEventListener("click", e => {
+  if (e.target === pickerModal) pickerModal.close();
+  const itemBtn = e.target.closest("[data-pick-code]");
+  if (itemBtn) {
+    const code = itemBtn.dataset.pickCode;
+    if (state.pickerMode === "language") {
+      state.lang = code;
+      document.getElementById("langCode").textContent = code;
+    } else {
+      state.currency = code;
+      document.getElementById("currCode").textContent = code;
+      render();
+    }
+    pickerModal.close();
+  }
+});
+
+pmInput.addEventListener("input", e => renderPickerGrid(e.target.value));
+
+function render() {
+  const app = document.getElementById("app");
+  document.querySelectorAll("nav ul a").forEach(a => {
+    a.classList.toggle("on", a.getAttribute("href") === "#" + state.route);
+  });
+
+  if (state.route === "home") {
+    const nextTrip = TRIPS[3];
+    app.innerHTML = `
+      <section class="hero">
+        <img class="bg" src="${IMAGES.hero}" alt="Karakoram mountain peaks at sunrise">
+        <div class="in">
+          <img class="hl" src="${LOGO}" alt="WILD Hike Club emblem">
+          <h1>WILD HIKE CLUB</h1>
+          <p>Guided weekend day hikes in Margalla & Galiyat and small-group expeditions across Hunza, Skardu, and Nanga Parbat.</p>
+          <form class="hs" id="heroSearch">
+            <label class="vh" for="hq">Search destination</label>
+            <input id="hq" type="search" placeholder="Search Hunza, Trail 5, Skardu..." value="${state.search}">
+            <select id="hd" aria-label="Difficulty">
+              <option value="all">All levels</option>
+              <option value="Easy">Easy</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Challenging">Challenging</option>
+            </select>
+            <button class="btn" type="submit">Find trips</button>
+          </form>
+          <a class="hero-custom" href="#custom">Planning for a university, office, or private group? <strong>Build a custom trip →</strong></a>
+        </div>
+        <aside class="nx" aria-label="Next departure">
+          <small>NEXT WEEKEND HIKE</small>
+          <b>${nextTrip.title}</b>
+          <span class="meta">${nextTrip.date} · ${nextTrip.seatsLeft} spots left</span>
+          <div class="pr">${fmtPrice(nextTrip)}</div>
+          <button class="btn" type="button" data-trip="${nextTrip.id}">Book spot</button>
+        </aside>
+      </section>
+
+      <section class="sec">
+        <div class="section-heading">
+          <div>
+            <h2>Upcoming Hikes & Expeditions</h2>
+            <p>Small groups led by certified mountain guides with transparent all-inclusive pricing (${state.currency}).</p>
+          </div>
+          <a class="text-link" href="#tours">View all departures →</a>
+        </div>
+        <div class="grid trips-grid">
+          ${TRIPS.map(cardHTML).join("")}
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2>Explore by Style</h2>
+        <p>Whether you have a Saturday morning in Islamabad or a week for the Karakoram.</p>
+        <div class="cats">
+          <a class="cat" href="#hikes"><img src="${IMAGES.margalla}" alt="Day Hikes"><div><h3>Day Hikes</h3><span>Margalla Hills, Mushkpuri & Miranjani</span></div></a>
+          <a class="cat" href="#tours"><img src="${IMAGES.hunza}" alt="Northern Tours"><div><h3>Northern Tours</h3><span>4 to 7 day expeditions in GB & Swat</span></div></a>
+          <a class="cat" href="#custom"><img src="${IMAGES.skardu}" alt="Private Groups"><div><h3>Custom Trips</h3><span>Tailored itineraries for friends & teams</span></div></a>
+        </div>
+      </section>
+
+      <div class="stats">
+        <div><b>140+</b><span>Guided treks completed</span></div>
+        <div><b>4,800m</b><span>Highest pass crossed</span></div>
+        <div><b>12–18</b><span>Max group size</span></div>
+        <div><b>4.9★</b><span>Community rating</span></div>
+      </div>
+
+      <section class="sec">
+        <h2>Why Hike With WILD</h2>
+        <p>Safety-first logistics so you can focus on the trail.</p>
+        <div class="why">
+          <div><b>Certified Lead & Sweep</b><span>Trained wilderness first responders at the front and back of every group.</span></div>
+          <div><b>No Hidden Costs</b><span>Transport, permits, meals, and accommodation clearly itemized upfront.</span></div>
+          <div><b>Beginner Friendly</b><span>Honest elevation and distance ratings before you book.</span></div>
+          <div><b>Leave No Trace</b><span>Strict zero-litter policy across every trail and campsite.</span></div>
+        </div>
+      </section>`;
+  } else if (state.route === "hikes" || state.route === "tours") {
+    const isHikes = state.route === "hikes";
+    const list = TRIPS.filter(t => (isHikes ? t.type === "hike" : t.type === "tour"))
+      .filter(t => state.diff === "all" || t.difficulty === state.diff)
+      .filter(t => !state.search || (t.title + t.region + t.summary).toLowerCase().includes(state.search.toLowerCase()));
+
+    app.innerHTML = `
+      <section class="sec">
+        <h2>${isHikes ? "Weekend Day Hikes" : "Multi-Day Northern Tours"}</h2>
+        <p>${isHikes ? "Single-day guided hikes departing from Islamabad & Rawalpindi." : "Curated multi-day overland and trekking expeditions."}</p>
+        <div class="tools">
+          <input type="search" id="filterQ" placeholder="Filter by trail, valley, or keyword..." value="${state.search}">
+          <select id="filterDiff" aria-label="Filter difficulty">
+            <option value="all" ${state.diff === "all" ? "selected" : ""}>All difficulties</option>
+            <option value="Easy" ${state.diff === "Easy" ? "selected" : ""}>Easy</option>
+            <option value="Moderate" ${state.diff === "Moderate" ? "selected" : ""}>Moderate</option>
+            <option value="Challenging" ${state.diff === "Challenging" ? "selected" : ""}>Challenging</option>
+          </select>
+        </div>
+        <div class="grid trips-grid">
+          ${list.length ? list.map(cardHTML).join("") : `<p class="meta">No trips match your filter. <button class="btn g" type="button" id="resetFilter">Reset filters</button></p>`}
+        </div>
+      </section>`;
+  } else if (state.route === "gallery") {
+    app.innerHTML = `
+      <section class="sec">
+        <h2>Trail Gallery</h2>
+        <p>Moments captured by our guides and community members across Pakistan.</p>
+        <div class="ph">
+          ${GALLERY.map((g, i) => `
+            <figure data-lb="${i}">
+              <img src="${g.img}" alt="${g.title}" loading="lazy">
+              <figcaption><strong>${g.title}</strong><br>${g.loc}</figcaption>
+            </figure>`).join("")}
+        </div>
+      </section>`;
+  } else if (state.route === "custom") {
+    app.innerHTML = `
+      <section class="sec">
+        <h2>Plan a Custom Trip</h2>
+        <p>Tell us your group size, preferred dates, and pace—we will send a custom itinerary and quote within 24 hours.</p>
+        <form class="form" id="customForm">
+          <label for="cn">Your Name</label>
+          <input id="cn" required placeholder="Sami Ullah">
+          <label for="cp">WhatsApp / Phone</label>
+          <input id="cp" required placeholder="+92 300 0000000">
+          <label for="cd">Preferred Destination</label>
+          <select id="cd">
+            <option>Hunza & Khunjerab</option>
+            <option>Skardu & Deosai</option>
+            <option>Fairy Meadows</option>
+            <option>Swat & Kalam</option>
+            <option>Galiyat Day Hike</option>
+          </select>
+          <label for="cg">Group Size</label>
+          <input id="cg" type="number" min="4" max="100" value="10">
+          <label for="cm">Notes & Dates</label>
+          <textarea id="cm" rows="4" placeholder="Preferred weekend, pickup city (Islamabad/Lahore/Faisalabad), hotel preference..."></textarea>
+          <br><br>
+          <button class="btn" type="submit">Request Custom Quote</button>
+        </form>
+      </section>`;
+  } else if (state.route === "about") {
+    app.innerHTML = `
+      <section class="sec">
+        <h2>About WILD Hike Club</h2>
+        <p>Founded by mountain runners and outdoor educators in Islamabad, Lahore, and Faisalabad.</p>
+        <div class="note"><strong>Safety Standard:</strong> Every expedition carries comprehensive first-aid kits, weather contingency plans, and verified local transport partners.</div>
+        <h3>Frequently Asked Questions</h3>
+        <details class="q" open><summary>Can solo travelers join?</summary><p class="meta">Yes—over 60% of our participants join solo. We pair twin-sharing rooms respectfully and maintain an inclusive group vibe.</p></details>
+        <details class="q"><summary>How do I confirm my seat?</summary><p class="meta">Select any trip, click Reserve Seat, and complete a 50% advance transfer via bank transfer or Raast. Instant receipt is sent on WhatsApp.</p></details>
+        <details class="q"><summary>What gear do I need for day hikes?</summary><p class="meta">Grippy trail shoes or joggers, 1.5L water, a light windbreaker, and sun protection. We share a checklist 48 hours before departure.</p></details>
+      </section>`;
+  } else if (state.route === "login") {
+    app.innerHTML = `
+      <section class="sec">
+        <h2>Member Log In</h2>
+        <p>Access your upcoming bookings, trail waivers, and loyalty discounts.</p>
+        <form class="form" id="loginForm">
+          <label for="le">Email Address</label>
+          <input id="le" type="email" required placeholder="you@example.com">
+          <label for="lp">Password</label>
+          <input id="lp" type="password" required placeholder="••••••••">
+          <br><br>
+          <button class="btn" type="submit">Sign In</button>
+        </form>
+      </section>`;
+  }
+}
+
+function openTripModal(id) {
+  const t = TRIPS.find(x => x.id === id);
+  if (!t) return;
+  const dg = document.getElementById("dg");
+  dg.innerHTML = `
+    <div class="dl">
+      <div class="cv"><img src="${t.img}" alt="${t.title}"></div>
+      <div class="meta">${t.region} · ${t.date} · ${t.difficulty}</div>
+      <h3>${t.title}</h3>
+      <p class="meta">${t.summary}</p>
+      <h4>Itinerary</h4>
+      <ol>${t.itinerary.map(step => `<li>${step}</li>`).join("")}</ol>
+      <h4>What's Included</h4>
+      ${t.includes.map(inc => `<div class="tier"><span>${inc}</span><strong>Included</strong></div>`).join("")}
+      <div class="pr" style="margin-top:16px">${fmtPrice(t)} <span class="meta">/ person (${state.currency})</span></div>
+      <div class="acts">
+        <button class="btn g" type="button" onclick="document.getElementById('dg').close()">Close</button>
+        <button class="btn" type="button" id="confirmBook">Confirm Booking</button>
+      </div>
+    </div>`;
+  dg.showModal();
+  document.getElementById("confirmBook").onclick = () => {
+    dg.innerHTML = `<div class="dl" style="padding-top:26px"><h3>Seat Held!</h3><p class="meta">We have reserved your spot on <strong>${t.title}</strong> (${t.date}). Check your email or WhatsApp for payment instructions.</p><div class="acts"><button class="btn" type="button" onclick="document.getElementById('dg').close()">Done</button></div></div>`;
+  };
+}
+
+window.addEventListener("hashchange", () => {
+  state.route = location.hash.replace("#", "") || "home";
+  document.getElementById("nl").classList.remove("open");
+  render();
+  window.scrollTo(0, 0);
+});
+
+document.addEventListener("click", e => {
+  const tripBtn = e.target.closest("[data-trip]");
+  if (tripBtn) {
+    openTripModal(tripBtn.dataset.trip);
+    return;
+  }
+  const lbFig = e.target.closest("[data-lb]");
+  if (lbFig) {
+    const item = GALLERY[Number(lbFig.dataset.lb)];
+    const lb = document.getElementById("lb");
+    lb.innerHTML = `<img src="${item.img}" alt="${item.title}"><div style="padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center"><span>${item.title} — ${item.loc}</span><button class="btn g" style="color:#fff;border-color:#555" onclick="document.getElementById('lb').close()">Close</button></div>`;
+    lb.showModal();
+    return;
+  }
+  if (e.target.matches("[data-pay]")) {
+    e.preventDefault();
+    const dg = document.getElementById("dg");
+    dg.innerHTML = `<div class="dl" style="padding-top:26px"><h3>Payment Details</h3><p class="meta"><strong>Bank / Raast Title:</strong> WILD Hike Club<br><strong>IBAN:</strong> PK00WILD0000123456789<br><strong>Policy:</strong> 50% advance to confirm seat; 100% refund if canceled 7+ days prior.</p><div class="acts"><button class="btn" onclick="document.getElementById('dg').close()">Got it</button></div></div>`;
+    dg.showModal();
+  }
+  if (e.target.id === "resetFilter") {
+    state.search = "";
+    state.diff = "all";
+    render();
+  }
+});
+
+document.addEventListener("submit", e => {
+  if (e.target.id === "heroSearch") {
+    e.preventDefault();
+    state.search = document.getElementById("hq").value;
+    state.diff = document.getElementById("hd").value;
+    location.hash = "#tours";
+  } else if (e.target.id === "customForm" || e.target.id === "loginForm") {
+    e.preventDefault();
+    const dg = document.getElementById("dg");
+    dg.innerHTML = `<div class="dl" style="padding-top:26px"><h3>Received</h3><p class="meta">Thank you! Our team will get back to you shortly.</p><div class="acts"><button class="btn" onclick="document.getElementById('dg').close()">Close</button></div></div>`;
+    dg.showModal();
+  }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "filterQ") {
+    state.search = e.target.value;
+    render();
+    const inp = document.getElementById("filterQ");
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+});
+
+document.addEventListener("change", e => {
+  if (e.target.id === "filterDiff") {
+    state.diff = e.target.value;
+    render();
+  }
+});
+
+document.getElementById("mb").addEventListener("click", function() {
+  const ul = document.getElementById("nl");
+  const open = ul.classList.toggle("open");
+  this.setAttribute("aria-expanded", String(open));
+});
+
+render();
+</script>
+</body>
+</html>

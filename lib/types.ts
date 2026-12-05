@@ -1,0 +1,180 @@
+// Strict types mirroring supabase/schema.sql.
+// NOTE: these must be `type` aliases (not interfaces) so they satisfy
+// supabase-js's Record<string, unknown> constraints.
+
+export type TripType = "hike" | "tour";
+export type Difficulty = "Easy" | "Moderate" | "Challenging";
+export type Role = "member" | "admin";
+export type PaymentMethod = "raast_bank" | "card_intl";
+export type PaymentStatus = "pending_verification" | "approved" | "rejected" | "refunded";
+export type CustomRequestStatus = "new" | "quoted" | "confirmed" | "archived";
+
+export const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Challenging"];
+export const PAYMENT_STATUSES: PaymentStatus[] = ["pending_verification", "approved", "rejected", "refunded"];
+export const CUSTOM_STATUSES: CustomRequestStatus[] = ["new", "quoted", "confirmed", "archived"];
+
+export type Profile = {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  role: Role;
+  created_at: string;
+};
+
+export type Trip = {
+  id: string;
+  slug: string;
+  type: TripType;
+  title: string;
+  region: string;
+  days: number;
+  difficulty: Difficulty;
+  date_label: string;
+  start_date: string | null;
+  seats_left: number;
+  total_seats: number;
+  pkr_price: number;
+  old_pkr_price: number | null;
+  image_url: string | null;
+  summary: string;
+  itinerary: string[];
+  includes: string[];
+  is_published: boolean;
+  created_at: string;
+};
+
+export type TripInsert = Omit<Trip, "id" | "created_at"> & { id?: string; created_at?: string };
+
+export type Booking = {
+  id: string;
+  booking_code: string;
+  trip_id: string;
+  user_id: string | null;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  seats_booked: number;
+  currency_code: string;
+  amount_paid: number;
+  amount_pkr: number;
+  payment_method: PaymentMethod;
+  payment_proof_url: string | null;
+  transaction_ref: string | null;
+  payment_status: PaymentStatus;
+  admin_notes: string | null;
+  created_at: string;
+};
+
+export type BookingInsert = {
+  trip_id: string;
+  user_id?: string | null;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  seats_booked: number;
+  currency_code?: string;
+  amount_paid?: number;
+  amount_pkr?: number;
+  payment_method: PaymentMethod;
+  payment_proof_url?: string | null;
+  transaction_ref?: string | null;
+  payment_status?: PaymentStatus;
+  admin_notes?: string | null;
+  booking_code?: string;
+  id?: string;
+  created_at?: string;
+};
+
+export type BookingWithTrip = Booking & {
+  trips: Pick<Trip, "id" | "title" | "date_label" | "start_date" | "slug" | "type"> | null;
+};
+
+export type CustomTripRequest = {
+  id: string;
+  customer_name: string;
+  customer_phone: string;
+  destination: string;
+  group_size: number;
+  notes: string | null;
+  status: CustomRequestStatus;
+  quoted_pkr: number | null;
+  created_at: string;
+};
+
+export type CustomTripRequestInsert = {
+  customer_name: string;
+  customer_phone: string;
+  destination: string;
+  group_size: number;
+  notes?: string | null;
+  status?: CustomRequestStatus;
+  quoted_pkr?: number | null;
+  id?: string;
+  created_at?: string;
+};
+
+export type GalleryItem = {
+  id: string;
+  title: string;
+  location_label: string;
+  image_url: string;
+  created_at: string;
+};
+
+export type GalleryItemInsert = {
+  title: string;
+  location_label?: string;
+  image_url: string;
+  id?: string;
+  created_at?: string;
+};
+
+type Tbl<Row, Insert, Rel = []> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Partial<Insert>;
+  Relationships: Rel;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Tbl<Profile, { id: string; full_name?: string | null; phone?: string | null; role?: Role; created_at?: string }>;
+      trips: Tbl<Trip, TripInsert>;
+      bookings: Tbl<
+        Booking,
+        BookingInsert,
+        [
+          {
+            foreignKeyName: "bookings_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      custom_trip_requests: Tbl<CustomTripRequest, CustomTripRequestInsert>;
+      gallery_items: Tbl<GalleryItem, GalleryItemInsert>;
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      approve_booking: { Args: { p_booking_id: string }; Returns: Booking };
+      reject_booking: { Args: { p_booking_id: string; p_reason: string }; Returns: Booking };
+      set_booking_status: {
+        Args: { p_booking_id: string; p_status: PaymentStatus; p_note?: string | null };
+        Returns: Booking;
+      };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+export type RatesPayload = {
+  base: "PKR";
+  rates: Record<string, number>;
+  source: "live" | "fallback";
+  updatedAt: string;
+};

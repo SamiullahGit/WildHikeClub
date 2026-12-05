@@ -1,0 +1,390 @@
+-- =====================================================================
+-- WILD Hike Club — database schema, RLS policies, RPCs and storage
+-- Run in Supabase → SQL Editor (safe to re-run).
+-- =====================================================================
+
+create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------------
+-- profiles
+-- ---------------------------------------------------------------------
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users (id) on delete cascade,
+  full_name   text,
+  phone       text,
+  role        text not null default 'member' check (role in ('member', 'admin')),
+  created_at  timestamptz not null default now()
+);
+
+-- Helper used by every admin policy. SECURITY DEFINER so it can read
+-- profiles without recursing into the profiles RLS policies.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+-- Auto-create a profile row whenever someone signs up.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, phone)
+  values (
+    new.id,
+    new.raw_user_meta_data ->> 'full_name',
+    new.raw_user_meta_data ->> 'phone'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Members may edit their own profile but never their role. Changes made
+-- from the SQL editor / service role (auth.uid() is null) are allowed,
+-- which is how the first admin gets promoted.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and not public.is_admin() then
+    raise exception 'Only admins can change roles' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_protect_role on public.profiles;
+create trigger profiles_protect_role
+  before update on public.profiles
+  for each row execute function public.protect_profile_role();
+
+-- ---------------------------------------------------------------------
+-- trips
+-- ---------------------------------------------------------------------
+create table if not exists public.trips (
+  id             uuid primary key default gen_random_uuid(),
+  slug           text not null unique,
+  type           text not null check (type in ('hike', 'tour')),
+  title          text not null,
+  region         text not null,
+  days           integer not null default 1 check (days >= 1),
+  difficulty     text not null check (difficulty in ('Easy', 'Moderate', 'Challenging')),
+  date_label     text not null,
+  start_date     date,
+  seats_left     integer not null check (seats_left >= 0),
+  total_seats    integer not null check (total_seats > 0),
+  pkr_price      integer not null check (pkr_price >= 0),
+  old_pkr_price  integer check (old_pkr_price is null or old_pkr_price >= 0),
+  image_url      text,
+  summary        text not null default '',
+  itinerary      jsonb not null default '[]'::jsonb,
+  includes       jsonb not null default '[]'::jsonb,
+  is_published   boolean not null default true,
+  created_at     timestamptz not null default now(),
+  constraint trips_seats_within_total check (seats_left <= total_seats)
+);
+
+create index if not exists trips_published_start_idx on public.trips (is_published, start_date);
+
+-- ---------------------------------------------------------------------
+-- bookings
+-- ---------------------------------------------------------------------
+create sequence if not exists public.booking_code_seq start 1001;
+
+create table if not exists public.bookings (
+  id                 uuid primary key default gen_random_uuid(),
+  booking_code       text not null unique default ('WILD-' || nextval('public.booking_code_seq')::text),
+  trip_id            uuid not null references public.trips (id) on delete restrict,
+  user_id            uuid references auth.users (id) on delete set null,
+  customer_name      text not null,
+  customer_email     text not null,
+  customer_phone     text not null,
+  seats_booked       integer not null check (seats_booked between 1 and 20),
+  currency_code      text not null default 'PKR',
+  amount_paid        numeric(14, 2) not null default 0,   -- total in currency_code
+  amount_pkr         numeric(14, 2) not null default 0,   -- same total in PKR (used for revenue KPIs)
+  payment_method     text not null check (payment_method in ('raast_bank', 'card_intl')),
+  payment_proof_url  text,                                 -- storage path inside the payment-proofs bucket
+  transaction_ref    text,
+  payment_status     text not null default 'pending_verification'
+                     check (payment_status in ('pending_verification', 'approved', 'rejected', 'refunded')),
+  admin_notes        text,
+  created_at         timestamptz not null default now()
+);
+
+create index if not exists bookings_trip_idx on public.bookings (trip_id);
+create index if not exists bookings_status_idx on public.bookings (payment_status, created_at desc);
+create index if not exists bookings_user_idx on public.bookings (user_id);
+
+-- ---------------------------------------------------------------------
+-- custom_trip_requests
+-- ---------------------------------------------------------------------
+create table if not exists public.custom_trip_requests (
+  id              uuid primary key default gen_random_uuid(),
+  customer_name   text not null,
+  customer_phone  text not null,
+  destination     text not null,
+  group_size      integer not null check (group_size between 1 and 500),
+  notes           text,
+  status          text not null default 'new' check (status in ('new', 'quoted', 'confirmed', 'archived')),
+  quoted_pkr      integer check (quoted_pkr is null or quoted_pkr >= 0),
+  created_at      timestamptz not null default now()
+);
+
+create index if not exists custom_requests_status_idx on public.custom_trip_requests (status, created_at desc);
+
+-- ---------------------------------------------------------------------
+-- gallery_items
+-- ---------------------------------------------------------------------
+create table if not exists public.gallery_items (
+  id              uuid primary key default gen_random_uuid(),
+  title           text not null,
+  location_label  text not null default '',
+  image_url       text not null,
+  created_at      timestamptz not null default now()
+);
+
+-- =====================================================================
+-- Row Level Security
+-- =====================================================================
+alter table public.profiles              enable row level security;
+alter table public.trips                 enable row level security;
+alter table public.bookings              enable row level security;
+alter table public.custom_trip_requests  enable row level security;
+alter table public.gallery_items         enable row level security;
+
+-- profiles -------------------------------------------------------------
+drop policy if exists "profiles: read own or admin" on public.profiles;
+create policy "profiles: read own or admin" on public.profiles
+  for select using (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles: update own or admin" on public.profiles;
+create policy "profiles: update own or admin" on public.profiles
+  for update using (id = auth.uid() or public.is_admin())
+  with check (id = auth.uid() or public.is_admin());
+
+-- trips ----------------------------------------------------------------
+drop policy if exists "trips: public read published" on public.trips;
+create policy "trips: public read published" on public.trips
+  for select using (is_published or public.is_admin());
+
+drop policy if exists "trips: admin insert" on public.trips;
+create policy "trips: admin insert" on public.trips
+  for insert with check (public.is_admin());
+
+drop policy if exists "trips: admin update" on public.trips;
+create policy "trips: admin update" on public.trips
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "trips: admin delete" on public.trips;
+create policy "trips: admin delete" on public.trips
+  for delete using (public.is_admin());
+
+-- bookings -------------------------------------------------------------
+-- Anyone can submit a booking, but only in the pending state and only
+-- for themselves. (The app inserts through the service role after
+-- server-side validation; this policy keeps direct API use safe too.)
+drop policy if exists "bookings: anyone can create pending" on public.bookings;
+create policy "bookings: anyone can create pending" on public.bookings
+  for insert with check (
+    payment_status = 'pending_verification'
+    and admin_notes is null
+    and (user_id is null or user_id = auth.uid())
+  );
+
+drop policy if exists "bookings: read own or admin" on public.bookings;
+create policy "bookings: read own or admin" on public.bookings
+  for select using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "bookings: admin update" on public.bookings;
+create policy "bookings: admin update" on public.bookings
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "bookings: admin delete" on public.bookings;
+create policy "bookings: admin delete" on public.bookings
+  for delete using (public.is_admin());
+
+-- custom_trip_requests -------------------------------------------------
+drop policy if exists "custom: anyone can submit" on public.custom_trip_requests;
+create policy "custom: anyone can submit" on public.custom_trip_requests
+  for insert with check (status = 'new' and quoted_pkr is null);
+
+drop policy if exists "custom: admin read" on public.custom_trip_requests;
+create policy "custom: admin read" on public.custom_trip_requests
+  for select using (public.is_admin());
+
+drop policy if exists "custom: admin update" on public.custom_trip_requests;
+create policy "custom: admin update" on public.custom_trip_requests
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "custom: admin delete" on public.custom_trip_requests;
+create policy "custom: admin delete" on public.custom_trip_requests
+  for delete using (public.is_admin());
+
+-- gallery_items --------------------------------------------------------
+drop policy if exists "gallery: public read" on public.gallery_items;
+create policy "gallery: public read" on public.gallery_items
+  for select using (true);
+
+drop policy if exists "gallery: admin insert" on public.gallery_items;
+create policy "gallery: admin insert" on public.gallery_items
+  for insert with check (public.is_admin());
+
+drop policy if exists "gallery: admin update" on public.gallery_items;
+create policy "gallery: admin update" on public.gallery_items
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "gallery: admin delete" on public.gallery_items;
+create policy "gallery: admin delete" on public.gallery_items
+  for delete using (public.is_admin());
+
+-- =====================================================================
+-- Booking status RPCs (atomic seat accounting)
+-- =====================================================================
+-- Moving a booking INTO 'approved' takes seats from the trip; moving it
+-- OUT of 'approved' (reject / refund / back to pending) gives them back.
+-- Both rows are locked so concurrent approvals can't oversell a trip.
+create or replace function public.set_booking_status(
+  p_booking_id uuid,
+  p_status     text,
+  p_note       text default null
+)
+returns public.bookings
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  b public.bookings;
+  t public.trips;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin access required' using errcode = '42501';
+  end if;
+
+  if p_status not in ('pending_verification', 'approved', 'rejected', 'refunded') then
+    raise exception 'Invalid status: %', p_status;
+  end if;
+
+  select * into b from public.bookings where id = p_booking_id for update;
+  if not found then
+    raise exception 'Booking not found';
+  end if;
+
+  select * into t from public.trips where id = b.trip_id for update;
+
+  if p_status = 'approved' and b.payment_status <> 'approved' then
+    if t.seats_left < b.seats_booked then
+      raise exception 'Only % seat(s) left on %', t.seats_left, t.title;
+    end if;
+    update public.trips set seats_left = seats_left - b.seats_booked where id = t.id;
+  elsif b.payment_status = 'approved' and p_status <> 'approved' then
+    update public.trips
+       set seats_left = least(total_seats, seats_left + b.seats_booked)
+     where id = t.id;
+  end if;
+
+  update public.bookings
+     set payment_status = p_status,
+         admin_notes    = coalesce(nullif(trim(p_note), ''), admin_notes)
+   where id = p_booking_id
+  returning * into b;
+
+  return b;
+end;
+$$;
+
+create or replace function public.approve_booking(p_booking_id uuid)
+returns public.bookings
+language sql
+security definer
+set search_path = public
+as $$
+  select * from public.set_booking_status(p_booking_id, 'approved', null);
+$$;
+
+create or replace function public.reject_booking(p_booking_id uuid, p_reason text)
+returns public.bookings
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(trim(p_reason), '') = '' then
+    raise exception 'A rejection reason is required';
+  end if;
+  return public.set_booking_status(p_booking_id, 'rejected', 'Rejected: ' || trim(p_reason));
+end;
+$$;
+
+revoke execute on function public.set_booking_status(uuid, text, text) from public, anon;
+revoke execute on function public.approve_booking(uuid)               from public, anon;
+revoke execute on function public.reject_booking(uuid, text)          from public, anon;
+grant  execute on function public.set_booking_status(uuid, text, text) to authenticated;
+grant  execute on function public.approve_booking(uuid)               to authenticated;
+grant  execute on function public.reject_booking(uuid, text)          to authenticated;
+
+-- =====================================================================
+-- Storage buckets & policies
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('trip-images', 'trip-images', true, 8388608,
+     array['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+  ('payment-proofs', 'payment-proofs', false, 5242880,
+     array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- trip-images: public read, admin write
+drop policy if exists "trip-images: public read" on storage.objects;
+create policy "trip-images: public read" on storage.objects
+  for select using (bucket_id = 'trip-images');
+
+drop policy if exists "trip-images: admin insert" on storage.objects;
+create policy "trip-images: admin insert" on storage.objects
+  for insert with check (bucket_id = 'trip-images' and public.is_admin());
+
+drop policy if exists "trip-images: admin update" on storage.objects;
+create policy "trip-images: admin update" on storage.objects
+  for update using (bucket_id = 'trip-images' and public.is_admin());
+
+drop policy if exists "trip-images: admin delete" on storage.objects;
+create policy "trip-images: admin delete" on storage.objects
+  for delete using (bucket_id = 'trip-images' and public.is_admin());
+
+-- payment-proofs: anyone may upload a receipt, only admins can read/delete
+drop policy if exists "payment-proofs: public upload" on storage.objects;
+create policy "payment-proofs: public upload" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'payment-proofs');
+
+drop policy if exists "payment-proofs: admin read" on storage.objects;
+create policy "payment-proofs: admin read" on storage.objects
+  for select using (bucket_id = 'payment-proofs' and public.is_admin());
+
+drop policy if exists "payment-proofs: admin delete" on storage.objects;
+create policy "payment-proofs: admin delete" on storage.objects
+  for delete using (bucket_id = 'payment-proofs' and public.is_admin());

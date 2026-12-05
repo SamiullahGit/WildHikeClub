@@ -1,0 +1,140 @@
+"use client";
+
+import { Compass, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { DictKey } from "@/lib/i18n";
+import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
+import { AccountMenu } from "./AccountMenu";
+import { useDisplayPrefs } from "./DisplayPrefs";
+import { FlagIcon, countryName } from "./FlagIcon";
+import { LocaleModal, type PickerMode } from "./LocaleModal";
+import { useLocale } from "./LocaleProvider";
+import { LogoMark } from "./Logo";
+import { UniversalAccessIcon } from "./UniversalAccessIcon";
+import { useProfile } from "./useProfile";
+
+const LINKS: { href: string; key: DictKey }[] = [
+  { href: "/", key: "nav.home" },
+  { href: "/hikes", key: "nav.hikes" },
+  { href: "/tours", key: "nav.tours" },
+  { href: "/gallery", key: "nav.gallery" },
+  { href: "/about", key: "nav.about" },
+];
+
+function Chevron() {
+  return (
+    <svg className="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 4.5L6 8l3.5-3.5" />
+    </svg>
+  );
+}
+
+export function Navbar() {
+  const pathname = usePathname();
+  const { lang, currency, t } = useLocale();
+  const { user, isAdmin } = useProfile();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [picker, setPicker] = useState<PickerMode | null>(null);
+  const openA11y = useOpenAccessibilityPanel();
+  const { isCustomized } = useDisplayPrefs();
+
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const region = `${t("nav.region")}: ${countryName(currency)}`;
+
+  return (
+    <>
+      <nav className="site-nav" aria-label="Main">
+        <Link className="logo" href="/" aria-label="WILD Hike Club home">
+          <LogoMark />
+          <span className="logo-text">
+            <span className="logo-title">WILD</span>
+            <span className="logo-sub">Hike Club</span>
+          </span>
+        </Link>
+
+        <ul id="nl" className={menuOpen ? "open" : undefined}>
+          {LINKS.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className={isActive(l.href) ? "on" : undefined} aria-current={isActive(l.href) ? "page" : undefined}>
+                {t(l.key)}
+              </Link>
+            </li>
+          ))}
+          {/* Log in is hidden in the header on small screens — surface it in the drawer instead */}
+          <li className="min-[641px]:hidden">
+            {user ? (
+              <Link href={isAdmin ? "/admin" : "/account"} className={isActive("/account") ? "on" : undefined}>
+                {isAdmin ? t("login.admin") : t("nav.dashboard")}
+              </Link>
+            ) : (
+              <Link href="/login" className={isActive("/login") ? "on" : undefined}>
+                {t("nav.login")}
+              </Link>
+            )}
+          </li>
+        </ul>
+
+        <div className="nav-actions">
+          <div className="locale-bar" role="group" aria-label="Region, Language, and Currency">
+            <button type="button" className="locale-btn flag-btn" title={region} aria-label={region} onClick={() => setPicker("currency")}>
+              <FlagIcon currency={currency} />
+            </button>
+            <span className="locale-sep flag-sep" aria-hidden="true" />
+            <button type="button" className="locale-btn" aria-haspopup="dialog" aria-label={`${t("picker.language")}: ${lang}`} onClick={() => setPicker("language")}>
+              <span>{lang}</span>
+              <Chevron />
+            </button>
+            <span className="locale-sep" aria-hidden="true" />
+            <button type="button" className="locale-btn" aria-haspopup="dialog" aria-label={`${t("picker.currency")}: ${currency}`} onClick={() => setPicker("currency")}>
+              <span>{currency}</span>
+              <Chevron />
+            </button>
+            <span className="locale-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className="locale-btn a11y-btn"
+              aria-haspopup="dialog"
+              aria-label={t("a11y.open")}
+              title={t("a11y.open")}
+              aria-pressed={isCustomized}
+              onClick={openA11y}
+              style={isCustomized ? { color: "var(--brand)" } : undefined}
+            >
+              <UniversalAccessIcon strokeWidth={2} aria-hidden />
+            </button>
+          </div>
+
+          <Link className="plan-link" href="/custom">
+            <Compass strokeWidth={2.3} aria-hidden />
+            <span>{t("nav.plan")}</span>
+          </Link>
+
+          {user ? (
+            <AccountMenu />
+          ) : (
+            <Link className="login-link" href="/login">
+              {t("nav.login")}
+            </Link>
+          )}
+
+          <button
+            type="button"
+            className="mb"
+            aria-expanded={menuOpen}
+            aria-controls="nl"
+            aria-label={t("nav.menu")}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? <X width={20} height={20} strokeWidth={2.2} /> : <Menu width={20} height={20} strokeWidth={2.2} />}
+          </button>
+        </div>
+      </nav>
+
+      <LocaleModal mode={picker} onClose={() => setPicker(null)} />
+    </>
+  );
+}
