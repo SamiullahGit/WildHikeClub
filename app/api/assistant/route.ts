@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
   };
 
-  const result = await callGemini(payload);
+  const result = await callGemini(payload, 50_000); // under maxDuration (60 s)
   if (!result.ok) {
     const message = result.status === 502 && /empty/i.test(result.error) ? "I couldn't answer that. Please try saying it another way." : result.error;
     return NextResponse.json({ error: message }, { status: result.status });

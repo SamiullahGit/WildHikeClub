@@ -80,7 +80,7 @@ Rules:
         responseMimeType: "application/json",
         responseSchema: { type: "array", items: { type: "string" } },
       },
-    });
+    }, 45_000); // under maxDuration (60 s)
 
     if (result.ok) {
       const raw = result.content.parts.map((p) => (typeof p.text === "string" ? p.text : "")).join("");
