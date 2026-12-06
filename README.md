@@ -29,7 +29,7 @@ Voice assistant (optional):
 | Key | What it is |
 | --- | --- |
 | `GEMINI_API_KEY` | Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). **Server-only**, never prefix with `NEXT_PUBLIC_`. Without it, the assistant button still appears but says it isn't set up. |
-| `GEMINI_MODEL` | Optional. Forces a model; otherwise the app tries `gemini-3.6-flash`, then `gemini-3.5-flash`, then `gemini-2.5-flash`, and remembers the first one your key can use. |
+| `GEMINI_MODEL` | Optional. Tried first for every request. Otherwise the assistant tries `gemini-2.5-flash`, `gemini-3.5-flash`, `gemini-2.5-flash-lite`, `gemini-3.6-flash`, and translation starts with `gemini-2.5-flash-lite`. These are fast and have bigger free quotas. If one model is missing or out of quota (429), the next one is used. |
 
 Optional keys (they have defaults): `NEXT_PUBLIC_PAYMENT_ACCOUNT_TITLE`, `NEXT_PUBLIC_PAYMENT_IBAN`, `NEXT_PUBLIC_PAYMENT_RAAST_ID`, `NEXT_PUBLIC_WHATSAPP_NUMBER`.
 

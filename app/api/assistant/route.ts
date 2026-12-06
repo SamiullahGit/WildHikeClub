@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
   };
 
   const t0 = Date.now();
-  const result = await callGemini(payload, 50_000); // under maxDuration (60 s)
+  const result = await callGemini(payload, 50_000, "chat"); // under maxDuration (60 s)
   const aiInfo = { "x-ai": `${result.ok ? result.model : `fail ${result.status}`};${Date.now() - t0}ms` };
   if (!result.ok) {
     const message = result.status === 502 && /empty/i.test(result.error) ? "I couldn't answer that. Please try saying it another way." : result.error;

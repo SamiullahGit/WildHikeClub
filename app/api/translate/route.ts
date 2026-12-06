@@ -82,7 +82,7 @@ Rules:
         responseMimeType: "application/json",
         responseSchema: { type: "array", items: { type: "string" } },
       },
-    }, 45_000); // under maxDuration (60 s)
+    }, 45_000, "translate"); // under maxDuration (60 s)
 
     aiInfo = result.ok ? `${result.model};${Date.now() - t0}ms` : `fail ${result.status};${Date.now() - t0}ms`;
     if (result.ok) {

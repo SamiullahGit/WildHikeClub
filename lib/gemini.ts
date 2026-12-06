@@ -4,8 +4,17 @@
  * back through known names, remembering the first one that works.
  */
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
-const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
-let workingModel: string | null = null;
+/**
+ * Model order per job. Fast "flash/lite" models with generous free quotas come
+ * first: the newest model answered in ~40 s and ran out of free quota (429)
+ * quickly, which is far too slow for a voice assistant or page translation.
+ */
+const MODELS = {
+  chat: ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash"],
+  translate: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.6-flash"],
+} as const;
+export type GeminiJob = keyof typeof MODELS;
+const workingModel: Partial<Record<GeminiJob, string>> = {};
 
 type Part = Record<string, unknown>;
 export type GeminiContent = { role: "user" | "model"; parts: Part[] };
@@ -39,12 +48,12 @@ function withThinking(payload: Record<string, unknown>, model: string, useThinki
  * @param budgetMs total time allowed across all model attempts. Must stay under
  *   the route's maxDuration (Vercel kills the function at that limit).
  */
-export async function callGemini(payload: Record<string, unknown>, budgetMs = 25_000): Promise<GeminiResult> {
+export async function callGemini(payload: Record<string, unknown>, budgetMs = 25_000, job: GeminiJob = "chat"): Promise<GeminiResult> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, status: 503, error: "GEMINI_API_KEY is not set." };
 
   const deadline = Date.now() + budgetMs;
-  const models = [...new Set([workingModel, process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[])];
+  const models = [...new Set([process.env.GEMINI_MODEL, workingModel[job], ...MODELS[job]].filter(Boolean) as string[])];
   let lastError = "Gemini is unavailable right now.";
 
   for (const model of models) {
@@ -70,13 +79,16 @@ export async function callGemini(payload: Record<string, unknown>, budgetMs = 25
             useThinking = false;
             continue;
           }
-          // Unknown / unavailable model → try the next one. Anything else is a real error.
-          if (res.status === 404 || /not found|not supported|unknown model/i.test(lastError)) break;
+          // Unknown model, or this model's quota is used up (each model has its own) → try the next one.
+          if (res.status === 404 || res.status === 429 || res.status === 503 || /not found|not supported|unknown model|quota|overloaded/i.test(lastError)) {
+            if (workingModel[job] === model) delete workingModel[job];
+            break;
+          }
           return { ok: false, status: res.status === 429 ? 429 : 502, error: lastError };
         }
         const content = json.candidates?.[0]?.content;
         if (!content?.parts?.length) return { ok: false, status: 502, error: "Gemini returned an empty answer." };
-        workingModel = model;
+        workingModel[job] = model;
         return { ok: true, content: { role: "model", parts: content.parts }, model };
       } catch {
         // Timed out: the overall budget is spent, so don't start another model.
