@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DictKey } from "@/lib/i18n";
@@ -13,8 +12,7 @@ import { useLocale } from "./LocaleProvider";
  *
  * - Shows after 300 ms, so quick actions don't flash; once shown it stays at
  *   least 700 ms, so it never flickers.
- * - Says what is happening right now, as a short checklist that advances.
- * - Keeps people engaged with a rotating trail tip.
+ * - Says what is happening, with one short line that follows the progress.
  * - After 10 s it explains the delay instead of looking frozen.
  * - Uses a native modal <dialog>, so it sits above other popups (e.g. the
  *   booking dialog), blocks double-submits and keeps keyboard focus inside.
@@ -26,7 +24,6 @@ export type WaitCustom = { title: string; steps: string[] };
 export type WaitSpec = WaitKind | WaitCustom;
 
 const STEP_COUNT: Record<WaitKind, number> = { signin: 3, signup: 3, reset: 2, password: 2, signout: 2, booking: 3, request: 2 };
-const TIPS: DictKey[] = ["wait.tip1", "wait.tip2", "wait.tip3", "wait.tip4"];
 const SHOW_DELAY = 300;
 const MIN_VISIBLE = 700;
 const STEP_EVERY = 1300;
@@ -143,7 +140,7 @@ function WaitDialog({ spec }: { spec: WaitSpec | null }) {
       ref={ref}
       className="wait-dg"
       aria-labelledby="waitTitle"
-      aria-describedby="waitSteps"
+      aria-describedby="waitDetail"
       // Nothing can be cancelled mid-request, so Esc must not hide the status.
       onCancel={(e) => e.preventDefault()}
     >
@@ -152,12 +149,12 @@ function WaitDialog({ spec }: { spec: WaitSpec | null }) {
   );
 }
 
+/** Minimal by design: an animation, what's happening, and one line of detail. */
 function WaitBody({ spec }: { spec: WaitSpec }) {
   const { t } = useLocale();
   const { reducedMotion } = useDisplayPrefs();
   const [step, setStep] = useState(0);
   const [slow, setSlow] = useState(false);
-  const [tip, setTip] = useState(() => Math.floor(Math.random() * TIPS.length));
 
   const title = typeof spec === "string" ? t(`wait.${spec}.title` as DictKey) : spec.title;
   const steps =
@@ -166,45 +163,24 @@ function WaitBody({ spec }: { spec: WaitSpec }) {
       : spec.steps;
 
   useEffect(() => {
-    // Steps advance on a gentle timer; the last one stays "in progress" until the work is done.
+    // The detail line moves through the steps; the last stays until the work is done.
     const id = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), STEP_EVERY);
     const slowId = setTimeout(() => setSlow(true), SLOW_AFTER);
-    const tipId = setInterval(() => setTip((i) => (i + 1) % TIPS.length), 5000);
     return () => {
       clearInterval(id);
       clearTimeout(slowId);
-      clearInterval(tipId);
     };
   }, [steps.length]);
 
   return (
     <div className="wait-card">
       <TrailScene animate={!reducedMotion} />
-      <h2 id="waitTitle" className="wait-title" role="status" aria-live="polite">
+      <h2 id="waitTitle" className="wait-title">
         {title}
       </h2>
-      <ol id="waitSteps" className="wait-steps">
-        {steps.map((s, i) => {
-          const state = i < step ? "done" : i === step ? "now" : "todo";
-          return (
-            <li key={i} className={`wait-step ${state}`} aria-current={state === "now" ? "step" : undefined}>
-              <span className="wait-dot" aria-hidden>
-                {state === "done" ? <Check /> : null}
-              </span>
-              {s}
-            </li>
-          );
-        })}
-      </ol>
-      {slow ? (
-        <p className="wait-slow" role="status">
-          {t("wait.slow")}
-        </p>
-      ) : (
-        <p className="wait-tip" key={tip}>
-          {t(TIPS[tip])}
-        </p>
-      )}
+      <p id="waitDetail" className={slow ? "wait-detail slow" : "wait-detail"} role="status" aria-live="polite" key={slow ? "slow" : step}>
+        {slow ? t("wait.slow") : steps[step]}
+      </p>
     </div>
   );
 }
