@@ -993,21 +993,21 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 @tailwind utilities;
 
 /* ---------- Wait overlay: status while the server works (Nielsen #1) ---------- */
-dialog.wait-dg { border: 0; padding: 0; border-radius: 22px; width: min(21rem, 88vw); background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px rgba(0,0,0,.3); overflow: hidden; }
+dialog.wait-dg { border: 0; padding: 0; border-radius: 24px; width: min(26rem, 90vw); background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px rgba(0,0,0,.3); overflow: hidden; }
 dialog.wait-dg:focus, dialog.wait-dg:focus-visible { outline: none; }
 dialog.wait-dg::backdrop { background: rgba(10,20,16,.4); backdrop-filter: blur(3px); }
 dialog.wait-dg[open] { animation: wait-in .2s ease-out; }
 @keyframes wait-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
-.wait-card { padding: 0 24px 22px; text-align: center; }
-.wait-scene { display: block; max-width: none; width: calc(100% + 48px); margin: 0 -24px 14px; height: auto; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 20%, var(--surface)), var(--surface)); }
+.wait-card { padding: 0 28px 28px; text-align: center; }
+.wait-scene { display: block; max-width: none; width: calc(100% + 56px); margin: 0 -28px 18px; height: auto; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 20%, var(--surface)), var(--surface)); }
 .wait-sun { fill: var(--accent); opacity: .85; }
 .wait-mtn { fill: color-mix(in srgb, var(--brand) 22%, var(--surface)); }
 .wait-snow { fill: var(--surface); }
 .wait-trail { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .7; }
 .wait-hiker-dot { fill: var(--brand); }
 .wait-hiker-halo { fill: color-mix(in srgb, var(--brand) 22%, transparent); }
-.wait-title { margin: 0 0 6px; font: 800 1.25rem/1.25 Archivo, sans-serif; color: var(--ink); }
-.wait-detail { margin: 0; min-height: 1.45em; font-size: .9375rem; line-height: 1.45; color: var(--muted); animation: wait-fade .35s ease-out; }
+.wait-title { margin: 0 0 8px; font: 800 1.5rem/1.25 Archivo, sans-serif; color: var(--ink); }
+.wait-detail { margin: 0; min-height: 1.45em; font-size: 1.0625rem; line-height: 1.45; color: var(--muted); animation: wait-fade .35s ease-out; }
 .wait-detail.slow { color: var(--ink); }
 @keyframes wait-fade { from { opacity: 0; } to { opacity: 1; } }
 html[data-motion="reduced"] dialog.wait-dg[open], html[data-motion="reduced"] .wait-detail { animation: none; }
