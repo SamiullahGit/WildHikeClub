@@ -4,6 +4,7 @@ import { ContentTranslationProvider } from "@/components/ContentTranslation";
 import { DISPLAY_INIT_SCRIPT, DisplayPrefsProvider } from "@/components/DisplayPrefs";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { ToastProvider } from "@/components/Toast";
+import { WaitProvider } from "@/components/WaitOverlay";
 import "@fontsource/atkinson-hyperlegible/400.css";
 import "@fontsource/atkinson-hyperlegible/700.css";
 import "@fontsource/opendyslexic/400.css";
@@ -48,7 +49,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <DisplayPrefsProvider>
           <LocaleProvider>
             <ContentTranslationProvider>
-              <ToastProvider>{children}</ToastProvider>
+              <ToastProvider>
+                <WaitProvider>{children}</WaitProvider>
+              </ToastProvider>
             </ContentTranslationProvider>
           </LocaleProvider>
         </DisplayPrefsProvider>

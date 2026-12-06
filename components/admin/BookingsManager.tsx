@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Download, ExternalLink, FileText, Loader2, RotateCcw, Search, X, XCircle } from "lucide-react";
+import { useWait } from "../WaitOverlay";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { revalidatePublicSite } from "@/app/admin/actions";
@@ -189,6 +190,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
   const [proofLoading, setProofLoading] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<PaymentStatus | null>(null);
+  const wait = useWait();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -217,6 +219,11 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
       return;
     }
     setBusy(next);
+    const verb = next === "approved" ? "Approving payment…" : next === "rejected" ? "Rejecting payment…" : "Updating booking…";
+    wait.start({
+      title: verb,
+      steps: next === "approved" ? ["Checking seats are still free", "Confirming the booking"] : ["Saving the new status", "Updating seat counts"],
+    });
     const res =
       next === "approved"
         ? await supabase.rpc("approve_booking", { p_booking_id: b.id })
@@ -224,6 +231,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
           ? await supabase.rpc("reject_booking", { p_booking_id: b.id, p_reason: note.trim() })
           : await supabase.rpc("set_booking_status", { p_booking_id: b.id, p_status: next, p_note: note.trim() || null });
     setBusy(null);
+    wait.stop();
     if (res.error) {
       toast({ title: "Action failed", description: res.error.message, variant: "error" });
       return;

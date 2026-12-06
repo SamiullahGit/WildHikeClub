@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { useWait } from "../WaitOverlay";
 import { useRef, useState, type FormEvent } from "react";
 import { revalidatePublicSite } from "@/app/admin/actions";
 import { requireBrowserClient } from "@/lib/supabase/client";
@@ -20,6 +21,7 @@ export function GalleryManager({ initialItems }: { initialItems: GalleryItem[] }
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [saving, setSaving] = useState(false);
+  const wait = useWait();
   const [deleting, setDeleting] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -46,6 +48,7 @@ export function GalleryManager({ initialItems }: { initialItems: GalleryItem[] }
     if (!file && !url.trim()) return toast({ title: "Add a photo", description: "Upload an image or paste a URL.", variant: "error" });
     const supabase = requireBrowserClient();
     setSaving(true);
+    wait.start({ title: "Adding photo…", steps: file ? ["Uploading the image", "Saving it to the gallery", "Updating the public site"] : ["Saving it to the gallery", "Updating the public site"] });
     try {
       let imageUrl = url.trim();
       if (file) {
@@ -68,6 +71,7 @@ export function GalleryManager({ initialItems }: { initialItems: GalleryItem[] }
     } catch (err) {
       toast({ title: "Upload failed", description: err instanceof Error ? err.message : "Please try again.", variant: "error" });
     } finally {
+      wait.stop();
       setSaving(false);
     }
   };

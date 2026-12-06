@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useWait } from "./WaitOverlay";
 import { useCallback, useEffect, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
@@ -48,10 +49,14 @@ export function useSignOut() {
   const router = useRouter();
   const toast = useToast();
   const { t } = useLocale();
+  const wait = useWait();
   return useCallback(async () => {
+    wait.start("signout");
     await getBrowserClient()?.auth.signOut();
     toast({ title: t("nav.signedOut") });
+    if (window.location.pathname === "/") wait.stop();
+    else wait.stopOnNavigate();
     router.push("/");
     router.refresh();
-  }, [router, toast, t]);
+  }, [router, toast, t, wait]);
 }

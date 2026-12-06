@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, CreditCard, ImageIcon, LayoutDashboard, LogOut, Menu, MessageSquare, Mountain, X } from "lucide-react";
+import { useWait } from "../WaitOverlay";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -19,6 +20,7 @@ const NAV = [
 export function AdminShell({ name, children }: { name: string; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const wait = useWait();
   const [open, setOpen] = useState(false);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -29,7 +31,9 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
   const signOut = async () => {
+    wait.start({ title: "Signing you out…", steps: ["Closing your session safely", "Taking you to the sign-in page"] });
     await getBrowserClient()?.auth.signOut();
+    wait.stopOnNavigate();
     router.push("/login");
     router.refresh();
   };

@@ -1,6 +1,7 @@
 "use client";
 
 import { Info, Loader2, X } from "lucide-react";
+import { useWait } from "./WaitOverlay";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MAX_PROOF_BYTES, PAYMENT, PROOF_MIME_TYPES, SITE, whatsappLink } from "@/lib/config";
 import type { PaymentMethod, Trip } from "@/lib/types";
@@ -80,6 +81,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   const [proof, setProof] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const wait = useWait();
 
   useEffect(() => {
     if (!user) return;
@@ -131,6 +133,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
       return;
     }
     setSubmitting(true);
+    wait.start("booking");
     try {
       const fd = new FormData();
       fd.set("trip_id", trip.id);
@@ -154,6 +157,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
       setError(message);
       window.dispatchEvent(new CustomEvent(BOOKING_EVENTS.error, { detail: { message } }));
     } finally {
+      wait.stop();
       setSubmitting(false);
     }
   };

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Loader2, MessageCircle, Minus, Plus } from "lucide-react";
+import { useWait } from "./WaitOverlay";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatShortDate, todayISO } from "@/lib/dates";
@@ -55,6 +56,7 @@ export function CustomTripForm() {
 
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  const wait = useWait();
   const [offline, setOffline] = useState(false);
   const [done, setDone] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -105,6 +107,7 @@ export function CustomTripForm() {
       return;
     }
     setSubmitting(true);
+    wait.start("request");
     try {
       const res = await fetch("/api/custom-requests", {
         method: "POST",
@@ -117,6 +120,7 @@ export function CustomTripForm() {
       // Graceful degradation: never lose the visitor's request.
       setOffline(true);
     } finally {
+      wait.stop();
       setSubmitting(false);
     }
   };

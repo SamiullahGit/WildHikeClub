@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, MessageCircle, Save, Users } from "lucide-react";
+import { useWait } from "../WaitOverlay";
 import { useMemo, useState } from "react";
 import { whatsappLink } from "@/lib/config";
 import { formatPkr } from "@/lib/currency";
@@ -56,12 +57,14 @@ function RequestCard({ request: r, onSaved }: { request: CustomTripRequest; onSa
   const [quote, setQuote] = useState<number | "">(r.quoted_pkr ?? "");
   const [status, setStatus] = useState<CustomRequestStatus>(r.status);
   const [saving, setSaving] = useState(false);
+  const wait = useWait();
   const dirty = quote !== (r.quoted_pkr ?? "") || status !== r.status;
 
   const save = async () => {
     // Entering a quote on a fresh inquiry advances it to "quoted".
     const nextStatus = status === "new" && quote !== "" && r.quoted_pkr === null ? "quoted" : status;
     setSaving(true);
+    wait.start({ title: "Saving quote…", steps: ["Saving the price and status", "Updating the request list"] });
     const { data, error } = await requireBrowserClient()
       .from("custom_trip_requests")
       .update({ quoted_pkr: quote === "" ? null : quote, status: nextStatus })
@@ -69,6 +72,7 @@ function RequestCard({ request: r, onSaved }: { request: CustomTripRequest; onSa
       .select("*")
       .single();
     setSaving(false);
+    wait.stop();
     if (error) return toast({ title: "Couldn't save", description: error.message, variant: "error" });
     setStatus(data.status);
     onSaved(data);

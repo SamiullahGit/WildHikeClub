@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { useWait } from "../WaitOverlay";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { requireBrowserClient } from "@/lib/supabase/client";
 import { DIFFICULTIES, type Difficulty, type Trip, type TripInsert, type TripType } from "@/lib/types";
@@ -47,6 +48,7 @@ export function TripForm({ trip, onSaved, onCancel }: Props) {
 
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const wait = useWait();
   const [error, setError] = useState<string | null>(null);
 
   const onTitle = (v: string) => {
@@ -60,6 +62,7 @@ export function TripForm({ trip, onSaved, onCancel }: Props) {
     if (file.size > 8 * 1024 * 1024) return setError("Image must be under 8 MB.");
     setError(null);
     setUploading(true);
+    wait.start({ title: "Uploading photo…", steps: ["Sending the image", "Preparing the preview"] });
     try {
       const supabase = requireBrowserClient();
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -70,6 +73,7 @@ export function TripForm({ trip, onSaved, onCancel }: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
     } finally {
+      wait.stop();
       setUploading(false);
     }
   };
@@ -130,6 +134,7 @@ export function TripForm({ trip, onSaved, onCancel }: Props) {
     };
 
     setSaving(true);
+    wait.start({ title: trip ? "Saving changes…" : "Creating trip…", steps: ["Checking the trip details", "Saving to the database", "Updating the public site"] });
     try {
       const supabase = requireBrowserClient();
       const res = trip
@@ -142,6 +147,7 @@ export function TripForm({ trip, onSaved, onCancel }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save trip.");
     } finally {
+      wait.stop();
       setSaving(false);
     }
   };

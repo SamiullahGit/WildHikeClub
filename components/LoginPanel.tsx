@@ -8,6 +8,7 @@ import type { DictKey } from "@/lib/i18n";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useLocale } from "./LocaleProvider";
 import { LogoMark } from "./Logo";
+import { useWait } from "./WaitOverlay";
 import { useSessionUser } from "./useSessionUser";
 import { useContentTranslation } from "./ContentTranslation";
 
@@ -142,6 +143,7 @@ function AuthForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const wait = useWait();
 
   const switchMode = (m: "signin" | "signup") => {
     setMode(m);
@@ -155,11 +157,14 @@ function AuthForm() {
     setInfo(null);
     if (!supabase) return setError(t("auth.errOffline"));
     setBusy(true);
+    wait.start(mode);
     try {
       if (mode === "signin") {
         const { data, error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (err) throw err;
-        router.replace(safeNext(next) ?? (await homeForUser(data.user.id)));
+        const dest = safeNext(next) ?? (await homeForUser(data.user.id));
+        wait.stopOnNavigate(); // keep the status up until the account page has loaded
+        router.replace(dest);
         router.refresh();
       } else {
         const { data, error: err } = await supabase.auth.signUp({
@@ -168,11 +173,17 @@ function AuthForm() {
           options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: `${window.location.origin}/login` },
         });
         if (err) throw err;
-        if (!data.session) setInfo(t("auth.checkEmail", { email: email.trim() }));
-        else router.replace("/account");
+        if (!data.session) {
+          wait.stop();
+          setInfo(t("auth.checkEmail", { email: email.trim() }));
+        } else {
+          wait.stopOnNavigate();
+          router.replace("/account");
+        }
         router.refresh();
       }
     } catch (err) {
+      wait.stop();
       setError(t(friendlyError(err)));
     } finally {
       setBusy(false);
@@ -189,7 +200,7 @@ function AuthForm() {
       return;
     }
     setBusy(true);
-    await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/login?mode=update` });
+    await wait.run("reset", () => supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/login?mode=update` }));
     setBusy(false);
     // Same message whether or not the account exists (doesn't leak who is registered).
     setInfo(t("auth.resetSent", { email: email.trim() }));
@@ -290,15 +301,21 @@ function NewPasswordForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const wait = useWait();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
     setBusy(true);
     setError(null);
+    wait.start("password");
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (err) return setError(t(friendlyError(err)));
+    if (err) {
+      wait.stop();
+      return setError(t(friendlyError(err)));
+    }
+    wait.stop();
     setDone(true);
     setTimeout(() => router.replace("/account"), 1200);
   };
