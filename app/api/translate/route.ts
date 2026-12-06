@@ -84,7 +84,7 @@ Rules:
       },
     }, 45_000, "translate"); // under maxDuration (60 s)
 
-    aiInfo = result.ok ? `${result.model};${Date.now() - t0}ms` : `fail ${result.status};${Date.now() - t0}ms`;
+    aiInfo = `${result.trace};${Date.now() - t0}ms`;
     if (result.ok) {
       const raw = result.content.parts.map((p) => (typeof p.text === "string" ? p.text : "")).join("");
       let translated: unknown;

@@ -20,8 +20,8 @@ type Part = Record<string, unknown>;
 export type GeminiContent = { role: "user" | "model"; parts: Part[] };
 
 export type GeminiResult =
-  | { ok: true; content: GeminiContent; model: string }
-  | { ok: false; status: number; error: string };
+  | { ok: true; content: GeminiContent; model: string; trace: string }
+  | { ok: false; status: number; error: string; trace: string };
 
 export function geminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
@@ -50,17 +50,18 @@ function withThinking(payload: Record<string, unknown>, model: string, useThinki
  */
 export async function callGemini(payload: Record<string, unknown>, budgetMs = 25_000, job: GeminiJob = "chat"): Promise<GeminiResult> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return { ok: false, status: 503, error: "GEMINI_API_KEY is not set." };
+  if (!key) return { ok: false, status: 503, error: "GEMINI_API_KEY is not set.", trace: "" };
 
   const deadline = Date.now() + budgetMs;
   const models = [...new Set([process.env.GEMINI_MODEL, workingModel[job], ...MODELS[job]].filter(Boolean) as string[])];
   let lastError = "Gemini is unavailable right now.";
+  const trace: string[] = []; // e.g. "gemini-2.5-flash:404" — sent in the x-ai header for diagnosis
 
   for (const model of models) {
     let useThinking = true;
     for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - Date.now();
-      if (remaining < 1500) return { ok: false, status: 504, error: "Gemini took too long to answer." };
+      if (remaining < 1500) return { ok: false, status: 504, error: "Gemini took too long to answer.", trace: trace.join(",") };
       try {
         const res = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
@@ -74,6 +75,7 @@ export async function callGemini(payload: Record<string, unknown>, budgetMs = 25
         };
         if (!res.ok) {
           lastError = json.error?.message ?? `Gemini error ${res.status}`;
+          trace.push(`${model}:${res.status}`);
           // This model doesn't accept the thinking setting: retry it once without.
           if (res.status === 400 && useThinking && /thinking/i.test(lastError)) {
             useThinking = false;
@@ -84,17 +86,19 @@ export async function callGemini(payload: Record<string, unknown>, budgetMs = 25
             if (workingModel[job] === model) delete workingModel[job];
             break;
           }
-          return { ok: false, status: res.status === 429 ? 429 : 502, error: lastError };
+          return { ok: false, status: res.status === 429 ? 429 : 502, error: lastError, trace: trace.join(",") };
         }
         const content = json.candidates?.[0]?.content;
-        if (!content?.parts?.length) return { ok: false, status: 502, error: "Gemini returned an empty answer." };
+        if (!content?.parts?.length) return { ok: false, status: 502, error: "Gemini returned an empty answer.", trace: trace.join(",") };
         workingModel[job] = model;
-        return { ok: true, content: { role: "model", parts: content.parts }, model };
+        trace.push(`${model}:ok`);
+        return { ok: true, content: { role: "model", parts: content.parts }, model, trace: trace.join(",") };
       } catch {
         // Timed out: the overall budget is spent, so don't start another model.
-        return { ok: false, status: 504, error: "Gemini took too long to answer." };
+        trace.push(`${model}:timeout`);
+        return { ok: false, status: 504, error: "Gemini took too long to answer.", trace: trace.join(",") };
       }
     }
   }
-  return { ok: false, status: 502, error: lastError };
+  return { ok: false, status: 502, error: lastError, trace: trace.join(",") };
 }
