@@ -59,8 +59,10 @@ export async function POST(req: NextRequest) {
   }
 
   // 2) Gemini for anything still missing
+  let aiInfo = "";
   const todo = [...new Set(out.map((v, i) => (v === null ? clean[i] : null)).filter((t): t is string => t !== null))];
   if (todo.length && geminiConfigured()) {
+    const t0 = Date.now();
     const result = await callGemini({
       systemInstruction: {
         parts: [
@@ -82,6 +84,7 @@ Rules:
       },
     }, 45_000); // under maxDuration (60 s)
 
+    aiInfo = result.ok ? `${result.model};${Date.now() - t0}ms` : `fail ${result.status};${Date.now() - t0}ms`;
     if (result.ok) {
       const raw = result.content.parts.map((p) => (typeof p.text === "string" ? p.text : "")).join("");
       let translated: unknown;
@@ -109,5 +112,5 @@ Rules:
   }
 
   const translations = out.map((v, i) => v ?? texts[i]);
-  return NextResponse.json({ translations, translated: out.every((v) => v !== null) });
+  return NextResponse.json({ translations, translated: out.every((v) => v !== null) }, { headers: aiInfo ? { "x-ai": aiInfo } : undefined });
 }
