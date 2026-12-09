@@ -115,6 +115,9 @@ export const FALLBACK_TRIPS: Trip[] = [
 
 export const FALLBACK_GALLERY: GalleryItem[] = [
   { id: "g1", image_url: IMAGES.hunza, title: "Passu Cones at First Light", location_label: "Upper Hunza · Oct 2026", created_at: created },
+  { id: "g1b", image_url: "https://images.unsplash.com/photo-1612128952123-88ed13410495?auto=format&fit=crop&w=900&q=80", title: "Boats on the Turquoise Lake", location_label: "Upper Hunza · Oct 2026", created_at: created },
+  { id: "g1c", image_url: "https://images.unsplash.com/photo-1514558427911-8e293bebf18c?auto=format&fit=crop&w=900&q=80", title: "Hunza River Winding Through the Peaks", location_label: "Upper Hunza · Oct 2026", created_at: created },
+  { id: "g1d", image_url: "https://images.unsplash.com/photo-1681875324339-866e73441a40?auto=format&fit=crop&w=900&q=80", title: "Mountain Village from Above", location_label: "Upper Hunza · Oct 2026", created_at: created },
   { id: "g2", image_url: IMAGES.fairy, title: "Nanga Parbat Raikot Face", location_label: "Fairy Meadows · Sep 2026", created_at: created },
   { id: "g3", image_url: IMAGES.mushkpuri, title: "Cedar Mist on Mushkpuri Ridge", location_label: "Galiyat · Nov 2026", created_at: created },
   { id: "g4", image_url: IMAGES.skardu, title: "Indus Confluence & High Peaks", location_label: "Skardu · Aug 2026", created_at: created },

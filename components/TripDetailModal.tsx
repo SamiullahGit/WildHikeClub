@@ -2,6 +2,7 @@
 
 import { Info, Loader2, X } from "lucide-react";
 import { useWait } from "./WaitOverlay";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MAX_PROOF_BYTES, PAYMENT, PROOF_MIME_TYPES, SITE, whatsappLink } from "@/lib/config";
 import type { PaymentMethod, Trip } from "@/lib/types";
@@ -62,7 +63,9 @@ function CloseX({ onClose }: { onClose: () => void }) {
 function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: OpenTripOptions; onClose: () => void }) {
   const { currency, currencyMeta, price, t } = useLocale();
   const { tr, isMachine } = useContentTranslation();
-  const { user } = useSessionUser();
+  const { user, loading: userLoading } = useSessionUser();
+  const router = useRouter();
+  const pathname = usePathname();
   const prefill = options?.prefill;
   const [step, setStep] = useState<Step>(options?.book && trip.seats_left > 0 ? "book" : "details");
   const formRef = useRef<HTMLFormElement>(null);
@@ -91,6 +94,19 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   }, [user]);
 
   const totalPkr = trip.pkr_price * seats;
+
+  // Reserving a seat needs a member account: send visitors to sign up, then bring them back to this trip.
+  const needsAccount = step === "book" && !userLoading && !user;
+  const sentToSignUp = useRef(false);
+  useEffect(() => {
+    if (!needsAccount || sentToSignUp.current) return;
+    sentToSignUp.current = true;
+    const here = new URLSearchParams(window.location.search);
+    here.set("reserve", trip.slug);
+    const back = `${pathname}?${here.toString()}`;
+    onClose();
+    router.push(`/login?mode=signup&reason=book&next=${encodeURIComponent(back)}`);
+  }, [needsAccount, pathname, router, trip.slug, onClose]);
 
   // The voice assistant can submit the form — only after the user has confirmed out loud.
   useEffect(() => {
@@ -188,6 +204,10 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
         </div>
       </div>
     );
+  }
+
+  if (step === "book" && !user) {
+    return <div className="sk" style={{ height: 320 }} aria-busy="true" />;
   }
 
   if (step === "book") {

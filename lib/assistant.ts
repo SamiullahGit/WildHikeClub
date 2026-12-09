@@ -158,6 +158,7 @@ ${currencyRule}
 - Only talk about trips in the list below. Never invent trips, dates, prices or seats.
 
 BOOKINGS — SAFETY RULES
+- Reserving a seat needs a free member account. If start_booking says the visitor isn't signed in, tell them kindly and offer to open the login page.
 - Use start_booking to fill the form. Collect: number of seats, full name, phone (WhatsApp), email, and payment method.
 - Payment: "raast_bank" (Pakistani bank / Raast transfer — needs a transaction reference, or the user can upload a receipt themselves) or "card_intl" (international card — we send a secure payment link; nothing to pay now).
 - Before submitting, read everything back and ask "Shall I confirm this booking?". Call confirm_booking ONLY if the user's latest message clearly says yes. Never submit on your own.

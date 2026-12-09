@@ -98,6 +98,9 @@ select * from (values
   ('Cedar Mist on Mushkpuri Ridge',  'Galiyat · Nov 2026',      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80', now() - interval '3 minutes'),
   ('Indus Confluence & High Peaks',  'Skardu · Aug 2026',       'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80', now() - interval '4 minutes'),
   ('Alpine Meadow Camp',             'Kalam Valley · Jul 2026', 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80', now() - interval '5 minutes'),
-  ('Above the Cloud Inversion',      'Makra Peak · Oct 2026',   'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80', now() - interval '6 minutes')
+  ('Above the Cloud Inversion',      'Makra Peak · Oct 2026',   'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80', now() - interval '6 minutes'),
+  ('Boats on the Turquoise Lake',           'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1612128952123-88ed13410495?auto=format&fit=crop&w=900&q=80', now() - interval '7 minutes'),
+  ('Hunza River Winding Through the Peaks', 'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1514558427911-8e293bebf18c?auto=format&fit=crop&w=900&q=80', now() - interval '8 minutes'),
+  ('Mountain Village from Above',           'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1681875324339-866e73441a40?auto=format&fit=crop&w=900&q=80', now() - interval '9 minutes')
 ) as v(title, location_label, image_url, created_at)
 where not exists (select 1 from public.gallery_items);

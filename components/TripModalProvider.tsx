@@ -1,8 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { FALLBACK_TRIPS } from "@/lib/fallback-data";
+import { getBrowserClient } from "@/lib/supabase/client";
 import type { PaymentMethod, Trip } from "@/lib/types";
 import { TripDetailModal } from "./TripDetailModal";
+import { useSessionUser } from "./useSessionUser";
 
 /** Optional: open straight on the booking form, pre-filled (used by the voice assistant). */
 export type OpenTripOptions = {
@@ -28,6 +32,9 @@ export function TripModalProvider({ children }: { children: ReactNode }) {
   return (
     <TripModalContext.Provider value={openTrip}>
       {children}
+      <Suspense fallback={null}>
+        <ReserveFromLink openTrip={openTrip} />
+      </Suspense>
       <TripDetailModal
         trip={state?.trip ?? null}
         options={state?.options}
@@ -42,4 +49,39 @@ export function useOpenTrip() {
   const ctx = useContext(TripModalContext);
   if (!ctx) throw new Error("useOpenTrip must be used inside <TripModalProvider>");
   return ctx;
+}
+
+/**
+ * After signing up / logging in to reserve a seat, visitors come back with
+ * ?reserve=<trip-slug>: reopen that trip on its booking form, then tidy the URL.
+ */
+function ReserveFromLink({ openTrip }: { openTrip: OpenTrip }) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading } = useSessionUser();
+  const slug = params.get("reserve");
+
+  useEffect(() => {
+    if (!slug || loading) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = getBrowserClient();
+      const trip = supabase
+        ? (await supabase.from("trips").select("*").eq("slug", slug).eq("is_published", true).maybeSingle()).data
+        : FALLBACK_TRIPS.find((t) => t.slug === slug) ?? null;
+      if (cancelled) return;
+      const rest = new URLSearchParams(params.toString());
+      rest.delete("reserve");
+      const query = rest.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      // Signed in -> straight to the booking form; otherwise just show the trip.
+      if (trip) openTrip(trip, { book: Boolean(user) && trip.seats_left > 0 });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, loading, user, params, pathname, router, openTrip]);
+
+  return null;
 }

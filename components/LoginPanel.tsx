@@ -132,6 +132,7 @@ function AuthForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next");
+  const forBooking = params.get("reason") === "book";
   const { t } = useLocale();
   const supabase = getBrowserClient();
 
@@ -170,7 +171,11 @@ function AuthForm() {
         const { data, error: err } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: `${window.location.origin}/login` },
+          options: {
+            data: { full_name: fullName.trim(), phone: phone.trim() },
+            // After confirming their email, bring them back to where they were (e.g. the trip they were reserving).
+            emailRedirectTo: `${window.location.origin}/login${safeNext(next) ? `?next=${encodeURIComponent(safeNext(next)!)}` : ""}`,
+          },
         });
         if (err) throw err;
         if (!data.session) {
@@ -178,7 +183,7 @@ function AuthForm() {
           setInfo(t("auth.checkEmail", { email: email.trim() }));
         } else {
           wait.stopOnNavigate();
-          router.replace("/account");
+          router.replace(safeNext(next) ?? "/account");
         }
         router.refresh();
       }
@@ -219,6 +224,11 @@ function AuthForm() {
 
       <h1 className="auth-title">{mode === "signin" ? t("auth.welcomeBack") : t("auth.joinTitle")}</h1>
       <p className="auth-sub">{mode === "signin" ? t("auth.signInSub") : t("auth.signUpSub")}</p>
+      {forBooking ? (
+        <p className="auth-msg info-box" role="status" style={{ marginBottom: 18 }}>
+          {t("auth.bookNeedsAccount")}
+        </p>
+      ) : null}
 
       <form onSubmit={onSubmit} className="auth-form">
         {mode === "signup" ? (
@@ -283,12 +293,16 @@ function AuthForm() {
         </button>
       </p>
 
-      <div className="auth-divider">
-        <span />
-      </div>
-      <Link className="btn g auth-guest" href="/hikes">
-        {t("auth.continueGuest")}
-      </Link>
+      {forBooking ? null : (
+        <>
+          <div className="auth-divider">
+            <span />
+          </div>
+          <Link className="btn g auth-guest" href="/hikes">
+            {t("auth.continueGuest")}
+          </Link>
+        </>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CreditCard, ImageIcon, LayoutDashboard, LogOut, Menu, MessageSquare, Mountain, X } from "lucide-react";
+import { ArrowUpRight, CreditCard, ImageIcon, LayoutDashboard, LogOut, Menu, MessageSquare, Mountain, Settings, X } from "lucide-react";
 import { useWait } from "../WaitOverlay";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -81,6 +81,17 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
 
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
+        <Link
+          href="/admin/settings"
+          aria-current={isActive("/admin/settings") ? "page" : undefined}
+          className={`${itemCls} ${
+            isActive("/admin/settings")
+              ? "bg-brand text-bi shadow-[0_4px_12px_color-mix(in_srgb,var(--brand)_32%,transparent)]"
+              : "bg-transparent text-ink hover:bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] hover:text-brand"
+          }`}
+        >
+          <Settings className="h-[18px] w-[18px]" aria-hidden /> Settings
+        </Link>
         <Link href="/" className={`${itemCls} bg-transparent text-ink hover:bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] hover:text-brand`}>
           <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden /> View public site
         </Link>

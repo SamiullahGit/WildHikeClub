@@ -31,6 +31,11 @@ export async function POST(req: NextRequest) {
   const admin = createServiceSupabase();
   if (!admin) return bad("Online booking isn't configured yet. Please contact us on WhatsApp.", 503);
 
+  // Reserving a seat needs a member account; the booking is attached to it.
+  const session = createServerSupabase();
+  const userId = session ? (await session.auth.getUser()).data.user?.id ?? null : null;
+  if (!userId) return bad("Please sign in or create a free account to reserve a seat.", 401);
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -75,13 +80,6 @@ export async function POST(req: NextRequest) {
     return bad(trip.seats_left === 0 ? "Sorry, this departure just sold out." : `Only ${trip.seats_left} seat(s) left.`, 409);
   }
 
-  // Attach the member account if they're signed in.
-  let userId: string | null = null;
-  const session = createServerSupabase();
-  if (session) {
-    const { data } = await session.auth.getUser();
-    userId = data.user?.id ?? null;
-  }
 
   const amountPkr = trip.pkr_price * seats;
   const { rates } = await getRates();

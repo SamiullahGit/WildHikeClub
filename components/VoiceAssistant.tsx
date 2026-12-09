@@ -4,6 +4,7 @@ import { AlertCircle, Check, Mic, RotateCcw, Send, Square, Volume2, VolumeX, X }
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { PAGE_PATHS, type PageName } from "@/lib/assistant";
+import { getBrowserClient } from "@/lib/supabase/client";
 import type { DictKey } from "@/lib/i18n";
 import { parseQuery, runSearch } from "@/lib/smart-search";
 import type { PaymentMethod, Trip } from "@/lib/types";
@@ -190,6 +191,13 @@ export function VoiceAssistant({ trips }: { trips: Trip[] }) {
           const tr = findTrip(args.trip_slug);
           if (!tr) return { error: "Trip not found" };
           if (tr.seats_left <= 0) return { error: "This trip is sold out." };
+          const signedIn = Boolean((await getBrowserClient()?.auth.getUser())?.data.user);
+          if (!signedIn) {
+            return {
+              error:
+                "Reserving a seat needs a free member account and the visitor is not signed in. Explain this kindly and offer to open the login page (navigate to 'login'); after signing up they come back to the trip.",
+            };
+          }
           const seats = Math.min(Math.max(1, Number(args.seats) || 1), Math.min(tr.seats_left, 10));
           const method = (args.payment_method as PaymentMethod) || undefined;
           const prefill = {
