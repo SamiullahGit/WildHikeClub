@@ -432,6 +432,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "먼저 이메일을 확인해 주세요. 받은 편지함에서 링크를 찾아보세요.",
   "auth.errGeneric": "문제가 생겼어요. 다시 시도해 주세요.",
   "auth.errOffline": "현재 회원 계정을 사용할 수 없어 온라인으로 좌석을 예약할 수 없습니다. 예약은 WhatsApp으로 문의해 주세요.",
+  "auth.bookNeedsTitle": "좌석을 예약하려면 가입하세요",
   "auth.bookNeedsAccount": "좌석을 예약하려면 무료 계정을 만들거나 로그인해 주세요. 1분도 걸리지 않으며, 바로 여행 페이지로 돌아가 드립니다.",
   "auth.newPwTitle": "새 비밀번호 정하기",
   "auth.newPwSave": "새 비밀번호 저장",

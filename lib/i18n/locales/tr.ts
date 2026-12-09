@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Lütfen önce e-postanızı onaylayın — gelen kutunuzda bağlantımızı bulabilirsiniz.",
   "auth.errGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
   "auth.errOffline": "Üye hesapları şu anda kullanılamıyor, bu yüzden çevrimiçi yer ayırtılamaz. Rezervasyon için lütfen WhatsApp'tan bize ulaşın.",
+  "auth.bookNeedsTitle": "Yerinizi ayırtmak için kaydolun",
   "auth.bookNeedsAccount": "Yerinizi ayırtmak için lütfen ücretsiz bir hesap oluşturun veya giriş yapın. Bir dakikadan kısa sürer ve sizi doğrudan turunuza geri götürürüz.",
   "auth.newPwTitle": "Yeni bir şifre seçin",
   "auth.newPwSave": "Yeni şifreyi kaydet",

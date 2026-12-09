@@ -433,6 +433,7 @@ const en = {
   "auth.errUnconfirmed": "Please confirm your email first — check your inbox for our link.",
   "auth.errGeneric": "Something went wrong. Please try again.",
   "auth.errOffline": "Member accounts aren't available right now, so seats can't be reserved online. Please contact us on WhatsApp to book.",
+  "auth.bookNeedsTitle": "Sign up to reserve your seat",
   "auth.bookNeedsAccount": "Please create a free account or sign in to reserve your seat. It takes less than a minute, and we'll bring you straight back to your trip.",
   "auth.newPwTitle": "Choose a new password",
   "auth.newPwSave": "Save new password",

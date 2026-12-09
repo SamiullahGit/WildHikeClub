@@ -432,6 +432,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "请先确认您的邮箱——到收件箱查看我们发送的链接。",
   "auth.errGeneric": "出了点问题，请重试。",
   "auth.errOffline": "会员账户目前不可用，因此无法在线预订座位。请通过 WhatsApp 联系我们预订。",
+  "auth.bookNeedsTitle": "注册即可预订座位",
   "auth.bookNeedsAccount": "请创建免费账户或登录以预订座位。不到一分钟即可完成，我们会直接带你回到你的行程。",
   "auth.newPwTitle": "设置新密码",
   "auth.newPwSave": "保存新密码",

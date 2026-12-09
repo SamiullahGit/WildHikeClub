@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Bevestig eerst uw e-mailadres — kijk in uw inbox voor onze link.",
   "auth.errGeneric": "Er ging iets mis. Probeer het opnieuw.",
   "auth.errOffline": "Ledenaccounts zijn nu niet beschikbaar, dus plekken kunnen niet online worden gereserveerd. Neem contact op via WhatsApp om te boeken.",
+  "auth.bookNeedsTitle": "Meld je aan om je plek te reserveren",
   "auth.bookNeedsAccount": "Maak een gratis account aan of log in om je plek te reserveren. Het duurt minder dan een minuut en we brengen je direct terug naar je trip.",
   "auth.newPwTitle": "Kies een nieuw wachtwoord",
   "auth.newPwSave": "Nieuw wachtwoord opslaan",

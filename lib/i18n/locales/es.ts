@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Primero confirma tu correo: revisa tu bandeja de entrada para encontrar nuestro enlace.",
   "auth.errGeneric": "Algo salió mal. Inténtalo de nuevo.",
   "auth.errOffline": "Las cuentas de miembro no están disponibles ahora, así que no se pueden reservar plazas en línea. Escríbenos por WhatsApp para reservar.",
+  "auth.bookNeedsTitle": "Regístrate para reservar tu plaza",
   "auth.bookNeedsAccount": "Crea una cuenta gratuita o inicia sesión para reservar tu plaza. Tarda menos de un minuto y te llevaremos directamente de vuelta a tu viaje.",
   "auth.newPwTitle": "Elige una nueva contraseña",
   "auth.newPwSave": "Guardar nueva contraseña",

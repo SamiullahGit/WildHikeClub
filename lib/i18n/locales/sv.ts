@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Bekräfta först din e-postadress – leta efter vår länk i inkorgen.",
   "auth.errGeneric": "Något gick fel. Försök igen.",
   "auth.errOffline": "Medlemskonton är inte tillgängliga just nu, så platser kan inte bokas online. Kontakta oss på WhatsApp för att boka.",
+  "auth.bookNeedsTitle": "Registrera dig för att boka din plats",
   "auth.bookNeedsAccount": "Skapa ett gratis konto eller logga in för att boka din plats. Det tar mindre än en minut, och vi tar dig direkt tillbaka till din resa.",
   "auth.newPwTitle": "Välj ett nytt lösenord",
   "auth.newPwSave": "Spara nytt lösenord",

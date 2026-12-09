@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, Pause, Play, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useDisplayPrefs } from "./DisplayPrefs";
+import { HERO_SLIDES } from "./HeroSlideshow";
 import type { DictKey } from "@/lib/i18n";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useLocale } from "./LocaleProvider";
@@ -12,7 +14,8 @@ import { useWait } from "./WaitOverlay";
 import { useSessionUser } from "./useSessionUser";
 import { useContentTranslation } from "./ContentTranslation";
 
-const PANEL_PHOTO = "https://images.unsplash.com/photo-1600112779260-17997d2d409d?auto=format&fit=crop&w=1400&q=80";
+const SLIDE_MS = 6500;
+const slideSrc = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 /** Split layout: inspiring photo panel + sign-in / sign-up card (or the member's account when signed in). */
 export function LoginPanel() {
@@ -44,12 +47,60 @@ export function LoginPanel() {
   );
 }
 
+/** Photo panel beside the form: the same rotating Pakistan photos as the home page. */
 function AuthVisual() {
   const { t } = useLocale();
   const { tr } = useContentTranslation();
+  const { reducedMotion } = useDisplayPrefs();
+  const [index, setIndex] = useState(0);
+  // null = follow the motion preference; true/false = the visitor pressed pause/play.
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+  const paused = userPaused ?? reducedMotion;
+  // Load each photo only when it's next up, not all seven at once.
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0, 1]));
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setIndex((i) => {
+        const n = (i + 1) % HERO_SLIDES.length;
+        setMounted((m) => (m.has((n + 1) % HERO_SLIDES.length) ? m : new Set([...m, n, (n + 1) % HERO_SLIDES.length])));
+        return n;
+      });
+    }, SLIDE_MS);
+    return () => clearInterval(id);
+  }, [paused]);
+
   return (
-    <aside className="auth-visual" style={{ backgroundImage: `url(${PANEL_PHOTO})` }} aria-hidden="true">
-      <div className="auth-visual-in">
+    <aside className="auth-visual">
+      {HERO_SLIDES.map((sl, i) =>
+        mounted.has(i) ? (
+          <img
+            key={sl.id}
+            className={`hero-slide${i === index ? " on" : ""}`}
+            src={slideSrc(sl.id, 1280)}
+            srcSet={[960, 1280, 1920].map((w) => `${slideSrc(sl.id, w)} ${w}w`).join(", ")}
+            sizes="(max-width: 900px) 100vw, 50vw"
+            alt=""
+            aria-hidden="true"
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
+            style={{ objectPosition: sl.pos }}
+          />
+        ) : null,
+      )}
+      {/* WCAG 2.2.2: auto-advancing content must be pausable */}
+      <button
+        type="button"
+        className="hero-pause auth-pause"
+        onClick={() => setUserPaused(!paused)}
+        aria-label={paused ? t("hero.play") : t("hero.pause")}
+        title={paused ? t("hero.play") : t("hero.pause")}
+      >
+        {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+      </button>
+      <div className="auth-visual-in" aria-hidden="true">
         <LogoMark size={56} className="auth-logo" />
         <h2>{t("auth.panelTitle")}</h2>
         <p>{t("auth.panelSub")}</p>
@@ -63,7 +114,7 @@ function AuthVisual() {
             </li>
           ))}
         </ul>
-        <span className="auth-photo-credit">{tr("Fairy Meadows & Nanga Parbat")}</span>
+        <span className="auth-photo-credit">{tr(HERO_SLIDES[index].place)}</span>
       </div>
     </aside>
   );
@@ -225,9 +276,15 @@ function AuthForm() {
       <h1 className="auth-title">{mode === "signin" ? t("auth.welcomeBack") : t("auth.joinTitle")}</h1>
       <p className="auth-sub">{mode === "signin" ? t("auth.signInSub") : t("auth.signUpSub")}</p>
       {forBooking ? (
-        <p className="auth-msg info-box" role="status" style={{ marginBottom: 18 }}>
-          {t("auth.bookNeedsAccount")}
-        </p>
+        <div className="book-gate" role="status">
+          <span className="book-gate-icon" aria-hidden="true">
+            <Ticket />
+          </span>
+          <div>
+            <strong>{t("auth.bookNeedsTitle")}</strong>
+            <p>{t("auth.bookNeedsAccount")}</p>
+          </div>
+        </div>
       ) : null}
 
       <form onSubmit={onSubmit} className="auth-form">

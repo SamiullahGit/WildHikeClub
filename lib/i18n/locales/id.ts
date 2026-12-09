@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Harap konfirmasi email Anda dulu — cek kotak masuk untuk tautan dari kami.",
   "auth.errGeneric": "Terjadi kesalahan. Silakan coba lagi.",
   "auth.errOffline": "Akun anggota sedang tidak tersedia, jadi kursi tidak bisa dipesan secara online. Silakan hubungi kami lewat WhatsApp untuk memesan.",
+  "auth.bookNeedsTitle": "Daftar untuk memesan kursi Anda",
   "auth.bookNeedsAccount": "Silakan buat akun gratis atau masuk untuk memesan kursi Anda. Hanya perlu kurang dari satu menit, dan kami akan langsung membawa Anda kembali ke perjalanan Anda.",
   "auth.newPwTitle": "Pilih kata sandi baru",
   "auth.newPwSave": "Simpan kata sandi baru",

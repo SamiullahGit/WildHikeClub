@@ -416,6 +416,7 @@ const dict: Dict = {
   "auth.errUnconfirmed": "Vui lòng xác nhận email trước — kiểm tra hộp thư đến để tìm liên kết của chúng tôi.",
   "auth.errGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
   "auth.errOffline": "Hiện chưa thể dùng tài khoản thành viên nên không thể đặt chỗ trực tuyến. Vui lòng liên hệ với chúng tôi qua WhatsApp để đặt chỗ.",
+  "auth.bookNeedsTitle": "Đăng ký để đặt chỗ của bạn",
   "auth.bookNeedsAccount": "Vui lòng tạo tài khoản miễn phí hoặc đăng nhập để đặt chỗ. Chỉ mất chưa đến một phút, và chúng tôi sẽ đưa bạn quay lại ngay chuyến đi của mình.",
   "auth.newPwTitle": "Chọn mật khẩu mới",
   "auth.newPwSave": "Lưu mật khẩu mới",
