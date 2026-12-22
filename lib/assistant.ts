@@ -3,6 +3,7 @@
  * The tools are EXECUTED IN THE BROWSER (they navigate, open popups,
  * change display settings…); the server only talks to Gemini.
  */
+import { SHOW_GALLERY } from "./config";
 import { CURRENCIES, LANGUAGES } from "./currency";
 import type { Trip } from "./types";
 
@@ -30,7 +31,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: "navigate",
     description: "Open a page of the website for the user.",
-    parameters: { type: "object", properties: { page: { type: "string", enum: [...PAGES] } }, required: ["page"] },
+    parameters: { type: "object", properties: { page: { type: "string", enum: PAGES.filter((p) => SHOW_GALLERY || p !== "gallery") } }, required: ["page"] },
   },
   {
     name: "search_trips",

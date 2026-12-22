@@ -145,7 +145,7 @@ export function TripBrowser({ trips }: { trips: Trip[] }) {
         </p>
       ) : null}
       {list.length ? (
-        <TripGrid trips={list} />
+        <TripGrid trips={list} level={2} />
       ) : trips.length ? (
         <p className="meta">
           {t("filter.none")}{" "}

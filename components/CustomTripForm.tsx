@@ -238,7 +238,7 @@ export function CustomTripForm() {
                     type="button"
                     role="radio"
                     aria-checked={length === l.value}
-                    aria-expanded={l.value === CUSTOM ? length === CUSTOM : undefined}
+                    aria-controls={l.value === CUSTOM && length === CUSTOM ? "ct-len-custom" : undefined}
                     onClick={() => {
                       setLength(length === l.value ? null : l.value);
                       setErrors((x) => ({ ...x, len: undefined }));
@@ -305,7 +305,7 @@ export function CustomTripForm() {
                     type="button"
                     role="radio"
                     aria-checked={pickup === c}
-                    aria-expanded={c === OTHER ? pickup === OTHER : undefined}
+                    aria-controls={c === OTHER && pickup === OTHER ? "ct-pickup-other" : undefined}
                     onClick={() => {
                       setPickup(c);
                       setErrors((x) => ({ ...x, pickup: undefined }));
@@ -450,7 +450,7 @@ export function CustomTripForm() {
 
       <Dialog open={done} onClose={resetForm} className="dg" labelledBy="customDone">
         <div className="dl" style={{ paddingTop: 26 }}>
-          <h3 id="customDone">{t("custom.doneTitle")}</h3>
+          <h2 id="customDone">{t("custom.doneTitle")}</h2>
           <p className="meta">{t("custom.doneMsg")}</p>
           <dl className="ct-sum">
             <SumRow label={t("ct.sumDest")} value={destination} />
@@ -480,7 +480,7 @@ function FieldError({ id, msg }: { id: string; msg?: DictKey }) {
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="ct-card">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {children}
     </section>
   );

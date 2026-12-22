@@ -5,13 +5,15 @@ import type { GalleryItem, Trip } from "./types";
 
 export const IMAGES = {
   hero: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&w=1800&q=80",
-  hunza: "https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=900&q=80",
-  skardu: "https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80",
-  fairy: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+  hunza: "https://images.unsplash.com/photo-1562913346-61ae3ab9277e?auto=format&fit=crop&w=900&q=80",
+  skardu: "https://images.unsplash.com/photo-1661596420529-7c7113a133e3?auto=format&fit=crop&w=900&q=80",
+  fairy: "https://images.unsplash.com/photo-1600112779260-17997d2d409d?auto=format&fit=crop&w=900&q=80",
   swat: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
-  margalla: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=80",
-  mushkpuri: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80",
+  margalla: "/photos/margalla-trail-5.jpg",
+  mushkpuri: "/photos/mushkpuri.jpg",
   miranjani: "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=900&q=80",
+  // Club photos (our own trips), served from /public/photos
+  group: "/photos/kumrat-group.jpg",
   makra: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
 };
 
@@ -114,13 +116,7 @@ export const FALLBACK_TRIPS: Trip[] = [
 ];
 
 export const FALLBACK_GALLERY: GalleryItem[] = [
-  { id: "g1", image_url: IMAGES.hunza, title: "Passu Cones at First Light", location_label: "Upper Hunza · Oct 2026", created_at: created },
-  { id: "g1b", image_url: "https://images.unsplash.com/photo-1612128952123-88ed13410495?auto=format&fit=crop&w=900&q=80", title: "Boats on the Turquoise Lake", location_label: "Upper Hunza · Oct 2026", created_at: created },
-  { id: "g1c", image_url: "https://images.unsplash.com/photo-1514558427911-8e293bebf18c?auto=format&fit=crop&w=900&q=80", title: "Hunza River Winding Through the Peaks", location_label: "Upper Hunza · Oct 2026", created_at: created },
-  { id: "g1d", image_url: "https://images.unsplash.com/photo-1681875324339-866e73441a40?auto=format&fit=crop&w=900&q=80", title: "Mountain Village from Above", location_label: "Upper Hunza · Oct 2026", created_at: created },
-  { id: "g2", image_url: IMAGES.fairy, title: "Nanga Parbat Raikot Face", location_label: "Fairy Meadows · Sep 2026", created_at: created },
-  { id: "g3", image_url: IMAGES.mushkpuri, title: "Cedar Mist on Mushkpuri Ridge", location_label: "Galiyat · Nov 2026", created_at: created },
-  { id: "g4", image_url: IMAGES.skardu, title: "Indus Confluence & High Peaks", location_label: "Skardu · Aug 2026", created_at: created },
-  { id: "g5", image_url: IMAGES.swat, title: "Alpine Meadow Camp", location_label: "Kalam Valley · Jul 2026", created_at: created },
-  { id: "g6", image_url: IMAGES.makra, title: "Above the Cloud Inversion", location_label: "Makra Peak · Oct 2026", created_at: created },
+  { id: "g1", image_url: "/photos/kumrat-group.jpg", title: "The whole group in the snow at Kumrat", location_label: "Kumrat Valley", created_at: created },
+  { id: "g2", image_url: "/photos/mushkpuri.jpg", title: "Lunch at the base camp with pine-covered mountains behind", location_label: "Mushkpuri", created_at: created },
+  { id: "g3", image_url: "/photos/margalla-trail-5.jpg", title: "Our group beside the Hiking Trail 5 sign", location_label: "Margalla Trail 5", created_at: created },
 ];

@@ -12,7 +12,7 @@ export default async function HikesPage() {
   const trips = await getPublishedTrips("hike");
   return (
     <section className="sec">
-      <h2><T k="hikes.title" /></h2>
+      <h1><T k="hikes.title" /></h1>
       <p><T k="hikes.desc" /></p>
       <Suspense fallback={<TripGridSkeleton count={3} />}>
         <TripBrowser trips={trips} />

@@ -66,12 +66,12 @@ export function GalleryManager({ initialItems }: { initialItems: GalleryItem[] }
       }
       const { data, error } = await supabase
         .from("gallery_items")
-        .insert({ title: title.trim(), location_label: [place.trim(), when.trim()].filter(Boolean).join(" · "), image_url: imageUrl })
+        .insert({ title: title.trim() || place.trim(), location_label: [place.trim(), when.trim()].filter(Boolean).join(" · "), image_url: imageUrl })
         .select("*")
         .single();
       if (error) throw error;
       setItems((xs) => [data, ...xs]);
-      toast({ title: "Photo added", description: data.title });
+      toast({ title: "Photo added", description: place.trim() });
       reset();
       revalidatePublicSite().catch(() => undefined);
     } catch (err) {
@@ -168,8 +168,11 @@ export function GalleryManager({ initialItems }: { initialItems: GalleryItem[] }
           <p className="m-0 mt-1.5 text-sm text-muted">
             Pick an existing place to add to its album, or type a new one to start a new album.
           </p>
-          <label className={labelCls} htmlFor="g-title">Caption</label>
-          <input id="g-title" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Passu Cones at First Light" />
+          <label className={labelCls} htmlFor="g-title">
+            Photo description <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="g-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Our group at the Trail 5 sign" aria-describedby="g-title-hint" />
+          <p id="g-title-hint" className="m-0 mt-1.5 text-sm text-muted">Not shown on the photo. Screen readers read it aloud to blind visitors.</p>
           <label className={labelCls} htmlFor="g-url">…or image URL</label>
           <input id="g-url" type="url" value={url} disabled={Boolean(file)} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
           <div className="mt-4 flex justify-end gap-2">

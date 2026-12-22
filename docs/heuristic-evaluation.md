@@ -94,7 +94,7 @@ The original form was a single narrow column of plain inputs. A heuristic review
 | No guidance for a good password | H5, H10 | Strength meter (Weak / Good / Strong) and "At least 8 characters" hint |
 | No way to recover a forgotten password | H3, H9 | "Forgot password?" sends a reset link; the reset page lets the user set a new password |
 | Technical error messages ("Invalid login credentials") | H9 | Plain language: "That email and password don't match. Please try again." |
-| Visitors may think an account is required to book | H3 User control | "Continue without an account" button |
+| Visitors don't know why they need an account | H2, H10 | Clear amber notice when sent from "Reserve seat": "Create a free account to reserve your seat", then they are brought back to the same trip |
 | Signed-in view was a plain list | H1, H8 | Account card: initials avatar, Member/Admin badge, "member since" date, booking cards with payment status |
 
 ### Case study: signed-in experience (member dashboard)
@@ -158,15 +158,50 @@ Design decisions worth noting:
 - Testing with screenshots found that **Invert colours** left inverted text on an un-inverted background; this was fixed before release.
 
 Other accessibility work:
-- Slide dots enlarged to a ≥24px touch target (WCAG 2.5.8); buttons are ≥44px tall.
-- Visible keyboard focus everywhere (amber outline).
+- Slide dots have a 24×28px touch target (WCAG 2.5.8); footer links are at least 24px tall; buttons are at least 44px tall.
+- Visible keyboard focus everywhere: a dark amber outline (#9A5B00) in light mode, which reaches 5.4:1 on white and 3.4:1 on the dark hero (WCAG 1.4.11); bright amber in dark mode.
 - Dialogs use the native `<dialog>` element (focus trapping, Esc to close, labelled titles).
 - Right-to-left layout for Urdu, Arabic and Persian.
 - Images have alt text; decorative icons are hidden from screen readers.
 
 ---
 
-## 3. Suggested user testing (to validate the fixes)
+## 3. Second evaluation round (24 issues) and fixes
+
+A second heuristic walkthrough, with axe-core scans, found 24 issues. Severity uses Nielsen's 0–4 scale. After the fixes, axe reports **0 violations** on all 13 pages tested.
+
+| ID | Sev. | Problem found | Heuristic | Fix |
+|---|---|---|---|---|
+| I-01 | 4 | Placeholder WhatsApp number and bank IBAN | H2, H9 | **Open:** the club owner must enter the real values in the site settings (`.env.local`) |
+| I-02 | 3 | FAQ said "click Reserve and transfer" with no mention of the account, receipt or check | H2, H10 | FAQ rewritten in all 22 languages: free account, 50% advance, upload receipt, confirmation on WhatsApp and email |
+| I-03 | 3 | Trip and gallery photos showed other places (some not even in Pakistan) | H2 | Gallery replaced with 36 of the club's own photos (Kumrat, Mushkpuri, Katora Lake, Jahaz Banda, Margalla Trails 3–5); trip covers replaced with matching photos |
+| I-04 | 3 | Floating voice-assistant button covers form fields and buttons | H8 | Becomes a small round button on sign-in, custom-trip and account pages and while typing; hidden while typing on phones |
+| I-05 | 2 | "Reserve seat" on a card only opened trip details | H4 | Opens the popup straight at the booking step |
+| I-06 | 2 | Same action named differently (Log in / Sign in, Booking / Reservation, Title Case) | H4 | One set of terms: "Sign in", "Create account", "Reserve seat", "Confirm reservation"; labels in sentence case |
+| I-07 | 2 | "Subscribe" with an email box actually opened WhatsApp | H2 | Replaced by a "Join on WhatsApp" button with the line "We share new trip dates on WhatsApp. No email needed." |
+| I-08 | 2 | Price and "Reserve seat" only visible after scrolling the whole itinerary | H6 | Price, seats left and actions stay pinned to the bottom of the popup |
+| I-09 | 2 | Pay-before-confirmation not explained | H5 | Shows the exact advance amount ("Pay now to confirm (50% advance)") and a full-refund promise if the trip fills up |
+| I-10 | 2 | Small text (12–13px) on tags, badges and steps | Accessibility | Raised to 13–14px minimum |
+| I-11 | 2 | Amber focus outline was only 2.2:1 on white | Accessibility | New focus colour with ≥3:1 on light and dark backgrounds |
+| I-12 | 2 | Pages had no `h1`; headings skipped levels | Accessibility | Every page has one `h1`; trip cards, footer and side cards use the right levels |
+| I-13 | 2 | Accessible names didn't match visible text (logo, Sign-in link); invalid `aria-expanded` on radio buttons | Accessibility | Names match the visible text; radios use `aria-controls` |
+| I-14 | 2 | 404 page had no menu or footer (dead end) | H3, H9 | 404 page uses the normal site layout with links to Home, Hikes, Tours and Search |
+| I-15 | 2 | Phone menu could not be closed with Esc | H3 | Esc closes it and returns focus to the menu button |
+| I-16 | 2 | Empty password box showed "••••••••" and looked filled in | H5 | Placeholder removed |
+| I-17 | 1 | Search placeholder too long, cut off on phones | H8 | Shortened to "Try “easy hike under 5000”" |
+| I-18 | 1 | Footer "FAQ" link opened the top of the About page | H6 | Links straight to the FAQ section (`/about#faq`) |
+| I-19 | 1 | Required consent checkbox for updates | H8 | Removed together with the email form (I-07) |
+| I-20 | 1 | Flag and currency were two buttons that did the same thing | H8 | Merged into one button |
+| I-21 | 1 | Sign-up panel didn't say an account is needed to book | H10 | "Create a free account to reserve seats and keep every trip in one place." |
+| I-22 | 1 | Slideshow dots only 16px wide | Accessibility | 24px wide target |
+| I-23 | 1 | Hero logo repeated the navbar logo; stats band misaligned with the content | H8 | Hero logo removed; stats band lines up with the page content |
+| I-24 | 1 | Lightbox arrows had generic names | H4 | "Previous photo" / "Next photo" |
+
+**New feature from user feedback: place ratings.** Each gallery cover shows its average star rating (or "No ratings yet"). Inside an album, signed-in members can rate the place from 1 to 5 stars. Each person has one rating per place and can change it. The photo captions on album photos were removed at the user's request; screen readers still hear a description of each photo.
+
+---
+
+## 4. Suggested user testing (to validate the fixes)
 
 1. **Think-aloud tasks** with 5 participants, including at least 2 aged 60+:
    - Find a hike for this weekend and check what's included.
@@ -178,7 +213,7 @@ Other accessibility work:
 
 ---
 
-## 4. Where to find each change in the code
+## 5. Where to find each change in the code
 
 | Feature | File |
 |---|---|
@@ -190,4 +225,6 @@ Other accessibility work:
 | "Please wait" status popup for every server action | `components/WaitOverlay.tsx` |
 | Skip link | `app/(site)/layout.tsx` |
 | All display-mode styles | `app/globals.css` ("Display & accessibility preferences" section) |
-| Translations (23 languages) | `lib/i18n/` |
+| Translations (22 languages) | `lib/i18n/` |
+| Place ratings (badge and star picker) | `components/PlaceRating.tsx`, `supabase/ratings.sql` |
+| 404 page inside the site layout | `app/not-found.tsx` |

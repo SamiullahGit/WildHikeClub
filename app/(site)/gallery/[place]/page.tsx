@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlaceAlbum } from "@/components/PlaceAlbum";
-import { getGalleryItems } from "@/lib/data";
+import { getGalleryItems, getPlaceRatings } from "@/lib/data";
 import { groupByPlace } from "@/lib/gallery";
 
 export const revalidate = 60;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GalleryPlacePage({ params }: Props) {
-  const place = await findPlace(params.place);
+  const [place, ratings] = await Promise.all([findPlace(params.place), getPlaceRatings()]);
   if (!place) notFound();
-  return <PlaceAlbum name={place.name} photos={place.photos} />;
+  return <PlaceAlbum name={place.name} slug={place.slug} photos={place.photos} rating={ratings[place.slug]} />;
 }

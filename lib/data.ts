@@ -1,6 +1,6 @@
 import { FALLBACK_GALLERY, FALLBACK_TRIPS } from "./fallback-data";
 import { createPublicSupabase } from "./supabase/server";
-import type { GalleryItem, Trip, TripType } from "./types";
+import type { GalleryItem, PlaceRatingSummary, Trip, TripType } from "./types";
 
 /** Published trips ordered by departure. Uses sample data when Supabase isn't configured. */
 export async function getPublishedTrips(type?: TripType): Promise<Trip[]> {
@@ -32,6 +32,22 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
     return [];
   }
   return data ?? [];
+}
+
+/**
+ * Average star rating per gallery place, keyed by place slug. Returns an
+ * empty object (no ratings shown) if Supabase or the ratings table isn't set up.
+ */
+export async function getPlaceRatings(): Promise<Record<string, PlaceRatingSummary>> {
+  const supabase = createPublicSupabase();
+  if (!supabase) return {};
+  const { data, error } = await supabase.rpc("place_rating_summary");
+  if (error) {
+    // Expected until supabase/ratings.sql has been run once.
+    if (!/does not exist|Could not find/i.test(error.message)) console.error("[getPlaceRatings]", error.message);
+    return {};
+  }
+  return Object.fromEntries((data ?? []).map((r) => [r.place_slug, { ...r, average: Number(r.average), ratings: Number(r.ratings) }]));
 }
 
 /** First upcoming day hike (falls back to the first trip). */

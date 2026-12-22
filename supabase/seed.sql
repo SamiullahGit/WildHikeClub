@@ -1,5 +1,5 @@
 -- =====================================================================
--- WILD Hike Club — seed data (the 6 trips + 6 gallery photos from
+-- WILD Hike Club — seed data (the 6 trips + 3 club gallery photos; trips from
 -- reference-design.html). Run after schema.sql. Safe to re-run.
 -- =====================================================================
 
@@ -11,7 +11,7 @@ values
 (
   'hunza-autumn', 'tour', 'Hunza & Attabad Autumn Expedition', 'Gilgit-Baltistan', 5, 'Easy',
   'Jan 15 – 19', '2027-01-15', 4, 16, 24500, 28000,
-  'https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1562913346-61ae3ab9277e?auto=format&fit=crop&w=900&q=80',
   'Golden poplar valleys, Passu Cones sunrise, Hussaini Suspension Bridge, and lakeside glamping at Attabad.',
   '["Day 1: Departure from Islamabad via Karakoram Highway, night stay in Chilas.",
     "Day 2: Drive to Karimabad, sunset at Eagle''s Nest viewpoint.",
@@ -24,7 +24,7 @@ values
 (
   'skardu-shangrila', 'tour', 'Skardu, Deosai & Cold Desert', 'Gilgit-Baltistan', 6, 'Moderate',
   'Jan 22 – 27', '2027-01-22', 3, 14, 31000, 35500,
-  'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1661596420529-7c7113a133e3?auto=format&fit=crop&w=900&q=80',
   'Explore Lower & Upper Kachura Lakes, Sarfaranga Cold Desert dunes, Shigar Fort, and Mantokha Waterfall.',
   '["Day 1: Evening departure from Islamabad / Lahore.",
     "Day 2: Scenic Indus River gorge drive into Skardu Valley.",
@@ -38,7 +38,7 @@ values
 (
   'fairy-meadows', 'tour', 'Fairy Meadows & Nanga Parbat Base', 'Diamer', 4, 'Challenging',
   'Jan 29 – Feb 1', '2027-01-29', 6, 12, 22500, 25000,
-  'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1600112779260-17997d2d409d?auto=format&fit=crop&w=900&q=80',
   'Thrilling Raikot jeep track followed by a 3-hour pine forest trek facing the Rupal & Raikot walls of Nanga Parbat.',
   '["Day 1: Overnight drive from Islamabad to Raikot Bridge.",
     "Day 2: 4x4 jeep to Tattu village & 3-hour trek to Fairy Meadows wooden huts.",
@@ -50,7 +50,7 @@ values
 (
   'trail-5-margalla', 'hike', 'Margalla Trail 5 Sunrise Ridge', 'Islamabad', 1, 'Easy',
   'Sat, Jan 2 · 6:30 AM', '2027-01-02', 5, 20, 2200, 2800,
-  'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=80',
+  '/photos/margalla-trail-5.jpg',
   'Stream crossings, shaded oak canopy, and panoramic views over Rawal Lake from Pir Sohawa ridge.',
   '["06:30 AM: Meetup at Trail 5 Parking & warm-up briefing.",
     "07:00 AM: Ascent along the mountain stream to main viewpoint.",
@@ -62,7 +62,7 @@ values
 (
   'mushkpuri-top', 'hike', 'Mushkpuri Top Pine Loop', 'Galiyat', 1, 'Moderate',
   'Sun, Jan 3 · 7:00 AM', '2027-01-03', 7, 18, 4500, 5200,
-  'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80',
+  '/photos/mushkpuri.jpg',
   'Classic 9,200 ft Galiyat summit through dense cedar forests starting from Dunga Gali and descending to Nathiagali.',
   '["07:00 AM: Departure from Islamabad (F-7 Markaz).",
     "09:30 AM: Start trek from Dunga Gali Pipeline Track.",
@@ -93,14 +93,8 @@ on conflict (slug) do update set
 -- Gallery (only seeds when the table is empty, so re-running won't duplicate)
 insert into public.gallery_items (title, location_label, image_url, created_at)
 select * from (values
-  ('Passu Cones at First Light',     'Upper Hunza · Oct 2026',  'https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=900&q=80', now() - interval '1 minute'),
-  ('Nanga Parbat Raikot Face',       'Fairy Meadows · Sep 2026','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80', now() - interval '2 minutes'),
-  ('Cedar Mist on Mushkpuri Ridge',  'Galiyat · Nov 2026',      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80', now() - interval '3 minutes'),
-  ('Indus Confluence & High Peaks',  'Skardu · Aug 2026',       'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80', now() - interval '4 minutes'),
-  ('Alpine Meadow Camp',             'Kalam Valley · Jul 2026', 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80', now() - interval '5 minutes'),
-  ('Above the Cloud Inversion',      'Makra Peak · Oct 2026',   'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80', now() - interval '6 minutes'),
-  ('Boats on the Turquoise Lake',           'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1612128952123-88ed13410495?auto=format&fit=crop&w=900&q=80', now() - interval '7 minutes'),
-  ('Hunza River Winding Through the Peaks', 'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1514558427911-8e293bebf18c?auto=format&fit=crop&w=900&q=80', now() - interval '8 minutes'),
-  ('Mountain Village from Above',           'Upper Hunza · Oct 2026', 'https://images.unsplash.com/photo-1681875324339-866e73441a40?auto=format&fit=crop&w=900&q=80', now() - interval '9 minutes')
+  ('The whole group in the snow at Kumrat',                     'Kumrat Valley',    '/photos/kumrat-group.jpg',     now() - interval '1 minute'),
+  ('Lunch at the base camp with pine-covered mountains behind', 'Mushkpuri',        '/photos/mushkpuri.jpg',        now() - interval '2 minutes'),
+  ('Our group beside the Hiking Trail 5 sign',                  'Margalla Trail 5', '/photos/margalla-trail-5.jpg', now() - interval '3 minutes')
 ) as v(title, location_label, image_url, created_at)
 where not exists (select 1 from public.gallery_items);

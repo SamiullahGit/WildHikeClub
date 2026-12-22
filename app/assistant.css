@@ -23,6 +23,8 @@
 .va-fab.compact:hover span, .va-fab.compact:focus-visible span { max-width: 12rem; opacity: 1; }
 .va-fab.compact svg { width: 26px; height: 26px; }
 [dir="rtl"] .va-fab { right: auto; left: 24px; }
+/* Phones: hide while a form field has focus (keyboard open, button would cover fields) */
+@media (max-width: 760px) { .va-fab.typing { opacity: 0; pointer-events: none; transform: scale(.85); } }
 @media (max-width: 560px) { .va-fab { right: 14px; bottom: 14px; min-height: 52px; padding: 0 18px 0 14px; } [dir="rtl"] .va-fab { left: 14px; } }
 
 .va-panel {

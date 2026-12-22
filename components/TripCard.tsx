@@ -7,7 +7,9 @@ import { useOpenTrip } from "./TripModalProvider";
 import { WeatherBadge } from "./Weather";
 import { useContentTranslation } from "./ContentTranslation";
 
-export function TripCard({ trip }: { trip: Trip }) {
+// `level` keeps the heading outline correct: h3 under a section h2 (home), h2 directly under the page h1 (lists).
+export function TripCard({ trip, level = 3 }: { trip: Trip; level?: 2 | 3 }) {
+  const Heading = level === 2 ? "h2" : "h3";
   const openTrip = useOpenTrip();
   const { t } = useLocale();
   const { tr } = useContentTranslation();
@@ -41,12 +43,12 @@ export function TripCard({ trip }: { trip: Trip }) {
         <div className="meta">
           {tr(trip.region)} · {tr(trip.date_label)}
         </div>
-        <h3>{tr(trip.title)}</h3>
+        <Heading>{tr(trip.title)}</Heading>
         <p className="meta" style={{ margin: 0 }}>
           {tr(trip.summary)}
         </p>
         <div className="availability">
-          <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={soldOut ? t("card.soldOut") : t("trip.spotsOf", { n: trip.seats_left, total: trip.total_seats })}>
             <span style={{ width: `${pct}%` }} />
           </div>
           <div className="meta">
@@ -62,7 +64,8 @@ export function TripCard({ trip }: { trip: Trip }) {
         <div className="pr">
           <Price pkr={trip.pkr_price} oldPkr={trip.old_pkr_price} />
         </div>
-        <button className="btn" type="button" onClick={() => openTrip(trip)}>
+        {/* "Reserve seat" goes straight to the booking step, as its label says; sold-out trips show details instead. */}
+        <button className="btn" type="button" onClick={() => openTrip(trip, soldOut ? undefined : { book: true })}>
           {soldOut ? t("card.view") : t("card.reserve")}
         </button>
       </div>
@@ -70,11 +73,11 @@ export function TripCard({ trip }: { trip: Trip }) {
   );
 }
 
-export function TripGrid({ trips }: { trips: Trip[] }) {
+export function TripGrid({ trips, level }: { trips: Trip[]; level?: 2 | 3 }) {
   return (
     <div className="grid trips-grid">
       {trips.map((t) => (
-        <TripCard key={t.id} trip={t} />
+        <TripCard key={t.id} trip={t} level={level} />
       ))}
     </div>
   );

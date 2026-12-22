@@ -12,9 +12,9 @@ export default async function SearchPage() {
   const trips = await getPublishedTrips();
   return (
     <section className="sec">
-      <h2>
+      <h1>
         <T k="search.title" />
-      </h2>
+      </h1>
       <p>
         <T k="search.desc" />
       </p>

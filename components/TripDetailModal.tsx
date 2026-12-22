@@ -94,6 +94,8 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   }, [user]);
 
   const totalPkr = trip.pkr_price * seats;
+  // Policy (FAQ, payment details, custom trips): a 50% advance confirms the seat.
+  const advancePkr = Math.ceil(totalPkr / 2);
 
   // Reserving a seat needs a member account: send visitors to sign up, then bring them back to this trip.
   const needsAccount = step === "book" && !userLoading && !user;
@@ -165,9 +167,9 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
       const res = await fetch("/api/bookings", { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as { bookingCode?: string; error?: string };
       if (!res.ok || !json.bookingCode) throw new Error(json.error || "Could not create booking. Please try again.");
-      setResult({ bookingCode: json.bookingCode, amountLabel: price(totalPkr) });
+      setResult({ bookingCode: json.bookingCode, amountLabel: price(advancePkr) });
       setStep("done");
-      window.dispatchEvent(new CustomEvent(BOOKING_EVENTS.done, { detail: { bookingCode: json.bookingCode, amount: price(totalPkr) } }));
+      window.dispatchEvent(new CustomEvent(BOOKING_EVENTS.done, { detail: { bookingCode: json.bookingCode, amount: price(advancePkr) } }));
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
       setError(message);
@@ -269,13 +271,14 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
               <br />
               <span className="meta">{t("pay.policyText")}</span>
             </div>
+            <p className="pay-note">{t("book.refundNote")}</p>
             <label htmlFor="bkProof">{t("book.receipt")}</label>
             <input id="bkProof" type="file" accept={PROOF_MIME_TYPES.join(",")} onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             <label htmlFor="bkRef">{t("book.ref")}</label>
             <input id="bkRef" dir="ltr" maxLength={80} value={txRef} onChange={(e) => setTxRef(e.target.value)} placeholder="RAAST-48291034" />
           </>
         ) : (
-          <div className="pay-box">{t("book.cardInfo", { amount: price(totalPkr) })}</div>
+          <div className="pay-box">{t("book.cardInfo", { amount: price(advancePkr) })}</div>
         )}
 
         <div className="pr" style={{ marginTop: 16 }}>
@@ -284,6 +287,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
             {t("book.total")} · {seats} × {price(trip.pkr_price)} ({currency})
           </span>
         </div>
+        <p className="advance-line">{t("book.advanceNow", { amount: price(advancePkr) })}</p>
         {currency !== "PKR" ? (
           <p className="meta" style={{ margin: "4px 0 0" }}>
             {t("book.fxNote", { currency })}
@@ -303,7 +307,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           </a>
         </p>
 
-        <div className="acts">
+        <div className="acts dl-sticky">
           <button className="btn g" type="button" onClick={() => setStep("details")} disabled={submitting}>
             {t("book.back")}
           </button>
@@ -353,22 +357,27 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           ))}
         </>
       ) : null}
-      <div className="pr" style={{ marginTop: 16 }}>
-        <Price pkr={trip.pkr_price} oldPkr={trip.old_pkr_price} />{" "}
-        <span className="meta">
-          {t("trip.perPerson")} ({currency})
-        </span>
-      </div>
-      <p className="meta" style={{ margin: "6px 0 0" }}>
-        {soldOut ? t("trip.soldOutMsg") : t("trip.spotsOf", { n: trip.seats_left, total: trip.total_seats })}
-      </p>
-      <div className="acts">
-        <button className="btn g" type="button" onClick={onClose}>
-          {t("common.close")}
-        </button>
-        <button className="btn" type="button" disabled={soldOut} onClick={() => setStep("book")}>
-          {soldOut ? t("card.soldOut") : t("card.reserve")}
-        </button>
+      {/* Price and the next step stay visible while the itinerary scrolls (H1, Fitts's law). */}
+      <div className="dl-foot dl-sticky">
+        <div>
+          <div className="pr">
+            <Price pkr={trip.pkr_price} oldPkr={trip.old_pkr_price} />{" "}
+            <span className="meta">
+              {t("trip.perPerson")} ({currency})
+            </span>
+          </div>
+          <p className="meta" style={{ margin: "2px 0 0" }}>
+            {soldOut ? t("trip.soldOutMsg") : t("trip.spotsOf", { n: trip.seats_left, total: trip.total_seats })}
+          </p>
+        </div>
+        <div className="acts">
+          <button className="btn g" type="button" onClick={onClose}>
+            {t("common.close")}
+          </button>
+          <button className="btn" type="button" disabled={soldOut} onClick={() => setStep("book")}>
+            {soldOut ? t("card.soldOut") : t("card.reserve")}
+          </button>
+        </div>
       </div>
     </div>
   );

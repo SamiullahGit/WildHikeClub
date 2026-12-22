@@ -13,9 +13,9 @@ const FAQ: [DictKey, DictKey][] = [
 export default function AboutPage() {
   return (
     <section className="sec">
-      <h2>
+      <h1>
         <T k="about.title" />
-      </h2>
+      </h1>
       <p>
         <T k="about.desc" />
       </p>
@@ -25,9 +25,9 @@ export default function AboutPage() {
         </strong>{" "}
         <T k="about.safetyText" />
       </div>
-      <h3 className="faq-title">
+      <h2 className="faq-title" id="faq">
         <T k="about.faq" />
-      </h3>
+      </h2>
       {FAQ.map(([q, a], i) => (
         <details className="q" key={q} open={i === 0}>
           <summary>

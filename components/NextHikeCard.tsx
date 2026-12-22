@@ -22,8 +22,8 @@ export function NextHikeCard({ trip }: { trip: Trip }) {
       <div className="pr">
         <Price pkr={trip.pkr_price} oldPkr={trip.old_pkr_price} />
       </div>
-      <button className="btn" type="button" onClick={() => openTrip(trip)}>
-        {t("next.book")}
+      <button className="btn" type="button" onClick={() => openTrip(trip, { book: true })}>
+        {t("card.reserve")}
       </button>
     </aside>
   );

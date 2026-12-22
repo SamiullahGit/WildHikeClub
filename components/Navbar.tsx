@@ -3,25 +3,26 @@
 import { CircleUserRound, Compass, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SHOW_GALLERY } from "@/lib/config";
 import type { DictKey } from "@/lib/i18n";
 import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
 import { AccountMenu } from "./AccountMenu";
 import { useDisplayPrefs } from "./DisplayPrefs";
-import { FlagIcon, countryName } from "./FlagIcon";
+import { countryName } from "./FlagIcon";
 import { LocaleModal, type PickerMode } from "./LocaleModal";
 import { useLocale } from "./LocaleProvider";
 import { LogoMark } from "./Logo";
 import { UniversalAccessIcon } from "./UniversalAccessIcon";
 import { useProfile } from "./useProfile";
 
-const LINKS: { href: string; key: DictKey }[] = [
+const LINKS = ([
   { href: "/", key: "nav.home" },
   { href: "/hikes", key: "nav.hikes" },
   { href: "/tours", key: "nav.tours" },
   { href: "/gallery", key: "nav.gallery" },
   { href: "/about", key: "nav.about" },
-];
+] as { href: string; key: DictKey }[]).filter((l) => SHOW_GALLERY || l.href !== "/gallery");
 
 function Chevron() {
   return (
@@ -40,7 +41,21 @@ export function Navbar() {
   const openA11y = useOpenAccessibilityPanel();
   const { isCustomized } = useDisplayPrefs();
 
+  const menuBtn = useRef<HTMLButtonElement>(null);
+
   useEffect(() => setMenuOpen(false), [pathname]);
+
+  // Esc closes the phone menu and puts focus back on the menu button (H3 user control).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      menuBtn.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const region = `${t("nav.region")}: ${countryName(currency)}`;
@@ -51,7 +66,7 @@ export function Navbar() {
         <Link className="logo" href="/" aria-label="WILD Hike Club home">
           <LogoMark />
           <span className="logo-text">
-            <span className="logo-title">WILD</span>
+            <span className="logo-title">WILD</span>{" "}
             <span className="logo-sub">Hike Club</span>
           </span>
         </Link>
@@ -88,7 +103,7 @@ export function Navbar() {
               <button type="button" onClick={() => { setMenuOpen(false); setPicker("currency"); }} aria-haspopup="dialog">
                 <small>{t("picker.currency")}</small>
                 <span>
-                  <FlagIcon currency={currency} /> {currency} <Chevron />
+                  {currency} <Chevron />
                 </span>
               </button>
               <button type="button" onClick={() => { setMenuOpen(false); openA11y(); }} aria-haspopup="dialog" aria-pressed={isCustomized} className="wide">
@@ -105,20 +120,15 @@ export function Navbar() {
 
         <div className="nav-actions">
           <div className="locale-bar" role="group" aria-label="Region, Language, and Currency">
-            <button type="button" className="locale-btn flag-btn" title={region} aria-label={region} onClick={() => setPicker("currency")}>
-              <FlagIcon currency={currency} />
-            </button>
-            <span className="locale-sep flag-sep" aria-hidden="true" />
             <button type="button" className="locale-btn" aria-haspopup="dialog" aria-label={`${t("picker.language")}: ${lang}`} onClick={() => setPicker("language")}>
               <span>{lang}</span>
               <Chevron />
             </button>
             <span className="locale-sep" aria-hidden="true" />
-            <button type="button" className="locale-btn" aria-haspopup="dialog" aria-label={`${t("picker.currency")}: ${currency}`} onClick={() => setPicker("currency")}>
+            <button type="button" className="locale-btn cur-btn" aria-haspopup="dialog" title={region} aria-label={`${t("picker.currency")}: ${currency}. ${region}`} onClick={() => setPicker("currency")}>
               <span>{currency}</span>
               <Chevron />
             </button>
-            <span className="locale-sep" aria-hidden="true" />
             <button
               type="button"
               className="locale-btn a11y-btn"
@@ -127,7 +137,6 @@ export function Navbar() {
               title={t("a11y.open")}
               aria-pressed={isCustomized}
               onClick={openA11y}
-              style={isCustomized ? { color: "var(--brand)" } : undefined}
             >
               <UniversalAccessIcon strokeWidth={2} aria-hidden />
             </button>
@@ -141,15 +150,16 @@ export function Navbar() {
           {user ? (
             <AccountMenu />
           ) : (
-            <Link className="login-link" href="/login" aria-label={t("nav.loginOrSignup")} title={t("nav.loginOrSignup")}>
+            <Link className="login-link" href="/login" title={t("nav.loginOrSignup")}>
               <CircleUserRound aria-hidden />
-              <span>{t("nav.accountShort")}</span>
+              <span>{t("auth.tabSignIn")}</span>
             </Link>
           )}
 
           <button
             type="button"
             className="mb"
+            ref={menuBtn}
             aria-expanded={menuOpen}
             aria-controls="nl"
             aria-label={t("nav.menu")}

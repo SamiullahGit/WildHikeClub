@@ -129,6 +129,17 @@ export type GalleryItemInsert = {
   created_at?: string;
 };
 
+export type PlaceRating = {
+  place_slug: string;
+  user_id: string;
+  stars: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Average stars and number of ratings for one gallery place. */
+export type PlaceRatingSummary = { place_slug: string; average: number; ratings: number };
+
 export type ContentTranslation = {
   lang: string;
   source_hash: string;
@@ -165,10 +176,12 @@ export type Database = {
       custom_trip_requests: Tbl<CustomTripRequest, CustomTripRequestInsert>;
       gallery_items: Tbl<GalleryItem, GalleryItemInsert>;
       content_translations: Tbl<ContentTranslation, Omit<ContentTranslation, "created_at"> & { created_at?: string }>;
+      place_ratings: Tbl<PlaceRating, { place_slug: string; user_id?: string; stars: number; created_at?: string; updated_at?: string }>;
     };
     Views: { [_ in never]: never };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      place_rating_summary: { Args: Record<PropertyKey, never>; Returns: PlaceRatingSummary[] };
       approve_booking: { Args: { p_booking_id: string }; Returns: Booking };
       reject_booking: { Args: { p_booking_id: string; p_reason: string }; Returns: Booking };
       set_booking_status: {

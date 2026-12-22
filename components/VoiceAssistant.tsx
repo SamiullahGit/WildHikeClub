@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Check, Mic, RotateCcw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { PAGE_PATHS, type PageName } from "@/lib/assistant";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -81,6 +81,24 @@ export function VoiceAssistant({ trips }: { trips: Trip[] }) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Keep the button out of the way of forms: small on form pages, and while the visitor types
+  // (hidden while typing on phones, where it would cover the fields and the keyboard is open).
+  const pathname = usePathname();
+  const formPage = /^\/(login|custom|account)(\/|$)/.test(pathname);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && !el.closest(".va-panel") && (el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select") || el.isContentEditable);
+    const onIn = (e: FocusEvent) => setTyping(isField(e.target));
+    const onOut = () => setTyping(false);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
   }, []);
 
   const contentsRef = useRef<Content[]>([]);
@@ -441,7 +459,7 @@ export function VoiceAssistant({ trips }: { trips: Trip[] }) {
   return (
     <>
       {!open ? (
-        <button type="button" className={`va-fab${compact ? " compact" : ""}`} onClick={openPanel} aria-keyshortcuts="Alt+A" aria-label={t("va.open")} title={`${t("va.open")} · ${t("va.shortcut")}`}>
+        <button type="button" className={`va-fab${compact || formPage || typing ? " compact" : ""}${typing ? " typing" : ""}`} onClick={openPanel} aria-keyshortcuts="Alt+A" aria-label={t("va.open")} title={`${t("va.open")} · ${t("va.shortcut")}`}>
           <Mic aria-hidden /> <span>{t("va.open")}</span>
         </button>
       ) : null}

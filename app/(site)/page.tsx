@@ -2,7 +2,6 @@ import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { T } from "@/components/LocaleProvider";
-import { LogoMark } from "@/components/Logo";
 import { NextHikeCard } from "@/components/NextHikeCard";
 import { CurrencyCode } from "@/components/Price";
 import { TripGrid } from "@/components/TripCard";
@@ -30,7 +29,7 @@ const WHY: [DictKey, DictKey][] = [
 const CATS: { href: string; img: string; title: DictKey; desc: DictKey }[] = [
   { href: "/hikes", img: IMAGES.margalla, title: "cat.day", desc: "cat.dayDesc" },
   { href: "/tours", img: IMAGES.hunza, title: "cat.tours", desc: "cat.toursDesc" },
-  { href: "/custom", img: IMAGES.skardu, title: "cat.custom", desc: "cat.customDesc" },
+  { href: "/custom", img: IMAGES.group, title: "cat.custom", desc: "cat.customDesc" },
 ];
 
 export default async function HomePage() {
@@ -42,7 +41,6 @@ export default async function HomePage() {
       <section className="hero">
         <HeroSlideshow />
         <div className="in">
-          <LogoMark className="hl" size={96} title="WILD Hike Club emblem" />
           <h1>WILD HIKE CLUB</h1>
           <p>
             <T k="hero.subtitle" />

@@ -157,7 +157,6 @@ function PasswordField({
           minLength={showMeter ? 8 : 1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="••••••••"
           autoComplete={autoComplete}
           aria-describedby={showMeter ? `${id}-hint` : undefined}
         />
