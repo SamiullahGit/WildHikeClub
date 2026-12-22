@@ -18,13 +18,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0D1110; --surface: #161C1A; --ink: #EEF1EF; --muted: #9AA6A0; --line: #27312D;
-    --brand: #6FCF9F; --bi: #0D1110; --danger: #F97066; --focus: #E9A23B; --a11y: #2B78D0;
+    --brand: #6FCF9F; --bi: #0D1110; --danger: #F97066; --focus: #E9A23B; --a11y: #276FC0;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0D1110; --surface: #161C1A; --ink: #EEF1EF; --muted: #9AA6A0; --line: #27312D;
-  --brand: #6FCF9F; --bi: #0D1110; --danger: #F97066; --focus: #E9A23B; --a11y: #2B78D0;
+  --brand: #6FCF9F; --bi: #0D1110; --danger: #F97066; --focus: #E9A23B; --a11y: #276FC0;
   color-scheme: dark;
 }
 

@@ -19,7 +19,7 @@ dialog.a11y-drawer::backdrop { background: rgba(10, 15, 13, .35); }
 @media (max-width: 480px) { dialog.a11y-drawer { border-radius: 0; } }
 
 .a11y-d { display: flex; flex-direction: column; height: 100%; }
-.a11y-d-top, .a11y-d-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--brand); color: var(--bi); }
+.a11y-d-top, .a11y-d-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--a11y); color: #fff; }
 .a11y-d-foot { justify-content: flex-start; }
 .a11y-d-topbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: 600 0.9375rem "DM Sans", sans-serif; cursor: pointer; }
 .a11y-d-topbtn svg { width: 18px; height: 18px; }
@@ -30,7 +30,7 @@ dialog.a11y-drawer::backdrop { background: rgba(10, 15, 13, .35); }
 .a11y-sec { padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
 .a11y-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .a11y-sec-head h3 { margin: 0; font: 700 1rem "DM Sans", sans-serif; }
-.a11y-sec-toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: var(--brand); color: var(--bi); cursor: pointer; }
+.a11y-sec-toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: var(--a11y); color: #fff; cursor: pointer; }
 .a11y-sec-toggle svg { width: 16px; height: 16px; }
 
 .a11y-profiles { display: grid; gap: 6px; }
@@ -50,8 +50,9 @@ dialog.a11y-drawer::backdrop { background: rgba(10, 15, 13, .35); }
 .a11y-steps-row button { min-height: 40px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 800 1rem "DM Sans", sans-serif; letter-spacing: .12em; cursor: pointer; }
 
 /* hover + pressed states for every toggle */
-:is(.a11y-profile, .a11y-tile, .a11y-steps-row button):hover { border-color: var(--brand); }
-:is(.a11y-profile, .a11y-tile, .a11y-steps-row button)[aria-pressed="true"] { background: var(--brand); color: var(--bi); border-color: var(--brand); }
+:is(.a11y-profile, .a11y-tile, .a11y-steps-row button):hover { border-color: var(--a11y); }
+:is(.a11y-profile, .a11y-tile, .a11y-steps-row button)[aria-pressed="true"] { background: var(--a11y); color: #fff; border-color: var(--a11y); }
+.a11y-tile[aria-pressed="true"] small { opacity: 1; }
 .a11y-tile[aria-pressed="true"] svg.hollow { fill: #fff; color: #101412; }
 
 .a11y-help { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9375rem; }
