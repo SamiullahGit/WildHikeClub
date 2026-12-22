@@ -57,10 +57,11 @@ export function Navbar() {
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Signed in: "Dashboard" (bookings, profile) comes first, and "About us" makes room for it (still in the footer).
+  // Signed in: "Dashboard" (bookings, profile) comes first; "Home" and "About us" make room for it
+  // (the logo still goes home, and About us stays in the footer).
   // Usability test: members couldn't find their bookings inside the name menu.
   const links: { href: string; key: DictKey }[] = user
-    ? [{ href: isAdmin ? "/admin" : "/account", key: "nav.dashboardShort" }, ...LINKS.filter((l) => l.href !== "/about")]
+    ? [{ href: isAdmin ? "/admin" : "/account", key: "nav.dashboardShort" }, ...LINKS.filter((l) => l.href !== "/about" && l.href !== "/")]
     : LINKS;
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
