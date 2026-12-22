@@ -10,7 +10,7 @@ insert into public.trips
 values
 (
   'hunza-autumn', 'tour', 'Hunza & Attabad Autumn Expedition', 'Gilgit-Baltistan', 5, 'Easy',
-  'Dec 12 – 16', '2026-12-12', 4, 16, 24500, 28000,
+  'Jan 15 – 19', '2027-01-15', 4, 16, 24500, 28000,
   'https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=900&q=80',
   'Golden poplar valleys, Passu Cones sunrise, Hussaini Suspension Bridge, and lakeside glamping at Attabad.',
   '["Day 1: Departure from Islamabad via Karakoram Highway, night stay in Chilas.",
@@ -23,7 +23,7 @@ values
 ),
 (
   'skardu-shangrila', 'tour', 'Skardu, Deosai & Cold Desert', 'Gilgit-Baltistan', 6, 'Moderate',
-  'Dec 19 – 24', '2026-12-19', 3, 14, 31000, 35500,
+  'Jan 22 – 27', '2027-01-22', 3, 14, 31000, 35500,
   'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=900&q=80',
   'Explore Lower & Upper Kachura Lakes, Sarfaranga Cold Desert dunes, Shigar Fort, and Mantokha Waterfall.',
   '["Day 1: Evening departure from Islamabad / Lahore.",
@@ -37,7 +37,7 @@ values
 ),
 (
   'fairy-meadows', 'tour', 'Fairy Meadows & Nanga Parbat Base', 'Diamer', 4, 'Challenging',
-  'Dec 26 – 29', '2026-12-26', 6, 12, 22500, 25000,
+  'Jan 29 – Feb 1', '2027-01-29', 6, 12, 22500, 25000,
   'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
   'Thrilling Raikot jeep track followed by a 3-hour pine forest trek facing the Rupal & Raikot walls of Nanga Parbat.',
   '["Day 1: Overnight drive from Islamabad to Raikot Bridge.",
@@ -49,7 +49,7 @@ values
 ),
 (
   'trail-5-margalla', 'hike', 'Margalla Trail 5 Sunrise Ridge', 'Islamabad', 1, 'Easy',
-  'This Saturday · 6:30 AM', '2026-11-28', 5, 20, 2200, 2800,
+  'Sat, Jan 2 · 6:30 AM', '2027-01-02', 5, 20, 2200, 2800,
   'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=80',
   'Stream crossings, shaded oak canopy, and panoramic views over Rawal Lake from Pir Sohawa ridge.',
   '["06:30 AM: Meetup at Trail 5 Parking & warm-up briefing.",
@@ -61,7 +61,7 @@ values
 ),
 (
   'mushkpuri-top', 'hike', 'Mushkpuri Top Pine Loop', 'Galiyat', 1, 'Moderate',
-  'This Sunday · 7:00 AM', '2026-11-29', 7, 18, 4500, 5200,
+  'Sun, Jan 3 · 7:00 AM', '2027-01-03', 7, 18, 4500, 5200,
   'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=80',
   'Classic 9,200 ft Galiyat summit through dense cedar forests starting from Dunga Gali and descending to Nathiagali.',
   '["07:00 AM: Departure from Islamabad (F-7 Markaz).",
@@ -73,7 +73,7 @@ values
 ),
 (
   'miranjani-summit', 'hike', 'Miranjani Summit (9,816 ft)', 'Galiyat', 1, 'Challenging',
-  'Next Saturday · 6:30 AM', '2026-12-05', 4, 15, 4900, 5600,
+  'Sat, Jan 9 · 6:30 AM', '2027-01-09', 4, 15, 4900, 5600,
   'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=900&q=80',
   'Highest peak in the Galiyat range offering clear-day views of Nanga Parbat and Tarbela Dam.',
   '["06:30 AM: Departure from Islamabad.",

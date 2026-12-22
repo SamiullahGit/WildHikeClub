@@ -21,7 +21,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "hunza-autumn", slug: "hunza-autumn", type: "tour",
     title: "Hunza & Attabad Autumn Expedition", region: "Gilgit-Baltistan", days: 5, difficulty: "Easy",
-    date_label: "Dec 12 – 16", start_date: "2026-12-12", seats_left: 4, total_seats: 16,
+    date_label: "Jan 15 – 19", start_date: "2027-01-15", seats_left: 4, total_seats: 16,
     pkr_price: 24500, old_pkr_price: 28000, image_url: IMAGES.hunza,
     summary: "Golden poplar valleys, Passu Cones sunrise, Hussaini Suspension Bridge, and lakeside glamping at Attabad.",
     itinerary: [
@@ -37,7 +37,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "skardu-shangrila", slug: "skardu-shangrila", type: "tour",
     title: "Skardu, Deosai & Cold Desert", region: "Gilgit-Baltistan", days: 6, difficulty: "Moderate",
-    date_label: "Dec 19 – 24", start_date: "2026-12-19", seats_left: 3, total_seats: 14,
+    date_label: "Jan 22 – 27", start_date: "2027-01-22", seats_left: 3, total_seats: 14,
     pkr_price: 31000, old_pkr_price: 35500, image_url: IMAGES.skardu,
     summary: "Explore Lower & Upper Kachura Lakes, Sarfaranga Cold Desert dunes, Shigar Fort, and Mantokha Waterfall.",
     itinerary: [
@@ -54,7 +54,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "fairy-meadows", slug: "fairy-meadows", type: "tour",
     title: "Fairy Meadows & Nanga Parbat Base", region: "Diamer", days: 4, difficulty: "Challenging",
-    date_label: "Dec 26 – 29", start_date: "2026-12-26", seats_left: 6, total_seats: 12,
+    date_label: "Jan 29 – Feb 1", start_date: "2027-01-29", seats_left: 6, total_seats: 12,
     pkr_price: 22500, old_pkr_price: 25000, image_url: IMAGES.fairy,
     summary: "Thrilling Raikot jeep track followed by a 3-hour pine forest trek facing the Rupal & Raikot walls of Nanga Parbat.",
     itinerary: [
@@ -69,7 +69,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "trail-5-margalla", slug: "trail-5-margalla", type: "hike",
     title: "Margalla Trail 5 Sunrise Ridge", region: "Islamabad", days: 1, difficulty: "Easy",
-    date_label: "This Saturday · 6:30 AM", start_date: "2026-11-28", seats_left: 5, total_seats: 20,
+    date_label: "Sat, Jan 2 · 6:30 AM", start_date: "2027-01-02", seats_left: 5, total_seats: 20,
     pkr_price: 2200, old_pkr_price: 2800, image_url: IMAGES.margalla,
     summary: "Stream crossings, shaded oak canopy, and panoramic views over Rawal Lake from Pir Sohawa ridge.",
     itinerary: [
@@ -84,7 +84,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "mushkpuri-top", slug: "mushkpuri-top", type: "hike",
     title: "Mushkpuri Top Pine Loop", region: "Galiyat", days: 1, difficulty: "Moderate",
-    date_label: "This Sunday · 7:00 AM", start_date: "2026-11-29", seats_left: 7, total_seats: 18,
+    date_label: "Sun, Jan 3 · 7:00 AM", start_date: "2027-01-03", seats_left: 7, total_seats: 18,
     pkr_price: 4500, old_pkr_price: 5200, image_url: IMAGES.mushkpuri,
     summary: "Classic 9,200 ft Galiyat summit through dense cedar forests starting from Dunga Gali and descending to Nathiagali.",
     itinerary: [
@@ -99,7 +99,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "miranjani-summit", slug: "miranjani-summit", type: "hike",
     title: "Miranjani Summit (9,816 ft)", region: "Galiyat", days: 1, difficulty: "Challenging",
-    date_label: "Next Saturday · 6:30 AM", start_date: "2026-12-05", seats_left: 4, total_seats: 15,
+    date_label: "Sat, Jan 9 · 6:30 AM", start_date: "2027-01-09", seats_left: 4, total_seats: 15,
     pkr_price: 4900, old_pkr_price: 5600, image_url: IMAGES.miranjani,
     summary: "Highest peak in the Galiyat range offering clear-day views of Nanga Parbat and Tarbela Dam.",
     itinerary: [
