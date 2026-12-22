@@ -115,6 +115,7 @@ const dict: Dict = {
 
   "about.title": "Om WILD Hike Club",
   "about.desc": "WILD Hike Club är en vandrings-, rese- och social gemenskap med bas vid NUST i Islamabad. Vi gör det enkelt, tryggt och roligt för alla att upptäcka Pakistan, från Islamabads vandringsleder till bergen i norr.",
+  "about.lead": "En vandrings-, rese- och social gemenskap från NUST i Islamabad som gör det enkelt, tryggt och roligt för alla att upptäcka Pakistan.",
   "about.story": "WILD är mer än en vandringsklubb. Det är en gemenskap där främlingar blir vänner, studenter får nya upplevelser och varje resa skapar minnen värda att dela.",
   "about.tagline": "Upptäck utan gränser. Möts genom äventyr.",
   "about.visionTitle": "Vår vision",
@@ -175,6 +176,10 @@ const dict: Dict = {
 
   "footer.tagline": "Vandra. Utforska. Hitta gemenskap.",
   "footer.whatsapp": "WhatsApp-chatt",
+  "social.label": "Kontakta oss",
+  "social.whatsapp": "Chatta med oss på WhatsApp",
+  "social.instagram": "Följ oss på Instagram",
+  "social.newTab": "öppnas i en ny flik",
   "footer.explore": "Utforska",
   "footer.customTrip": "Skräddarsydd resa",
   "footer.help": "Hjälp",

@@ -125,6 +125,7 @@ const dict: Dict = {
   // About / FAQ
   "about.title": "WILD Hike Clubについて",
   "about.desc": "WILD Hike Clubは、イスラマバードのNUSTを拠点とするハイキング・旅行・交流のコミュニティです。イスラマバードのトレイルから北部の山々まで、パキスタン探訪を誰にとっても簡単で安全、楽しいものにしています。",
+  "about.lead": "イスラマバードのNUST発のハイキング・旅行・交流コミュニティ。誰もが簡単に、安全に、楽しくパキスタンを旅できるようにしています。",
   "about.story": "WILDは単なるハイキングクラブではありません。見知らぬ人が友達になり、学生が新しい経験を見つけ、どの旅も分かち合いたい思い出になるコミュニティです。",
   "about.tagline": "限界を超えて探検しよう。冒険でつながろう。",
   "about.visionTitle": "私たちのビジョン",
@@ -187,6 +188,10 @@ const dict: Dict = {
   // Footer
   "footer.tagline": "歩く。探す。つながる。",
   "footer.whatsapp": "WhatsAppチャット",
+  "social.label": "お問い合わせ",
+  "social.whatsapp": "WhatsAppでチャット",
+  "social.instagram": "Instagramでフォロー",
+  "social.newTab": "新しいタブで開きます",
   "footer.explore": "探す",
   "footer.customTrip": "オーダーメイド旅行",
   "footer.help": "ヘルプ",

@@ -125,6 +125,7 @@ const dict: Dict = {
   // About / FAQ
   "about.title": "WILD Hike Club 소개",
   "about.desc": "WILD Hike Club은 이슬라마바드 NUST를 기반으로 한 하이킹·여행·친목 커뮤니티입니다. 이슬라마바드의 트레일부터 북부의 산까지, 누구나 쉽고 안전하고 즐겁게 파키스탄을 탐험할 수 있도록 합니다.",
+  "about.lead": "이슬라마바드 NUST에서 시작된 하이킹·여행·친목 커뮤니티로, 누구나 쉽고 안전하고 즐겁게 파키스탄을 탐험할 수 있도록 돕습니다.",
   "about.story": "WILD는 단순한 하이킹 클럽이 아닙니다. 낯선 사람이 친구가 되고, 학생들이 새로운 경험을 하고, 모든 여행이 함께 나눌 추억이 되는 커뮤니티입니다.",
   "about.tagline": "한계를 넘어 탐험하고, 모험으로 연결되세요.",
   "about.visionTitle": "우리의 비전",
@@ -187,6 +188,10 @@ const dict: Dict = {
   // Footer
   "footer.tagline": "걷고. 탐험하고. 연결되다.",
   "footer.whatsapp": "WhatsApp 채팅",
+  "social.label": "문의하기",
+  "social.whatsapp": "WhatsApp으로 문의하기",
+  "social.instagram": "Instagram 팔로우하기",
+  "social.newTab": "새 탭에서 열림",
   "footer.explore": "탐색",
   "footer.customTrip": "맞춤 여행",
   "footer.help": "도움말",

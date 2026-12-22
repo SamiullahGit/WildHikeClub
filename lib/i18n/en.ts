@@ -125,6 +125,7 @@ const en = {
   // About / FAQ
   "about.title": "About WILD Hike Club",
   "about.desc": "WILD Hike Club is a hiking, travel and social community based at NUST, Islamabad. We make exploring Pakistan easy, safe and fun for everyone, from the hiking trails of Islamabad to the mountains of the north.",
+  "about.lead": "A hiking, travel and social community from NUST, Islamabad, making it easy, safe and fun for everyone to explore Pakistan.",
   "about.story": "WILD is more than a hiking club. It is a community where strangers become friends, students discover new experiences, and every trip creates memories worth sharing.",
   "about.tagline": "Explore beyond limits. Connect through adventures.",
   "about.visionTitle": "Our vision",
@@ -187,6 +188,10 @@ const en = {
   // Footer
   "footer.tagline": "Hike. Explore. Connect.",
   "footer.whatsapp": "WhatsApp chat",
+  "social.label": "Contact us",
+  "social.whatsapp": "Chat with us on WhatsApp",
+  "social.instagram": "Follow us on Instagram",
+  "social.newTab": "opens in a new tab",
   "footer.explore": "Explore",
   "footer.customTrip": "Custom trip",
   "footer.help": "Help",

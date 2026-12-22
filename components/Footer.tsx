@@ -8,6 +8,7 @@ import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
 import { useLocale } from "./LocaleProvider";
 import { LogoMark } from "./Logo";
 import { PaymentDetailsModal } from "./PaymentDetailsModal";
+import { SocialLinks } from "./SocialLinks";
 
 export function Footer() {
   const [payOpen, setPayOpen] = useState(false);
@@ -25,12 +26,7 @@ export function Footer() {
             <br />
             {SITE.cities}
           </span>
-          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">
-            Instagram: @wildhikeclub
-          </a>
-          <a href={whatsappLink(SITE.whatsappNumber, "Hi WILD Hike Club!")} target="_blank" rel="noopener noreferrer">
-            {t("footer.whatsapp")}
-          </a>
+          <SocialLinks />
         </div>
         <div>
           <h2>{t("footer.explore")}</h2>

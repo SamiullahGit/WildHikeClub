@@ -125,6 +125,7 @@ const dict: Dict = {
   // About / FAQ
   "about.title": "關於 WILD Hike Club",
   "about.desc": "WILD Hike Club 是以伊斯蘭堡 NUST 為基地的健行、旅行與社交社群。從伊斯蘭堡的步道到北部的群山，我們讓每個人都能輕鬆、安全、愉快地探索巴基斯坦。",
+  "about.lead": "來自伊斯蘭堡 NUST 的健行、旅行與社交社群，讓每個人都能輕鬆、安全、愉快地探索巴基斯坦。",
   "about.story": "WILD 不只是一個健行俱樂部。在這裡，陌生人成為朋友，學生獲得新體驗，每一趟旅程都留下值得分享的回憶。",
   "about.tagline": "探索無界，因冒險而相連。",
   "about.visionTitle": "我們的願景",
@@ -187,6 +188,10 @@ const dict: Dict = {
   // Footer
   "footer.tagline": "健行。探索。連結。",
   "footer.whatsapp": "WhatsApp 聊天",
+  "social.label": "聯絡我們",
+  "social.whatsapp": "透過 WhatsApp 聯絡我們",
+  "social.instagram": "在 Instagram 上追蹤我們",
+  "social.newTab": "在新分頁中開啟",
   "footer.explore": "探索",
   "footer.customTrip": "客製行程",
   "footer.help": "說明",

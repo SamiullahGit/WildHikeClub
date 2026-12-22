@@ -125,6 +125,7 @@ const dict: Dict = {
   // About / FAQ
   "about.title": "关于 WILD Hike Club",
   "about.desc": "WILD Hike Club 是一个以伊斯兰堡 NUST 为基地的徒步、旅行与社交社区。从伊斯兰堡的徒步步道到北部的群山，我们让每个人都能轻松、安全、愉快地探索巴基斯坦。",
+  "about.lead": "来自伊斯兰堡 NUST 的徒步、旅行与社交社区，让每个人都能轻松、安全、愉快地探索巴基斯坦。",
   "about.story": "WILD 不只是一个徒步俱乐部。在这里，陌生人成为朋友，学生收获新体验，每一次旅行都留下值得分享的回忆。",
   "about.tagline": "探索无界，因冒险而相连。",
   "about.visionTitle": "我们的愿景",
@@ -187,6 +188,10 @@ const dict: Dict = {
   // Footer
   "footer.tagline": "徒步。探索。相聚。",
   "footer.whatsapp": "WhatsApp 聊天",
+  "social.label": "联系我们",
+  "social.whatsapp": "通过 WhatsApp 联系我们",
+  "social.instagram": "在 Instagram 上关注我们",
+  "social.newTab": "在新标签页中打开",
   "footer.explore": "探索",
   "footer.customTrip": "定制行程",
   "footer.help": "帮助",

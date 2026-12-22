@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, Download, ExternalLink, FileText, Loader2, RotateCcw, Search, X, XCircle } from "lucide-react";
+import { Check, Download, ExternalLink, FileText, Loader2, Mail, RotateCcw, Search, X, XCircle } from "lucide-react";
 import { useWait } from "../WaitOverlay";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { revalidatePublicSite } from "@/app/admin/actions";
+import { notifyBookingStatus, revalidatePublicSite } from "@/app/admin/actions";
 import { whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import { requireBrowserClient } from "@/lib/supabase/client";
@@ -191,6 +191,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
   const [proofLoading, setProofLoading] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<PaymentStatus | null>(null);
+  const [emailCustomer, setEmailCustomer] = useState(true);
   const wait = useWait();
 
   useEffect(() => {
@@ -220,10 +221,14 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
       return;
     }
     setBusy(next);
+    const willEmail = emailCustomer && (next === "approved" || next === "rejected" || next === "refunded");
     const verb = next === "approved" ? "Approving payment…" : next === "rejected" ? "Rejecting payment…" : "Updating booking…";
     wait.start({
       title: verb,
-      steps: next === "approved" ? ["Checking seats are still free", "Confirming the booking"] : ["Saving the new status", "Updating seat counts"],
+      steps: [
+        ...(next === "approved" ? ["Checking seats are still free", "Confirming the booking"] : ["Saving the new status", "Updating seat counts"]),
+        ...(willEmail ? ["Emailing the customer"] : []),
+      ],
     });
     const res =
       next === "approved"
@@ -231,17 +236,24 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
         : next === "rejected"
           ? await supabase.rpc("reject_booking", { p_booking_id: b.id, p_reason: note.trim() })
           : await supabase.rpc("set_booking_status", { p_booking_id: b.id, p_status: next, p_note: note.trim() || null });
-    setBusy(null);
-    wait.stop();
     if (res.error) {
+      setBusy(null);
+      wait.stop();
       toast({ title: "Action failed", description: res.error.message, variant: "error" });
       return;
     }
     onUpdated(res.data);
+    // The status is saved either way; the email is a follow-up, so its failure is reported separately.
+    const mail = willEmail ? await notifyBookingStatus(b.id, note.trim() || null).catch(() => ({ sent: false as const, error: "Couldn't reach the server." })) : null;
+    setBusy(null);
+    wait.stop();
     toast({
       title: next === "approved" ? "Payment approved" : next === "rejected" ? "Payment rejected" : next === "refunded" ? "Marked as refunded" : "Moved back to pending",
-      description: `${b.booking_code} · ${b.customer_name}`,
+      description: `${b.booking_code} · ${b.customer_name}${mail?.sent ? ` · Email sent to ${mail.to}` : ""}`,
     });
+    if (mail && !mail.sent) {
+      toast({ title: "Customer wasn't emailed", description: `${mail.error} Let them know on WhatsApp instead.`, variant: "error" });
+    }
     setNote("");
     router.refresh();
     revalidatePublicSite().catch(() => undefined);
@@ -334,7 +346,12 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
             <label htmlFor="adminNote" className="mb-1.5 block font-bold">
               Note / rejection reason
             </label>
-            <textarea id="adminNote" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Amount received doesn't match, please resend receipt" />
+            <textarea id="adminNote" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Amount received doesn't match, please resend receipt" aria-describedby="adminNoteHelp" />
+            <p id="adminNoteHelp" className="m-0 mt-1 text-xs text-muted">Required to reject. When you approve, reject or refund, this note is included in the customer&apos;s email.</p>
+            <label className="mt-3 flex cursor-pointer items-center gap-2 font-semibold">
+              <input type="checkbox" className="h-5 w-5" checked={emailCustomer} onChange={(e) => setEmailCustomer(e.target.checked)} />
+              <Mail className="h-4 w-4 text-brand" aria-hidden /> Email the customer ({b.customer_email})
+            </label>
           </div>
         </div>
 
