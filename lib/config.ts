@@ -1,8 +1,8 @@
 /**
- * Gallery is temporarily hidden from the menu, footer and voice assistant.
- * The pages (/gallery) and photos are kept: set this back to true to show it again.
+ * Shows the Gallery in the menu, footer and voice assistant.
+ * Set to false to hide those links; the /gallery pages and photos stay either way.
  */
-export const SHOW_GALLERY = false;
+export const SHOW_GALLERY = true;
 
 export const SITE = {
   name: "WILD Hike Club",
