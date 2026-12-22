@@ -22,6 +22,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
   { value: "refunded", label: "Refunded" },
+  { value: "cancelled", label: "Cancelled" },
 ];
 
 export function BookingsManager({ initialBookings, trips }: { initialBookings: BookingWithTrip[]; trips: TripOption[] }) {
@@ -251,7 +252,9 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
       ? `Hi ${b.customer_name}, your WILD booking ${b.booking_code} for ${b.trips?.title} (${b.trips?.date_label}) is confirmed! ✅ See you on the trail.`
       : b.payment_status === "rejected"
         ? `Hi ${b.customer_name}, we couldn't verify the payment for WILD booking ${b.booking_code}. ${b.admin_notes ?? ""}`
-        : `Hi ${b.customer_name}, regarding your WILD booking ${b.booking_code} for ${b.trips?.title}…`;
+        : b.payment_status === "cancelled"
+          ? `Hi ${b.customer_name}, we've received the cancellation of WILD booking ${b.booking_code} for ${b.trips?.title}. We'll send any refund due under our policy shortly.`
+          : `Hi ${b.customer_name}, regarding your WILD booking ${b.booking_code} for ${b.trips?.title}…`;
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
@@ -336,7 +339,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">
-          {b.payment_status === "approved" ? (
+          {b.payment_status === "approved" || b.payment_status === "cancelled" ? (
             <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => act("refunded")}>
               {busy === "refunded" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Mark refunded
             </button>
@@ -346,12 +349,12 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
               {busy === "pending_verification" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Reopen
             </button>
           ) : null}
-          {b.payment_status !== "rejected" ? (
+          {b.payment_status !== "rejected" && b.payment_status !== "cancelled" ? (
             <button type="button" className={btn.danger} disabled={busy !== null} onClick={() => act("rejected")}>
               {busy === "rejected" ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />} Reject payment
             </button>
           ) : null}
-          {b.payment_status !== "approved" ? (
+          {b.payment_status !== "approved" && b.payment_status !== "cancelled" ? (
             <button type="button" className={btn.primary} disabled={busy !== null} onClick={() => act("approved")}>
               {busy === "approved" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Approve payment
             </button>

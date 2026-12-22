@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Clock, Info, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, Clock, Info, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /* =====================================================================
@@ -358,6 +358,7 @@ export const STATUS_VIZ: Record<string, { color: string; icon: LucideIcon; label
   pending_verification: { color: "#fbb315", icon: Clock, label: "Pending" },
   rejected: { color: "#dc3c3d", icon: XCircle, label: "Rejected" },
   refunded: { color: "#8a938f", icon: RotateCcw, label: "Refunded" },
+  cancelled: { color: "#c2410c", icon: Ban, label: "Cancelled" },
 };
 
 export type Insight = { tone: "warning" | "good" | "info"; text: ReactNode };

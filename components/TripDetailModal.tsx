@@ -1,6 +1,7 @@
 "use client";
 
-import { Info, Loader2, X } from "lucide-react";
+import { CalendarCheck, Info, Loader2, X } from "lucide-react";
+import Link from "next/link";
 import { useWait } from "./WaitOverlay";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -200,6 +201,10 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           <a className="btn g" href={whatsappLink(SITE.whatsappNumber, waText)} target="_blank" rel="noopener noreferrer">
             {t("done.whatsapp")}
           </a>
+          {/* Tell members where this booking lives from now on (usability-test finding). */}
+          <Link className="btn g" href="/account?view=bookings" onClick={onClose}>
+            <CalendarCheck width={18} height={18} aria-hidden /> {t("done.myBookings")}
+          </Link>
           <button className="btn" type="button" onClick={onClose}>
             {t("done.done")}
           </button>

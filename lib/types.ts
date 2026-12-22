@@ -6,11 +6,11 @@ export type TripType = "hike" | "tour";
 export type Difficulty = "Easy" | "Moderate" | "Challenging";
 export type Role = "member" | "admin";
 export type PaymentMethod = "raast_bank" | "card_intl";
-export type PaymentStatus = "pending_verification" | "approved" | "rejected" | "refunded";
+export type PaymentStatus = "pending_verification" | "approved" | "rejected" | "refunded" | "cancelled";
 export type CustomRequestStatus = "new" | "quoted" | "confirmed" | "archived";
 
 export const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Challenging"];
-export const PAYMENT_STATUSES: PaymentStatus[] = ["pending_verification", "approved", "rejected", "refunded"];
+export const PAYMENT_STATUSES: PaymentStatus[] = ["pending_verification", "approved", "rejected", "refunded", "cancelled"];
 export const CUSTOM_STATUSES: CustomRequestStatus[] = ["new", "quoted", "confirmed", "archived"];
 
 export type Profile = {
@@ -184,6 +184,7 @@ export type Database = {
       place_rating_summary: { Args: Record<PropertyKey, never>; Returns: PlaceRatingSummary[] };
       approve_booking: { Args: { p_booking_id: string }; Returns: Booking };
       reject_booking: { Args: { p_booking_id: string; p_reason: string }; Returns: Booking };
+      cancel_my_booking: { Args: { p_booking_id: string; p_reason?: string | null }; Returns: Booking };
       set_booking_status: {
         Args: { p_booking_id: string; p_status: PaymentStatus; p_note?: string | null };
         Returns: Booking;

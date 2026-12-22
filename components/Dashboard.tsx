@@ -2,11 +2,11 @@
 
 import {
   CalendarCheck, CalendarClock, CheckCircle2, ChevronsLeft, ChevronsRight, Clock, Compass, LayoutDashboard,
-  ListChecks, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, Wallet, X, type LucideIcon,
+  ListChecks, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, Wallet, X, XCircle, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatPkr } from "@/lib/currency";
 import { daysBetween, formatDate, todayISO, tripEnd } from "@/lib/dates";
@@ -14,6 +14,8 @@ import type { DictKey } from "@/lib/i18n";
 import { getBrowserClient } from "@/lib/supabase/client";
 import type { Booking, PaymentStatus, Profile, Trip } from "@/lib/types";
 import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
+import { Dialog } from "./Dialog";
+import { useWait } from "./WaitOverlay";
 import { UniversalAccessIcon } from "./UniversalAccessIcon";
 import { StatusBadge } from "./admin/StatusBadge";
 import { useLocale } from "./LocaleProvider";
@@ -34,7 +36,18 @@ const STATUS_HELP: Record<PaymentStatus, DictKey> = {
   approved: "dash.statusApproved",
   rejected: "dash.statusRejected",
   refunded: "dash.statusRefunded",
+  cancelled: "dash.statusCancelled",
 };
+
+/** Lets any booking row report a change (e.g. a cancellation) back to the dashboard's list. */
+const BookingChanged = createContext<(b: Booking) => void>(() => undefined);
+
+/** Members can cancel their own pending/approved booking until the trip starts (same rule as cancel_my_booking()). */
+function canCancel(b: MyBooking, today: string) {
+  if (b.payment_status !== "pending_verification" && b.payment_status !== "approved") return false;
+  const start = b.trips?.start_date;
+  return !start || start > today;
+}
 
 const COLLAPSE_KEY = "wild-dash-collapsed";
 
@@ -94,6 +107,9 @@ export function Dashboard() {
       .then(({ data }) => setBookings(data ?? []));
   }, [user]);
 
+  const onBookingChanged = (nb: Booking) =>
+    setBookings((list) => (list ?? []).map((b) => (b.id === nb.id ? { ...b, ...nb, trips: b.trips } : b)));
+
   if (loading) return <DashboardSkeleton />;
   if (!user) {
     return (
@@ -126,6 +142,7 @@ export function Dashboard() {
         isAdmin={isAdmin}
       />
 
+      <BookingChanged.Provider value={onBookingChanged}>
       <div className="dash-content">
         {view === "overview" ? (
           <Overview bookings={bookings} firstName={displayName.split(/\s+/)[0]} onViewAll={() => go("bookings")} />
@@ -144,6 +161,7 @@ export function Dashboard() {
           />
         )}
       </div>
+      </BookingChanged.Provider>
     </div>
   );
 }
@@ -342,7 +360,11 @@ function BookingsView({ bookings }: { bookings: MyBooking[] | null }) {
   const [tab, setTab] = useState<Tab>("upcoming");
   const today = todayISO();
   const list = (bookings ?? []).filter((b) =>
-    tab === "all" ? true : tab === "upcoming" ? isUpcoming(b, today) && b.payment_status !== "refunded" : !isUpcoming(b, today) || b.payment_status === "refunded",
+    tab === "all"
+      ? true
+      : tab === "upcoming"
+        ? isUpcoming(b, today) && b.payment_status !== "refunded" && b.payment_status !== "cancelled"
+        : !isUpcoming(b, today) || b.payment_status === "refunded" || b.payment_status === "cancelled",
   );
 
   return (
@@ -419,9 +441,12 @@ function NextTrip({ booking: b, onOpen }: { booking: MyBooking; onOpen: () => vo
         </p>
         <WeatherLine trip={trip} />
         <p className="dash-help">{t(STATUS_HELP[b.payment_status])}</p>
-        <button type="button" className="btn" onClick={onOpen}>
-          {t("dash.viewTrip")}
-        </button>
+        <div className="dash-booking-acts">
+          <button type="button" className="btn" onClick={onOpen}>
+            {t("dash.viewTrip")}
+          </button>
+          <CancelBooking b={b} />
+        </div>
       </div>
     </div>
   );
@@ -450,18 +475,105 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
         </p>
         <p className={`dash-help ${b.payment_status}`}>{t(STATUS_HELP[b.payment_status])}</p>
         {reason ? <p className="dash-reason">{t("dash.reason", { reason })}</p> : null}
-        {b.payment_status === "rejected" || b.payment_status === "pending_verification" ? (
-          <a
-            className="text-link dash-contact"
-            href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About my booking ${b.booking_code} (${b.trips?.title ?? ""}).`)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("dash.contact")} →
-          </a>
-        ) : null}
+        <div className="dash-booking-acts">
+          <CancelBooking b={b} />
+          {b.payment_status === "rejected" || b.payment_status === "pending_verification" || b.payment_status === "cancelled" ? (
+            <a
+              className="text-link dash-contact"
+              href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About my booking ${b.booking_code} (${b.trips?.title ?? ""}).`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("dash.contact")} →
+            </a>
+          ) : null}
+        </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * "Cancel booking" button + confirmation dialog. The dialog states the refund
+ * outcome under the published policy (full refund 7+ days before departure)
+ * before anything happens, and "Keep my booking" is the safe default (H3, H5).
+ */
+function CancelBooking({ b }: { b: MyBooking }) {
+  const { t } = useLocale();
+  const { tr } = useContentTranslation();
+  const toast = useToast();
+  const wait = useWait();
+  const changed = useContext(BookingChanged);
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const today = todayISO();
+  if (!canCancel(b, today)) return null;
+
+  const start = b.trips?.start_date ?? null;
+  const refundDue = !start || daysBetween(today, start) >= 7;
+  const titleId = `cancel-${b.id}`;
+
+  const confirm = async () => {
+    const supabase = getBrowserClient();
+    if (!supabase) return setError(true);
+    setBusy(true);
+    setError(false);
+    wait.start({ title: t("dash.cancelWait"), steps: [t("dash.cancelStep1"), t("dash.cancelStep2")] });
+    const { data, error: err } = await supabase.rpc("cancel_my_booking", { p_booking_id: b.id, p_reason: reason.trim() || null });
+    wait.stop();
+    setBusy(false);
+    if (err || !data) {
+      setError(true);
+      return;
+    }
+    setOpen(false);
+    changed(data);
+    toast({ title: t("dash.cancelDone"), description: `${b.booking_code} · ${tr(b.trips?.title ?? "")}` });
+  };
+
+  return (
+    <>
+      <button type="button" className="btn g dash-cancel-btn" onClick={() => setOpen(true)}>
+        <XCircle aria-hidden /> {t("dash.cancelBooking")}
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} className="dg" labelledBy={titleId}>
+        <div className="dl dash-cancel">
+          <h2 id={titleId}>{t("dash.cancelTitle")}</h2>
+          <p className="dash-cancel-trip">
+            <strong>{tr(b.trips?.title ?? "")}</strong>
+            <br />
+            {tr(b.trips?.date_label)} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })} ·{" "}
+            {t("dash.code")}: <b dir="ltr">{b.booking_code}</b>
+          </p>
+          <p className={`dash-cancel-refund${refundDue ? "" : " none"}`}>{t(refundDue ? "dash.cancelRefund" : "dash.cancelNoRefund")}</p>
+          <p className="meta">{t("dash.cancelSeats")}</p>
+          <label htmlFor={`${titleId}-why`}>{t("dash.cancelReason")}</label>
+          <textarea
+            id={`${titleId}-why`}
+            rows={2}
+            maxLength={300}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={t("dash.cancelReasonPh")}
+          />
+          {error ? (
+            <p className="field-err" role="alert">
+              {t("dash.cancelError")}
+            </p>
+          ) : null}
+          <div className="acts">
+            <button type="button" className="btn g" onClick={() => setOpen(false)} autoFocus>
+              {t("dash.cancelKeep")}
+            </button>
+            <button type="button" className="btn danger" onClick={confirm} disabled={busy}>
+              {t("dash.cancelConfirm")}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    </>
   );
 }
 

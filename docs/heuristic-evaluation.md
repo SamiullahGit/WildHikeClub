@@ -201,6 +201,15 @@ A second heuristic walkthrough, with axe-core scans, found 24 issues. Severity u
 
 ---
 
+### Usability-test findings (round 3)
+
+| ID | Sev. | What the participant did | Heuristic | Fix |
+|---|---|---|---|---|
+| U-01 | 3 | After signing in and returning to the home page, the participant could not find "My bookings". It was hidden inside the name drop-down menu. | H6 Recognition, H1 Visibility | Visible **My bookings** button in the header whenever a member is signed in, plus in the phone menu, on the "Seat held!" screen and as a voice-assistant page. Sign-in keeps `?view=bookings` so members land on the list. |
+| U-02 | 3 | There was no way to cancel a booking online. | H3 User control | **Cancel booking** button on every upcoming pending or approved booking. A confirmation dialog states the refund outcome under the published policy (full refund 7+ days before departure), with "Keep my booking" as the default. Approved seats are released automatically and the admin sees "Cancelled by member" with the refund note. |
+
+---
+
 ## 4. Suggested user testing (to validate the fixes)
 
 1. **Think-aloud tasks** with 5 participants, including at least 2 aged 60+:

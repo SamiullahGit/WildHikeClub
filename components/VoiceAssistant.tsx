@@ -36,7 +36,7 @@ const SPEECH_LANG: Record<string, string> = {
 
 const PAGE_LABEL: Record<PageName, DictKey> = {
   home: "nav.home", hikes: "nav.hikes", tours: "nav.tours", gallery: "nav.gallery", custom_trip: "footer.customTrip",
-  about: "nav.about", login: "nav.login", my_account: "nav.dashboard", search: "search.title",
+  about: "nav.about", login: "nav.login", my_account: "nav.dashboard", my_bookings: "nav.myBookings", search: "search.title",
 };
 
 // Minimal Web Speech API typings (not in every TypeScript DOM lib).

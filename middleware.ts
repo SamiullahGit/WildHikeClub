@@ -34,7 +34,8 @@ export async function middleware(request: NextRequest) {
   if (!user && (path.startsWith("/admin") || path.startsWith("/account"))) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    // Keep the query too, so /account?view=bookings comes back to the bookings list after sign-in.
+    login.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(login);
   }
 

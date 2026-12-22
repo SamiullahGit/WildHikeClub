@@ -5,6 +5,7 @@ const PAYMENT_LABELS: Record<PaymentStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
   refunded: "Refunded",
+  cancelled: "Cancelled by member",
 };
 
 const STYLES: Record<string, string> = {
@@ -12,6 +13,7 @@ const STYLES: Record<string, string> = {
   approved: "bg-emerald-600/15 text-emerald-800 dark:text-emerald-300",
   rejected: "bg-red-600/15 text-red-800 dark:text-red-300",
   refunded: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
+  cancelled: "bg-orange-600/15 text-orange-800 dark:text-orange-300",
   new: "bg-sky-600/15 text-sky-800 dark:text-sky-300",
   quoted: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   confirmed: "bg-emerald-600/15 text-emerald-800 dark:text-emerald-300",

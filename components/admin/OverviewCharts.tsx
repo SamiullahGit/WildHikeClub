@@ -30,7 +30,7 @@ export function OverviewCharts({ data }: { data: OverviewData }) {
   const change = prev4 > 0 ? Math.round(((last4 - prev4) / prev4) * 100) : null;
   const totalPipeline = data.pipeline.reduce((s, p) => s + p.count, 0);
   // Order slices so the donut reads approved → pending → rejected → refunded.
-  const order: PaymentStatus[] = ["approved", "pending_verification", "rejected", "refunded"];
+  const order: PaymentStatus[] = ["approved", "pending_verification", "rejected", "refunded", "cancelled"];
   const pipeline = order.map((s) => data.pipeline.find((p) => p.status === s) ?? { status: s, count: 0, amount: 0 });
 
   return (

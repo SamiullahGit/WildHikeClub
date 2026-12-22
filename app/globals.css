@@ -76,6 +76,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .login-link { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font: 700 0.875rem "DM Sans", sans-serif; text-decoration: none; transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease; }
 .login-link { gap: 7px; padding: 0 16px 0 13px; }
 .login-link svg { width: 19px; height: 19px; flex-shrink: 0; }
+.site-nav ul a.nav-drawer-bookings { display: flex; align-items: center; gap: 8px; }
+.nav-drawer-bookings svg { width: 19px; height: 19px; }
 .login-link:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, transparent); color: var(--brand); transform: translateY(-1px); }
 
 .mb { display: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
@@ -773,6 +775,22 @@ html[data-motion="reduced"] .book-gate { animation: none; }
 .dash-help.approved { color: var(--brand); font-weight: 600; }
 .dash-reason { margin: 2px 0 0; font-size: 0.875rem; color: var(--muted); }
 .dash-contact { display: inline-block; padding: 4px 0 0; font-size: 0.875rem; }
+.dash-help.cancelled { color: var(--muted); font-weight: 600; }
+.dash-booking-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.dash-booking-acts:empty { display: none; }
+.dash-booking-acts .dash-contact { padding: 0; }
+.dash-cancel-btn { min-height: 44px; padding: 8px 16px; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.dash-cancel-btn:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: var(--danger); }
+.dash-cancel-btn svg { width: 18px; height: 18px; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: var(--bi); }
+.btn.danger:hover { background: color-mix(in srgb, var(--danger) 88%, #000); }
+.dash-cancel { padding-top: 26px; max-width: 520px; }
+.dash-cancel h2 { font-size: 1.5rem; margin-bottom: 12px; }
+.dash-cancel-trip { margin: 0 0 14px; line-height: 1.5; }
+.dash-cancel-refund { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; font-weight: 600; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-inline-start: 4px solid var(--brand); }
+.dash-cancel-refund.none { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-inline-start-color: var(--accent); }
+.dash-cancel label { display: block; font-weight: 700; margin: 14px 0 6px; }
+.dash-cancel textarea { width: 100%; }
 
 .dash-none { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 10px; gap: 6px; }
 .dash-none > svg { width: 34px; height: 34px; color: var(--brand); }

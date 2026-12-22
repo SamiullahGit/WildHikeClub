@@ -7,7 +7,7 @@ import { SHOW_GALLERY } from "./config";
 import { CURRENCIES, LANGUAGES } from "./currency";
 import type { Trip } from "./types";
 
-export const PAGES = ["home", "hikes", "tours", "gallery", "custom_trip", "about", "login", "my_account", "search"] as const;
+export const PAGES = ["home", "hikes", "tours", "gallery", "custom_trip", "about", "login", "my_account", "my_bookings", "search"] as const;
 export type PageName = (typeof PAGES)[number];
 
 export const PAGE_PATHS: Record<PageName, string> = {
@@ -19,6 +19,7 @@ export const PAGE_PATHS: Record<PageName, string> = {
   about: "/about",
   login: "/login",
   my_account: "/account",
+  my_bookings: "/account?view=bookings",
   search: "/search",
 };
 
