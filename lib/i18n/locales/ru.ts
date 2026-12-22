@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "Ваши бронирования",
   // Member dashboard & account menu
   "nav.dashboard": "Мой кабинет",
+  "nav.dashboardShort": "Панель",
   "nav.myBookings": "Мои бронирования",
   "nav.accountMenu": "Меню аккаунта",
   "nav.signedOut": "Вы вышли из аккаунта.",

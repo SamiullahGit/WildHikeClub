@@ -57,6 +57,12 @@ export function Navbar() {
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // Signed in: "Dashboard" (bookings, profile) comes first, and "About us" makes room for it (still in the footer).
+  // Usability test: members couldn't find their bookings inside the name menu.
+  const links: { href: string; key: DictKey }[] = user
+    ? [{ href: isAdmin ? "/admin" : "/account", key: "nav.dashboardShort" }, ...LINKS.filter((l) => l.href !== "/about")]
+    : LINKS;
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const region = `${t("nav.region")}: ${countryName(currency)}`;
 
@@ -72,7 +78,7 @@ export function Navbar() {
         </Link>
 
         <ul id="nl" className={menuOpen ? "open" : undefined}>
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className={isActive(l.href) ? "on" : undefined} aria-current={isActive(l.href) ? "page" : undefined}>
                 {t(l.key)}
@@ -80,26 +86,13 @@ export function Navbar() {
             </li>
           ))}
           {/* Log in is hidden in the header on small screens — surface it in the drawer instead */}
-          {/* Usability test: members couldn't find their bookings in the name menu. It is a destination,
-              so it sits with the other destinations (like "Trips"/"Bookings" on travel sites), not as an extra button. */}
-          {user ? (
-            <li>
-              <Link href="/account?view=bookings" className={isActive("/account") ? "on" : undefined} aria-current={isActive("/account") ? "page" : undefined}>
-                {t("nav.myBookings")}
-              </Link>
-            </li>
-          ) : null}
-          <li className="min-[641px]:hidden">
-            {user ? (
-              <Link href={isAdmin ? "/admin" : "/account"} className={isActive("/account") ? "on" : undefined}>
-                {isAdmin ? t("login.admin") : t("nav.dashboard")}
-              </Link>
-            ) : (
+          {user ? null : (
+            <li className="min-[641px]:hidden">
               <Link href="/login" className={isActive("/login") ? "on" : undefined}>
                 {t("nav.loginOrSignup")}
               </Link>
-            )}
-          </li>
+            </li>
+          )}
           {/* Phones: language, currency, accessibility and "Plan a trip" live in the menu so the header stays uncluttered */}
           <li className="nav-drawer-extra">
             <div className="nav-drawer-settings">

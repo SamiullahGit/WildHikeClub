@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "Uw boekingen",
   // Member dashboard & account menu
   "nav.dashboard": "Mijn overzicht",
+  "nav.dashboardShort": "Dashboard",
   "nav.myBookings": "Mijn boekingen",
   "nav.accountMenu": "Accountmenu",
   "nav.signedOut": "Je bent uitgelogd.",

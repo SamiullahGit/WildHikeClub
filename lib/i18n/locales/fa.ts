@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "رزروهای شما",
   // Member dashboard & account menu
   "nav.dashboard": "پیشخوان من",
+  "nav.dashboardShort": "داشبورد",
   "nav.myBookings": "رزروهای من",
   "nav.accountMenu": "منوی حساب",
   "nav.signedOut": "از حساب خود خارج شدید.",

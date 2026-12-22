@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "Đặt chỗ của bạn",
   // Member dashboard & account menu
   "nav.dashboard": "Trang của tôi",
+  "nav.dashboardShort": "Bảng điều khiển",
   "nav.myBookings": "Đặt chỗ của tôi",
   "nav.accountMenu": "Menu tài khoản",
   "nav.signedOut": "Bạn đã đăng xuất.",

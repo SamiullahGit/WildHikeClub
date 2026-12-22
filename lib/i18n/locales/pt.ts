@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "As suas reservas",
   // Member dashboard & account menu
   "nav.dashboard": "Meu painel",
+  "nav.dashboardShort": "Painel",
   "nav.myBookings": "Minhas reservas",
   "nav.accountMenu": "Menu da conta",
   "nav.signedOut": "Você saiu da conta.",

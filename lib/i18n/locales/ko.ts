@@ -465,6 +465,7 @@ const dict: Dict = {
   "auth.upcoming": "내 예약",
   // Member dashboard & account menu
   "nav.dashboard": "내 대시보드",
+  "nav.dashboardShort": "대시보드",
   "nav.myBookings": "내 예약",
   "nav.accountMenu": "계정 메뉴",
   "nav.signedOut": "로그아웃되었습니다.",

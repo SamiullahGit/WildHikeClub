@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "آپ کی بکنگز",
   // Member dashboard & account menu
   "nav.dashboard": "میرا ڈیش بورڈ",
+  "nav.dashboardShort": "ڈیش بورڈ",
   "nav.myBookings": "میری بکنگز",
   "nav.accountMenu": "اکاؤنٹ مینو",
   "nav.signedOut": "آپ سائن آؤٹ ہو گئے ہیں۔",

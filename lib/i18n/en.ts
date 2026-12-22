@@ -466,6 +466,7 @@ const en = {
   "auth.upcoming": "Your bookings",
   // Member dashboard & account menu
   "nav.dashboard": "My dashboard",
+  "nav.dashboardShort": "Dashboard",
   "nav.myBookings": "My bookings",
   "nav.accountMenu": "Account menu",
   "nav.signedOut": "You've been signed out.",

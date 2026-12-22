@@ -449,6 +449,7 @@ const dict: Dict = {
   "auth.upcoming": "Pesanan Anda",
   // Member dashboard & account menu
   "nav.dashboard": "Dasbor saya",
+  "nav.dashboardShort": "Dasbor",
   "nav.myBookings": "Pesanan saya",
   "nav.accountMenu": "Menu akun",
   "nav.signedOut": "Anda telah keluar.",

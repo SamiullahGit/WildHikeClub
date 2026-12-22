@@ -465,6 +465,7 @@ const dict: Dict = {
   "auth.upcoming": "您的預訂",
   // Member dashboard & account menu
   "nav.dashboard": "我的主頁",
+  "nav.dashboardShort": "控制面板",
   "nav.myBookings": "我的預訂",
   "nav.accountMenu": "帳戶選單",
   "nav.signedOut": "您已登出。",

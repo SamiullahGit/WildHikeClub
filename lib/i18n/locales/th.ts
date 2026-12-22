@@ -465,6 +465,7 @@ const dict: Dict = {
   "auth.upcoming": "การจองของคุณ",
   // Member dashboard & account menu
   "nav.dashboard": "แดชบอร์ดของฉัน",
+  "nav.dashboardShort": "แดชบอร์ด",
   "nav.myBookings": "การจองของฉัน",
   "nav.accountMenu": "เมนูบัญชี",
   "nav.signedOut": "คุณออกจากระบบแล้ว",
