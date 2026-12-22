@@ -55,6 +55,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 .site-nav ul { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 5px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; }
 .site-nav ul a { text-decoration: none; font-weight: 600; font-size: 0.9375rem; color: var(--ink); padding: 8px 16px; border-radius: 999px; display: inline-block; transition: background .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease; }
+.site-nav ul a { white-space: nowrap; }
 .site-nav ul a:hover:not(.on) { background: color-mix(in srgb, var(--brand) 10%, transparent); color: var(--brand); }
 .site-nav ul a.on { background: var(--brand); color: var(--bi); font-weight: 700; box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 32%, transparent); }
 
@@ -76,8 +77,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .login-link { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font: 700 0.875rem "DM Sans", sans-serif; text-decoration: none; transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease; }
 .login-link { gap: 7px; padding: 0 16px 0 13px; }
 .login-link svg { width: 19px; height: 19px; flex-shrink: 0; }
-.site-nav ul a.nav-drawer-bookings { display: flex; align-items: center; gap: 8px; }
-.nav-drawer-bookings svg { width: 19px; height: 19px; }
 .login-link:hover { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, transparent); color: var(--brand); transform: translateY(-1px); }
 
 .mb { display: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
@@ -779,9 +778,10 @@ html[data-motion="reduced"] .book-gate { animation: none; }
 .dash-booking-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
 .dash-booking-acts:empty { display: none; }
 .dash-booking-acts .dash-contact { padding: 0; }
-.dash-cancel-btn { min-height: 44px; padding: 8px 16px; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
-.dash-cancel-btn:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: var(--danger); }
-.dash-cancel-btn svg { width: 18px; height: 18px; }
+/* Destructive action = red (danger colour, white-on-red contrast 6.5:1); the final "Yes, cancel" in the dialog is solid red */
+.btn.dash-cancel-btn { min-height: 44px; padding: 8px 16px; color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.btn.dash-cancel-btn:hover { background: var(--danger); color: var(--bi); }
+.btn.dash-cancel-btn svg { width: 18px; height: 18px; }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--bi); }
 .btn.danger:hover { background: color-mix(in srgb, var(--danger) 88%, #000); }
 .dash-cancel { padding-top: 26px; max-width: 520px; }
@@ -1086,3 +1086,17 @@ dialog.wait-dg[open] { animation: wait-in .2s ease-out; }
 @keyframes wait-fade { from { opacity: 0; } to { opacity: 1; } }
 html[data-motion="reduced"] dialog.wait-dg[open], html[data-motion="reduced"] .wait-detail { animation: none; }
 @media (prefers-reduced-motion: reduce) { dialog.wait-dg[open], .wait-detail { animation: none; } }
+
+/* Signed-in members get one more menu item ("My bookings"); these steps keep the header on one line down to 981px */
+@media (max-width: 1320px) {
+  .acct-name { display: none; } /* avatar + chevron; the full name stays in the button's label and the menu */
+  .acct-trigger { padding: 0 8px 0 5px; }
+  .site-nav ul a { padding: 8px 12px; }
+  .plan-link svg { display: none; }
+  .plan-link { padding: 0 16px; }
+}
+@media (max-width: 1100px) {
+  .site-nav ul a { padding: 7px 9px; font-size: 0.875rem; }
+  .nav-actions { gap: 6px; }
+  .locale-btn { padding: 0 8px; min-width: 40px; }
+}

@@ -205,8 +205,8 @@ A second heuristic walkthrough, with axe-core scans, found 24 issues. Severity u
 
 | ID | Sev. | What the participant did | Heuristic | Fix |
 |---|---|---|---|---|
-| U-01 | 3 | After signing in and returning to the home page, the participant could not find "My bookings". It was hidden inside the name drop-down menu. | H6 Recognition, H1 Visibility | Visible **My bookings** button in the header whenever a member is signed in, plus in the phone menu, on the "Seat held!" screen and as a voice-assistant page. Sign-in keeps `?view=bookings` so members land on the list. |
-| U-02 | 3 | There was no way to cancel a booking online. | H3 User control | **Cancel booking** button on every upcoming pending or approved booking. A confirmation dialog states the refund outcome under the published policy (full refund 7+ days before departure), with "Keep my booking" as the default. Approved seats are released automatically and the admin sees "Cancelled by member" with the refund note. |
+| U-01 | 3 | After signing in and returning to the home page, the participant could not find "My bookings". It was hidden inside the name drop-down menu. | H6 Recognition, H1 Visibility | **My bookings** added to the main menu (next to Hikes, Tours…) whenever a member is signed in, as on travel sites ("Trips", "Bookings"). It also appears on phones, on the "Seat held!" screen and in the voice assistant. A first try as a separate header button made the header crowded, so it was moved into the menu and the header now compacts step by step below 1320px. Sign-in keeps `?view=bookings` so members land on the list. |
+| U-02 | 3 | There was no way to cancel a booking online. | H3 User control | **Cancel booking** button on every upcoming pending or approved booking. A confirmation dialog states the refund outcome under the published policy (full refund 7+ days before departure), with "Keep my booking" as the default. The "Cancel booking" button is red (the danger colour) and the final "Yes, cancel booking" is solid red. Approved seats are released automatically and the admin sees "Cancelled by member" with the refund note. |
 
 ---
 

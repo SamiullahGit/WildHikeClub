@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CircleUserRound, Compass, Menu, X } from "lucide-react";
+import { CircleUserRound, Compass, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -80,10 +80,12 @@ export function Navbar() {
             </li>
           ))}
           {/* Log in is hidden in the header on small screens — surface it in the drawer instead */}
+          {/* Usability test: members couldn't find their bookings in the name menu. It is a destination,
+              so it sits with the other destinations (like "Trips"/"Bookings" on travel sites), not as an extra button. */}
           {user ? (
-            <li className="min-[641px]:hidden">
-              <Link href="/account?view=bookings" className="nav-drawer-bookings">
-                <CalendarCheck aria-hidden /> {t("nav.myBookings")}
+            <li>
+              <Link href="/account?view=bookings" className={isActive("/account") ? "on" : undefined} aria-current={isActive("/account") ? "page" : undefined}>
+                {t("nav.myBookings")}
               </Link>
             </li>
           ) : null}
@@ -155,14 +157,7 @@ export function Navbar() {
           </Link>
 
           {user ? (
-            <>
-              {/* Usability test: members couldn't find their bookings inside the name menu, so it gets its own visible button. */}
-              <Link className="login-link my-bookings-link" href="/account?view=bookings">
-                <CalendarCheck aria-hidden />
-                <span>{t("nav.myBookings")}</span>
-              </Link>
-              <AccountMenu />
-            </>
+            <AccountMenu />
           ) : (
             <Link className="login-link" href="/login" title={t("nav.loginOrSignup")}>
               <CircleUserRound aria-hidden />
