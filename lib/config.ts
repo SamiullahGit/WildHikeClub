@@ -8,6 +8,12 @@ export const SITE = {
   name: "WILD Hike Club",
   cities: "Islamabad · Lahore · Faisalabad",
   instagram: "https://instagram.com/wildhikeclub",
+  /** Public contact details shown on the About page */
+  contact: {
+    phone: "+92 313 5224679",
+    email: "imranyasinkhokhar31@gmail.com",
+    location: "NUST, H-12, Islamabad, Pakistan",
+  },
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923000000000",
 };
 
