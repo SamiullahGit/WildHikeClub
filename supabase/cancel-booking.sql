@@ -3,9 +3,15 @@
 -- Run once in the Supabase SQL Editor (also appended to schema.sql).
 -- Adds a 'cancelled' status and cancel_my_booking(), which lets a signed-in
 -- member cancel their OWN pending or approved booking before departure.
--- Approved seats go back to the trip. The refund decision follows the
--- published policy (full refund when cancelled 7+ days before departure)
--- and is written into admin_notes so the admin knows what to do.
+-- Approved seats go back to the trip. The refund follows the published
+-- policy (days counted in Pakistan time up to the departure date):
+--   5+ days before  -> full refund
+--   2-4 days before -> 75% back (25% fee)
+--   1 day before    -> 50% back (50% fee)
+--   departure day   -> can't be cancelled online
+-- The refund amount is written into admin_notes so the admin knows what to
+-- send. Keep these numbers in step with lib/cancellation.ts.
+-- Safe to run again: it only replaces the functions.
 -- =====================================================================
 
 alter table public.bookings drop constraint if exists bookings_payment_status_check;
@@ -72,7 +78,11 @@ as $$
 declare
   b public.bookings;
   t public.trips;
+  today_pk date := (now() at time zone 'Asia/Karachi')::date;
   days_left integer;
+  refund_pct integer;
+  paid numeric;
+  refund_amt numeric;
   note text;
 begin
   if auth.uid() is null then
@@ -88,10 +98,21 @@ begin
   end if;
 
   select * into t from public.trips where id = b.trip_id for update;
-  if t.start_date is not null and t.start_date <= current_date then
+  if t.start_date is not null and t.start_date < today_pk then
     raise exception 'This trip has already started, so it can''t be cancelled online';
   end if;
-  days_left := t.start_date - current_date;
+  days_left := t.start_date - today_pk;
+  if days_left is not null and days_left < 1 then
+    raise exception 'Bookings can''t be cancelled online on the day of departure. Please message us on WhatsApp.';
+  end if;
+
+  refund_pct := case
+    when days_left is null or days_left >= 5 then 100
+    when days_left >= 2 then 75
+    else 50
+  end;
+  paid := round(coalesce(b.amount_pkr, 0));
+  refund_amt := round(paid * refund_pct / 100.0);
 
   -- Approved bookings hold seats: give them back.
   if b.payment_status = 'approved' then
@@ -102,8 +123,11 @@ begin
 
   note := 'Cancelled by member'
        || coalesce(' ' || days_left || ' day(s) before departure', '')
-       || case when days_left is null or days_left >= 7 then ' (full refund due)' else ' (less than 7 days: no refund under policy)' end
-       || coalesce(': ' || nullif(trim(left(p_reason, 300)), ''), '');
+       || '. Refund due: ' || refund_pct || '% = Rs ' || to_char(refund_amt, 'FM999,999,999,990')
+       || case when refund_pct < 100
+               then ' (cancellation fee kept: Rs ' || to_char(paid - refund_amt, 'FM999,999,999,990') || ')'
+               else '' end
+       || coalesce('. Reason: ' || nullif(trim(left(p_reason, 300)), ''), '');
 
   update public.bookings
      set payment_status = 'cancelled',

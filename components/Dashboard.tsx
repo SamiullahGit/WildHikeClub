@@ -7,6 +7,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { CANCEL_TIERS, cancelTier, daysToDeparture, pakistanToday, refundFor, type CancelTierId } from "@/lib/cancellation";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatPkr } from "@/lib/currency";
 import { daysBetween, formatDate, todayISO, tripEnd } from "@/lib/dates";
@@ -42,12 +43,23 @@ const STATUS_HELP: Record<PaymentStatus, DictKey> = {
 /** Lets any booking row report a change (e.g. a cancellation) back to the dashboard's list. */
 const BookingChanged = createContext<(b: Booking) => void>(() => undefined);
 
-/** Members can cancel their own pending/approved booking until the trip starts (same rule as cancel_my_booking()). */
-function canCancel(b: MyBooking, today: string) {
+/**
+ * Show "Cancel booking" on pending/approved bookings up to and including the
+ * departure day. On the day itself the dialog explains that online
+ * cancellation has closed (same rules as cancel_my_booking()).
+ */
+function showCancel(b: MyBooking, today: string) {
   if (b.payment_status !== "pending_verification" && b.payment_status !== "approved") return false;
   const start = b.trips?.start_date;
-  return !start || start > today;
+  return !start || start >= today;
 }
+
+const TIER_LABEL: Record<CancelTierId, { when: DictKey; out: DictKey }> = {
+  full: { when: "dash.tier5", out: "dash.tierFull" },
+  "75": { when: "dash.tier2", out: "dash.tier75" },
+  "50": { when: "dash.tier1", out: "dash.tier50" },
+  none: { when: "dash.tier0", out: "dash.tierNone" },
+};
 
 const COLLAPSE_KEY = "wild-dash-collapsed";
 
@@ -494,9 +506,11 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
 }
 
 /**
- * "Cancel booking" button + confirmation dialog. The dialog states the refund
- * outcome under the published policy (full refund 7+ days before departure)
- * before anything happens, and "Keep my booking" is the safe default (H3, H5).
+ * "Cancel booking" button + confirmation dialog. Before anything happens the
+ * dialog shows the whole cancellation policy with the row that applies today
+ * highlighted, and the exact amount that comes back. "Keep my booking" is the
+ * safe default (H1, H3, H5). On departure day it explains why online
+ * cancellation is closed and points to WhatsApp instead.
  */
 function CancelBooking({ b }: { b: MyBooking }) {
   const { t } = useLocale();
@@ -508,12 +522,17 @@ function CancelBooking({ b }: { b: MyBooking }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const today = todayISO();
-  if (!canCancel(b, today)) return null;
+  const today = pakistanToday();
+  if (!showCancel(b, today)) return null;
 
-  const start = b.trips?.start_date ?? null;
-  const refundDue = !start || daysBetween(today, start) >= 7;
+  const daysLeft = daysToDeparture(b.trips?.start_date, today);
+  const tier = cancelTier(daysLeft);
+  const closed = tier.id === "none";
+  const money = refundFor(Number(b.amount_pkr), tier);
+  const pkr = (n: number) => formatPkr(n);
   const titleId = `cancel-${b.id}`;
+  const whenLine =
+    daysLeft === null ? null : daysLeft <= 0 ? t("dash.cancelWhen0") : daysLeft === 1 ? t("dash.cancelWhen1") : t("dash.cancelWhen", { n: daysLeft });
 
   const confirm = async () => {
     const supabase = getBrowserClient();
@@ -547,17 +566,48 @@ function CancelBooking({ b }: { b: MyBooking }) {
             {tr(b.trips?.date_label)} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })} ·{" "}
             {t("dash.code")}: <b dir="ltr">{b.booking_code}</b>
           </p>
-          <p className={`dash-cancel-refund${refundDue ? "" : " none"}`}>{t(refundDue ? "dash.cancelRefund" : "dash.cancelNoRefund")}</p>
-          <p className="meta">{t("dash.cancelSeats")}</p>
-          <label htmlFor={`${titleId}-why`}>{t("dash.cancelReason")}</label>
-          <textarea
-            id={`${titleId}-why`}
-            rows={2}
-            maxLength={300}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder={t("dash.cancelReasonPh")}
-          />
+          <section className="dash-policy" aria-labelledby={`${titleId}-policy`}>
+            <h3 id={`${titleId}-policy`}>{t("dash.policyTitle")}</h3>
+            {whenLine ? <p className="dash-policy-when">{whenLine}</p> : null}
+            <ul>
+              {CANCEL_TIERS.map((row) => {
+                const here = row.id === tier.id;
+                return (
+                  <li key={row.id} className={`tier-${row.id}`} aria-current={here ? "true" : undefined}>
+                    <span>
+                      {t(TIER_LABEL[row.id].when)}
+                      {here ? <span className="tier-you">{t("dash.tierYou")}</span> : null}
+                    </span>
+                    <span className="tier-out">{t(TIER_LABEL[row.id].out)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          {closed ? (
+            <p className="dash-cancel-refund none">{t("dash.cancelToday")}</p>
+          ) : (
+            <p className="dash-cancel-refund">
+              {tier.refundPct === 100
+                ? t("dash.cancelBackFull", { paid: pkr(money.paid) })
+                : t("dash.cancelBackPart", { paid: pkr(money.paid), back: pkr(money.back), pct: tier.refundPct, fee: pkr(money.fee) })}{" "}
+              {t("dash.cancelHow")}
+            </p>
+          )}
+          {closed ? null : (
+            <>
+              <p className="meta">{t("dash.cancelSeats")}</p>
+              <label htmlFor={`${titleId}-why`}>{t("dash.cancelReason")}</label>
+              <textarea
+                id={`${titleId}-why`}
+                rows={2}
+                maxLength={300}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder={t("dash.cancelReasonPh")}
+              />
+            </>
+          )}
           {error ? (
             <p className="field-err" role="alert">
               {t("dash.cancelError")}
@@ -567,9 +617,20 @@ function CancelBooking({ b }: { b: MyBooking }) {
             <button type="button" className="btn g" onClick={() => setOpen(false)} autoFocus>
               {t("dash.cancelKeep")}
             </button>
-            <button type="button" className="btn danger" onClick={confirm} disabled={busy}>
-              {t("dash.cancelConfirm")}
-            </button>
+            {closed ? (
+              <a
+                className="btn"
+                href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About my booking ${b.booking_code} (${b.trips?.title ?? ""}), which leaves today.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle aria-hidden /> {t("dash.cancelWhatsApp")}
+              </a>
+            ) : (
+              <button type="button" className="btn danger" onClick={confirm} disabled={busy}>
+                {t("dash.cancelConfirm")}
+              </button>
+            )}
           </div>
         </div>
       </Dialog>

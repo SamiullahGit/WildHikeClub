@@ -797,6 +797,18 @@ html[data-motion="reduced"] .book-gate { animation: none; }
 .dash-cancel-trip { margin: 0 0 14px; line-height: 1.5; }
 .dash-cancel-refund { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; font-weight: 600; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-inline-start: 4px solid var(--brand); }
 .dash-cancel-refund.none { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-inline-start-color: var(--accent); }
+/* Cancellation policy table: every tier is listed, the one that applies today is highlighted and tagged */
+.dash-policy { margin: 0 0 12px; }
+.dash-policy h3 { font-size: 1.05rem; margin: 0 0 4px; }
+.dash-policy-when { margin: 0 0 8px; color: var(--muted); }
+.dash-policy ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.dash-policy li { display: flex; justify-content: space-between; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line); border-inline-start: 4px solid transparent; }
+.dash-policy li:first-child { border-top: 0; }
+.dash-policy .tier-out { font-weight: 700; text-align: end; }
+.dash-policy .tier-none .tier-out { color: var(--danger); }
+.dash-policy li[aria-current="true"] { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); border-inline-start-color: var(--brand); font-weight: 700; }
+.dash-policy .tier-you { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; background: var(--brand); color: var(--bi); font-size: 0.8rem; font-weight: 700; vertical-align: 1px; }
+.dash-cancel .acts .btn svg { width: 18px; height: 18px; }
 .dash-cancel label { display: block; font-weight: 700; margin: 14px 0 6px; }
 .dash-cancel textarea { width: 100%; }
 

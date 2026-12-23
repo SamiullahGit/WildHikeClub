@@ -21,7 +21,7 @@ export const PAYMENT = {
   accountTitle: process.env.NEXT_PUBLIC_PAYMENT_ACCOUNT_TITLE || "WILD Hike Club",
   iban: process.env.NEXT_PUBLIC_PAYMENT_IBAN || "PK00WILD0000123456789",
   raastId: process.env.NEXT_PUBLIC_PAYMENT_RAAST_ID || "03000000000",
-  policy: "50% advance to confirm seat; 100% refund if canceled 7+ days prior.",
+  policy: "50% advance to confirm your seat. Refund if you cancel: 5+ days before departure, full refund; 2–4 days, 75%; 1 day, 50%; no online cancellation on the day.",
 };
 
 export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
