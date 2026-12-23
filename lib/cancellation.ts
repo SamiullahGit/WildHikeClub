@@ -36,6 +36,33 @@ export function cancelTier(daysLeft: number | null): CancelTier {
   return CANCEL_TIERS.find((t) => daysLeft >= t.minDays) ?? CANCEL_TIERS[CANCEL_TIERS.length - 1];
 }
 
+export type RefundDue = { pct: number; amount: number; fee: number; days: number | null };
+
+/**
+ * The refund a member's cancellation is owed, for the admin. Uses the columns
+ * cancel_my_booking() fills; for bookings cancelled before those columns
+ * existed it reads the "Refund due: 75% = Rs 3,375" line from the admin note.
+ * Returns null when no refund figure was recorded.
+ */
+export function refundDue(b: {
+  amount_pkr: number;
+  refund_pct?: number | null;
+  refund_due_pkr?: number | null;
+  cancel_days_before?: number | null;
+  admin_notes?: string | null;
+}): RefundDue | null {
+  const paid = Math.round(Number(b.amount_pkr) || 0);
+  if (b.refund_due_pkr != null && b.refund_pct != null) {
+    const amount = Math.round(Number(b.refund_due_pkr));
+    return { pct: b.refund_pct, amount, fee: Math.max(0, paid - amount), days: b.cancel_days_before ?? null };
+  }
+  const m = b.admin_notes?.match(/Refund due: (\d+)% = Rs ([\d,]+)/);
+  if (!m) return null;
+  const amount = Number(m[2].replace(/,/g, ""));
+  const days = b.admin_notes?.match(/Cancelled by member (\d+) day\(s\) before departure/);
+  return { pct: Number(m[1]), amount, fee: Math.max(0, paid - amount), days: days ? Number(days[1]) : null };
+}
+
 /** What comes back and what the club keeps, in whole rupees. */
 export function refundFor(amountPkr: number, tier: CancelTier) {
   const paid = Math.max(0, Math.round(amountPkr || 0));

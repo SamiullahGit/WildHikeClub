@@ -1,18 +1,19 @@
-import { ArrowRight, CalendarClock, Clock, MessageSquare, Wallet } from "lucide-react";
+import { ArrowRight, CalendarClock, Clock, MessageSquare, RotateCcw, Wallet } from "lucide-react";
 import Link from "next/link";
 import { OverviewCharts, type OverviewData } from "@/components/admin/OverviewCharts";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PageHeader } from "@/components/admin/ui";
+import { refundDue } from "@/lib/cancellation";
 import { formatDate } from "@/lib/dates";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { PAYMENT_STATUSES, type BookingWithTrip } from "@/lib/types";
+import { PAYMENT_STATUSES, type Booking, type BookingWithTrip } from "@/lib/types";
 
 export default async function AdminOverviewPage() {
   const supabase = createServerSupabase()!;
   const today = new Date().toISOString().slice(0, 10);
 
-  const [revenueRes, pendingCountRes, upcomingRes, openReqRes, recentRes, allBookingsRes, requestsRes] = await Promise.all([
+  const [revenueRes, pendingCountRes, upcomingRes, openReqRes, recentRes, allBookingsRes, requestsRes, cancelledRes] = await Promise.all([
     supabase.from("bookings").select("amount_pkr").eq("payment_status", "approved"),
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("payment_status", "pending_verification"),
     supabase
@@ -31,7 +32,12 @@ export default async function AdminOverviewPage() {
       .returns<BookingWithTrip[]>(),
     supabase.from("bookings").select("trip_id, payment_status, amount_pkr, seats_booked, created_at, trips(title)").limit(5000),
     supabase.from("custom_trip_requests").select("destination, status"),
+    // select("*") so this still works before the refund columns exist (refundDue falls back to the admin note)
+    supabase.from("bookings").select("*").eq("payment_status", "cancelled").returns<Booking[]>(),
   ]);
+
+  const toRefund = (cancelledRes.data ?? []).map((b) => refundDue(b)).filter((r) => r !== null);
+  const refundTotal = toRefund.reduce((sum, r) => sum + r.amount, 0);
 
   const chartData = buildOverviewData(
     today,
@@ -57,6 +63,26 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <PageHeader title="Overview" description="Bookings, seats and requests at a glance." />
+
+      {(cancelledRes.data ?? []).length > 0 ? (
+        <Link
+          href="/admin/bookings?status=cancelled"
+          className="mb-6 flex flex-wrap items-center gap-3 rounded-[20px] border border-accent px-5 py-4 no-underline"
+          style={{ background: "color-mix(in srgb, var(--accent) 12%, var(--surface))" }}
+        >
+          <RotateCcw className="h-5 w-5 shrink-0" aria-hidden />
+          <span className="flex-1">
+            <strong>
+              {(cancelledRes.data ?? []).length} cancelled booking{(cancelledRes.data ?? []).length === 1 ? "" : "s"} waiting for a refund
+              {refundTotal > 0 ? `: ${formatPkr(refundTotal)} to send` : ""}
+            </strong>
+            <span className="block text-sm text-muted">Amounts follow the refund policy. Send each one, then mark it refunded.</span>
+          </span>
+          <span className="text-link inline-flex items-center gap-1 text-sm font-semibold">
+            Open <ArrowRight className="h-4 w-4" aria-hidden />
+          </span>
+        </Link>
+      ) : null}
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(({ label, value, hint, icon: Icon, href, accent, bar }) => (

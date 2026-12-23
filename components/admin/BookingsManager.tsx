@@ -5,6 +5,7 @@ import { useWait } from "../WaitOverlay";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { notifyBookingStatus, revalidatePublicSite } from "@/app/admin/actions";
+import { refundDue } from "@/lib/cancellation";
 import { whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import { requireBrowserClient } from "@/lib/supabase/client";
@@ -166,6 +167,7 @@ export function BookingsManager({ initialBookings, trips }: { initialBookings: B
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={b.payment_status} />
+                    <RefundLine b={b} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button type="button" className="text-link border-0 bg-transparent text-sm" onClick={(e) => { e.stopPropagation(); setReviewId(b.id); }}>
@@ -181,6 +183,54 @@ export function BookingsManager({ initialBookings, trips }: { initialBookings: B
 
       {reviewing ? <ReviewDrawer booking={reviewing} onClose={() => setReviewId(null)} onUpdated={onUpdated} /> : null}
     </>
+  );
+}
+
+/** Under the status badge: how much a cancelled booking is owed (or was refunded). */
+function RefundLine({ b }: { b: BookingWithTrip }) {
+  if (b.payment_status !== "cancelled" && b.payment_status !== "refunded") return null;
+  const r = refundDue(b);
+  if (b.payment_status === "refunded") {
+    return r ? <div className="mt-1 text-xs text-muted">Refunded {formatPkr(r.amount)}</div> : null;
+  }
+  return (
+    <div className="mt-1 whitespace-nowrap text-xs font-bold">
+      {r ? <>Refund due: {formatPkr(r.amount)}</> : <span className="font-semibold text-muted">Refund: see notes</span>}
+    </div>
+  );
+}
+
+/** Drawer box for cancelled / refunded bookings: the amount to send, worked out from the refund policy. */
+function RefundBox({ b }: { b: BookingWithTrip }) {
+  if (b.payment_status !== "cancelled" && b.payment_status !== "refunded") return null;
+  const r = refundDue(b);
+  const refunded = b.payment_status === "refunded";
+  if (!r) {
+    if (refunded) return null;
+    return (
+      <div className="rounded-xl border border-line p-4">
+        <p className="m-0 font-bold">Cancelled by the member</p>
+        <p className="m-0 mt-1 text-muted">No refund amount was recorded for this booking. Check the admin notes below.</p>
+      </div>
+    );
+  }
+  const paid = formatPkr(Number(b.amount_pkr));
+  const when = r.days === null ? null : `cancelled ${r.days} day${r.days === 1 ? "" : "s"} before departure`;
+  return (
+    <div className="rounded-xl border border-accent p-4" style={{ background: "color-mix(in srgb, var(--accent) 12%, var(--surface))" }}>
+      <p className="m-0 text-xs font-bold uppercase tracking-wide text-muted">{refunded ? "Refunded" : "Refund due to the member"}</p>
+      <p className="m-0 font-display text-[28px] font-extrabold leading-tight">{formatPkr(r.amount)}</p>
+      <p className="m-0 mt-1 text-muted">
+        {r.pct === 100 ? `Full refund of ${paid}` : `${r.pct}% of ${paid} paid · ${formatPkr(r.fee)} cancellation fee kept`}
+        {when ? ` · ${when}` : ""}
+      </p>
+      {refunded ? null : (
+        <p className="m-0 mt-2">
+          Send this amount to the member, then press <strong>Mark refunded</strong> so they get an email.
+          {b.payment_proof_url || b.transaction_ref ? null : " There is no receipt on this booking, so check the payment arrived first."}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -265,7 +315,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
       : b.payment_status === "rejected"
         ? `Hi ${b.customer_name}, we couldn't verify the payment for WILD booking ${b.booking_code}. ${b.admin_notes ?? ""}`
         : b.payment_status === "cancelled"
-          ? `Hi ${b.customer_name}, we've received the cancellation of WILD booking ${b.booking_code} for ${b.trips?.title}. We'll send any refund due under our policy shortly.`
+          ? `Hi ${b.customer_name}, we've received the cancellation of WILD booking ${b.booking_code} for ${b.trips?.title}. ${refundDue(b) ? `Under our policy you're due a refund of ${formatPkr(refundDue(b)!.amount)}, which we'll send shortly.` : "We'll send any refund due under our policy shortly."}`
           : `Hi ${b.customer_name}, regarding your WILD booking ${b.booking_code} for ${b.trips?.title}…`;
 
   return (
@@ -286,6 +336,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5 text-sm">
+          <RefundBox b={b} />
           <dl className="m-0 grid grid-cols-[120px_1fr] gap-x-3 gap-y-2">
             <dt className="text-muted">Customer</dt>
             <dd className="m-0 font-semibold">{b.customer_name}</dd>
@@ -359,6 +410,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
           {b.payment_status === "approved" || b.payment_status === "cancelled" ? (
             <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => act("refunded")}>
               {busy === "refunded" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Mark refunded
+              {b.payment_status === "cancelled" && refundDue(b) ? ` · ${formatPkr(refundDue(b)!.amount)}` : ""}
             </button>
           ) : null}
           {b.payment_status === "rejected" || b.payment_status === "refunded" ? (

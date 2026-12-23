@@ -18,6 +18,12 @@ alter table public.bookings drop constraint if exists bookings_payment_status_ch
 alter table public.bookings add constraint bookings_payment_status_check
   check (payment_status in ('pending_verification', 'approved', 'rejected', 'refunded', 'cancelled'));
 
+-- What a member's cancellation owes them, so the admin sees the refund at a glance.
+alter table public.bookings add column if not exists cancelled_at       timestamptz;
+alter table public.bookings add column if not exists cancel_days_before integer;
+alter table public.bookings add column if not exists refund_pct         integer;
+alter table public.bookings add column if not exists refund_due_pkr     numeric(14, 2);
+
 -- Same as before, but admins may also set 'cancelled'.
 create or replace function public.set_booking_status(
   p_booking_id uuid,
@@ -80,7 +86,7 @@ declare
   t public.trips;
   today_pk date := (now() at time zone 'Asia/Karachi')::date;
   days_left integer;
-  refund_pct integer;
+  v_pct integer;
   paid numeric;
   refund_amt numeric;
   note text;
@@ -106,13 +112,13 @@ begin
     raise exception 'Bookings can''t be cancelled online on the day of departure. Please message us on WhatsApp.';
   end if;
 
-  refund_pct := case
+  v_pct := case
     when days_left is null or days_left >= 5 then 100
     when days_left >= 2 then 75
     else 50
   end;
   paid := round(coalesce(b.amount_pkr, 0));
-  refund_amt := round(paid * refund_pct / 100.0);
+  refund_amt := round(paid * v_pct / 100.0);
 
   -- Approved bookings hold seats: give them back.
   if b.payment_status = 'approved' then
@@ -123,15 +129,19 @@ begin
 
   note := 'Cancelled by member'
        || coalesce(' ' || days_left || ' day(s) before departure', '')
-       || '. Refund due: ' || refund_pct || '% = Rs ' || to_char(refund_amt, 'FM999,999,999,990')
-       || case when refund_pct < 100
+       || '. Refund due: ' || v_pct || '% = Rs ' || to_char(refund_amt, 'FM999,999,999,990')
+       || case when v_pct < 100
                then ' (cancellation fee kept: Rs ' || to_char(paid - refund_amt, 'FM999,999,999,990') || ')'
                else '' end
        || coalesce('. Reason: ' || nullif(trim(left(p_reason, 300)), ''), '');
 
   update public.bookings
-     set payment_status = 'cancelled',
-         admin_notes    = case when coalesce(admin_notes, '') = '' then note else admin_notes || E'\n' || note end
+     set payment_status     = 'cancelled',
+         cancelled_at       = now(),
+         cancel_days_before = days_left,
+         refund_pct         = v_pct,
+         refund_due_pkr     = refund_amt,
+         admin_notes        = case when coalesce(admin_notes, '') = '' then note else admin_notes || E'\n' || note end
    where id = b.id
   returning * into b;
 

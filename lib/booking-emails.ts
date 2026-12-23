@@ -1,3 +1,4 @@
+import { refundDue } from "@/lib/cancellation";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import type { BookingWithTrip } from "@/lib/types";
@@ -49,9 +50,11 @@ export function bookingStatusEmail(b: BookingWithTrip, status: EmailStatus, mess
     button = "Open my bookings";
     color = "#B42318";
   } else {
+    const due = refundDue(b);
+    if (due) rows.push(["Refunded", due.pct === 100 ? formatPkr(due.amount) : `${formatPkr(due.amount)} (${due.pct}% under our cancellation policy)`]);
     subject = `Refund sent for ${b.booking_code}`;
     heading = "Your refund has been sent";
-    intro = `Hi ${first}, we've refunded your booking on ${trip}. Depending on your bank it can take a few working days to arrive.`;
+    intro = `Hi ${first}, we've refunded ${due ? formatPkr(due.amount) : "your booking"}${due ? ` for your booking on ${trip}` : ` on ${trip}`}. Depending on your bank it can take a few working days to arrive.`;
     reasonLabel = "Note from the team";
     next = "If the money hasn't arrived within 7 working days, reply to this email with your booking code.";
     button = "View my bookings";

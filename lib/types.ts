@@ -63,6 +63,11 @@ export type Booking = {
   payment_status: PaymentStatus;
   admin_notes: string | null;
   created_at: string;
+  /** Set by cancel_my_booking(); absent until supabase/cancel-booking.sql has been run. */
+  cancelled_at?: string | null;
+  cancel_days_before?: number | null;
+  refund_pct?: number | null;
+  refund_due_pkr?: number | null;
 };
 
 export type BookingInsert = {
