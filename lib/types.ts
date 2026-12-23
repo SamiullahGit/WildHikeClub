@@ -6,6 +6,7 @@ export type TripType = "hike" | "tour";
 export type Difficulty = "Easy" | "Moderate" | "Challenging";
 export type Role = "member" | "admin";
 export type PaymentMethod = "raast_bank" | "card_intl";
+export type RefundMethod = "jazzcash" | "easypaisa" | "bank";
 export type PaymentStatus = "pending_verification" | "approved" | "rejected" | "refunded" | "cancelled";
 export type CustomRequestStatus = "new" | "quoted" | "confirmed" | "archived";
 
@@ -68,6 +69,13 @@ export type Booking = {
   cancel_days_before?: number | null;
   refund_pct?: number | null;
   refund_due_pkr?: number | null;
+  /** Where the member asked for the refund to go: jazzcash | easypaisa | bank. */
+  refund_method?: RefundMethod | null;
+  refund_bank?: string | null;
+  refund_account_name?: string | null;
+  refund_account_number?: string | null;
+  /** When the admin marked the booking refunded (last step of the member's refund timeline). */
+  refunded_at?: string | null;
 };
 
 export type BookingInsert = {
@@ -189,7 +197,17 @@ export type Database = {
       place_rating_summary: { Args: Record<PropertyKey, never>; Returns: PlaceRatingSummary[] };
       approve_booking: { Args: { p_booking_id: string }; Returns: Booking };
       reject_booking: { Args: { p_booking_id: string; p_reason: string }; Returns: Booking };
-      cancel_my_booking: { Args: { p_booking_id: string; p_reason?: string | null }; Returns: Booking };
+      cancel_my_booking: {
+        Args: {
+          p_booking_id: string;
+          p_reason?: string | null;
+          p_refund_method?: RefundMethod | null;
+          p_refund_bank?: string | null;
+          p_account_name?: string | null;
+          p_account_number?: string | null;
+        };
+        Returns: Booking;
+      };
       set_booking_status: {
         Args: { p_booking_id: string; p_status: PaymentStatus; p_note?: string | null };
         Returns: Booking;

@@ -1,19 +1,22 @@
 "use client";
 
 import {
-  CalendarCheck, CalendarClock, CheckCircle2, ChevronsLeft, ChevronsRight, Clock, Compass, LayoutDashboard,
-  ListChecks, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, Wallet, X, XCircle, type LucideIcon,
+  CalendarCheck, CalendarClock, Check, CheckCircle2, ChevronsLeft, ChevronsRight, Clock, Compass, LayoutDashboard,
+  ListChecks, LogOut, Menu, MessageCircle, RotateCcw, ShieldCheck, UserRound, Wallet, X, XCircle, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { cancelTier, daysToDeparture, pakistanToday, refundFor } from "@/lib/cancellation";
+import {
+  cancelTier, checkRefundAccount, daysToDeparture, pakistanToday, REFUND_METHODS, refundAccount, refundAccountLabel,
+  refundAccountLine, refundDue, refundFor, WALLET_LABEL, type RefundAccountErrors,
+} from "@/lib/cancellation";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatPkr } from "@/lib/currency";
 import { daysBetween, formatDate, todayISO, tripEnd } from "@/lib/dates";
 import type { DictKey } from "@/lib/i18n";
 import { getBrowserClient } from "@/lib/supabase/client";
-import type { Booking, PaymentStatus, Profile, Trip } from "@/lib/types";
+import type { Booking, PaymentStatus, Profile, RefundMethod, Trip } from "@/lib/types";
 import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
 import { Dialog } from "./Dialog";
 import { useWait } from "./WaitOverlay";
@@ -30,8 +33,8 @@ import { WeatherLine } from "./Weather";
 
 type MyBooking = Booking & { trips: Trip | null };
 type Tab = "upcoming" | "past" | "all";
-type View = "overview" | "bookings" | "profile";
-const VIEWS: View[] = ["overview", "bookings", "profile"];
+type View = "overview" | "bookings" | "cancellations" | "profile";
+const VIEWS: View[] = ["overview", "bookings", "cancellations", "profile"];
 
 const STATUS_HELP: Record<PaymentStatus, DictKey> = {
   pending_verification: "dash.statusPending",
@@ -43,6 +46,11 @@ const STATUS_HELP: Record<PaymentStatus, DictKey> = {
 
 /** Lets any booking row report a change (e.g. a cancellation) back to the dashboard's list. */
 const BookingChanged = createContext<(b: Booking) => void>(() => undefined);
+/** Lets a booking row switch the dashboard section (e.g. to Cancellations after cancelling). */
+const GoToView = createContext<(v: View) => void>(() => undefined);
+
+/** Cancelled and refunded bookings are the ones with a refund to follow. */
+const isCancellation = (b: Booking) => b.payment_status === "cancelled" || b.payment_status === "refunded";
 
 /**
  * Show "Cancel booking" on pending/approved bookings up to and including the
@@ -116,6 +124,9 @@ export function Dashboard() {
   const onBookingChanged = (nb: Booking) =>
     setBookings((list) => (list ?? []).map((b) => (b.id === nb.id ? { ...b, ...nb, trips: b.trips } : b)));
 
+  const cancellations = (bookings ?? []).filter(isCancellation);
+  const refundsOpen = cancellations.filter((b) => b.payment_status === "cancelled").length;
+
   if (loading) return <DashboardSkeleton />;
   if (!user) {
     return (
@@ -146,14 +157,19 @@ export function Dashboard() {
         name={displayName}
         initials={initials}
         isAdmin={isAdmin}
+        showCancellations={cancellations.length > 0 || view === "cancellations"}
+        refundsOpen={refundsOpen}
       />
 
+      <GoToView.Provider value={go}>
       <BookingChanged.Provider value={onBookingChanged}>
       <div className="dash-content">
         {view === "overview" ? (
           <Overview bookings={bookings} firstName={displayName.split(/\s+/)[0]} onViewAll={() => go("bookings")} />
         ) : view === "bookings" ? (
           <BookingsView bookings={bookings} />
+        ) : view === "cancellations" ? (
+          <CancellationsView bookings={bookings} />
         ) : (
           <ProfileSettings
             userId={user.id}
@@ -168,15 +184,16 @@ export function Dashboard() {
         )}
       </div>
       </BookingChanged.Provider>
+      </GoToView.Provider>
     </div>
   );
 }
 
 function Sidebar({
-  open, onClose, collapsed, onToggleCollapsed, view, go, name, initials, isAdmin,
+  open, onClose, collapsed, onToggleCollapsed, view, go, name, initials, isAdmin, showCancellations, refundsOpen,
 }: {
   open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapsed: () => void; view: View; go: (v: View) => void;
-  name: string; initials: string; isAdmin: boolean;
+  name: string; initials: string; isAdmin: boolean; showCancellations: boolean; refundsOpen: number;
 }) {
   const { t } = useLocale();
   const signOut = useSignOut();
@@ -190,19 +207,28 @@ function Sidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const nav: { v: View; icon: LucideIcon; label: DictKey }[] = [
+  // "Cancellations" only appears once the member has cancelled something; the
+  // badge counts refunds that are still on their way.
+  const nav: { v: View; icon: LucideIcon; label: DictKey; count?: number }[] = [
     { v: "overview", icon: LayoutDashboard, label: "dash.overview" },
     { v: "bookings", icon: CalendarCheck, label: "nav.myBookings" },
+    ...(showCancellations ? [{ v: "cancellations" as View, icon: RotateCcw, label: "dash.cancellations" as DictKey, count: refundsOpen }] : []),
     { v: "profile", icon: UserRound, label: "dash.settings" },
   ];
 
-  const Item = ({ icon: Icon, label, onClick, href, external, active }: {
-    icon: LucideIcon; label: string; onClick?: () => void; href?: string; external?: boolean; active?: boolean;
+  const Item = ({ icon: Icon, label, onClick, href, external, active, count }: {
+    icon: LucideIcon; label: string; onClick?: () => void; href?: string; external?: boolean; active?: boolean; count?: number;
   }) => {
     const inner = (
       <>
         <Icon aria-hidden />
         <span className="dash-nav-label">{label}</span>
+        {count ? (
+          <span className="dash-nav-count">
+            {count}
+            <span className="sr-only"> {t("cx.inProgress")}</span>
+          </span>
+        ) : null}
       </>
     );
     const cls = `dash-nav-item${active ? " on" : ""}`;
@@ -246,7 +272,7 @@ function Sidebar({
 
       <nav className="dash-nav">
         {nav.map((n) => (
-          <Item key={n.v} icon={n.icon} label={t(n.label)} onClick={() => go(n.v)} active={view === n.v} />
+          <Item key={n.v} icon={n.icon} label={t(n.label)} onClick={() => go(n.v)} active={view === n.v} count={n.count} />
         ))}
         {isAdmin ? <Item icon={ShieldCheck} label={t("login.admin")} href="/admin" /> : null}
       </nav>
@@ -461,6 +487,7 @@ function NextTrip({ booking: b, onOpen }: { booking: MyBooking; onOpen: () => vo
 function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
   const { t } = useLocale();
   const { tr } = useContentTranslation();
+  const go = useContext(GoToView);
   const reason = b.payment_status === "rejected" && b.admin_notes ? b.admin_notes.replace(/^Rejected:\s*/i, "") : null;
   return (
     <li className="dash-booking">
@@ -483,7 +510,12 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
         {reason ? <p className="dash-reason">{t("dash.reason", { reason })}</p> : null}
         <div className="dash-booking-acts">
           <CancelBooking b={b} />
-          {b.payment_status === "rejected" || b.payment_status === "pending_verification" || b.payment_status === "cancelled" ? (
+          {isCancellation(b) ? (
+            <button type="button" className="link-btn text-link dash-contact" onClick={() => go("cancellations")}>
+              {t("cx.track")} →
+            </button>
+          ) : null}
+          {b.payment_status === "rejected" || b.payment_status === "pending_verification" ? (
             <a
               className="text-link dash-contact"
               href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About my booking ${b.booking_code} (${b.trips?.title ?? ""}).`)}
@@ -500,12 +532,140 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
 }
 
 /**
+ * Cancelled bookings, each with a three-step refund timeline:
+ * Cancelled → Refund in progress → Refunded. The middle step is current
+ * until the admin presses "Mark refunded", which moves the member on to the
+ * last step (H1 visibility of system status). Each card also shows how much
+ * comes back and the account it goes to, so the member can spot a mistake.
+ */
+function CancellationsView({ bookings }: { bookings: MyBooking[] | null }) {
+  const { t } = useLocale();
+  const list = (bookings ?? [])
+    .filter(isCancellation)
+    .sort((a, b) => (b.cancelled_at ?? b.created_at).localeCompare(a.cancelled_at ?? a.created_at));
+
+  return (
+    <>
+      <header className="dash-head">
+        <h1>{t("dash.cancellations")}</h1>
+        <p>{t("cx.sub")}</p>
+      </header>
+      {bookings === null ? (
+        <div className="sk" style={{ height: 260, borderRadius: 22 }} />
+      ) : list.length === 0 ? (
+        <section className="dash-card">
+          <p className="dash-muted">{t("cx.empty")}</p>
+        </section>
+      ) : (
+        list.map((b) => <CancellationCard key={b.id} b={b} />)
+      )}
+    </>
+  );
+}
+
+type StepState = "done" | "now" | "todo";
+
+function CancellationCard({ b }: { b: MyBooking }) {
+  const { t } = useLocale();
+  const { tr } = useContentTranslation();
+  const openTrip = useOpenTrip();
+  const refunded = b.payment_status === "refunded";
+  const due = refundDue(b);
+  const acct = refundAccount(b);
+  const amount = due ? formatPkr(due.amount) : null;
+  const sentOn = b.refunded_at ? formatDate(b.refunded_at) : null;
+
+  const steps: { label: string; state: StepState; sub: string | null }[] = [
+    { label: t("cx.step1"), state: "done", sub: b.cancelled_at ? formatDate(b.cancelled_at) : null },
+    {
+      label: t("cx.step2"),
+      state: refunded ? "done" : "now",
+      sub: refunded ? null : amount ? t("cx.step2Now", { amount }) : t("cx.amountUnknown"),
+    },
+    {
+      label: t("cx.step3"),
+      state: refunded ? "done" : "todo",
+      sub: refunded ? (amount && sentOn ? t("cx.step3Done", { amount, date: sentOn }) : amount ?? sentOn) : t("cx.step3Wait"),
+    },
+  ];
+  const stateText: Record<StepState, DictKey> = { done: "cx.done", now: "cx.inProgress", todo: "cx.todo" };
+
+  return (
+    <section className="dash-card cx-card" aria-labelledby={`cx-${b.id}`}>
+      <div className="cx-head">
+        <div className="dash-booking-img">{b.trips?.image_url ? <img src={b.trips.image_url} alt="" loading="lazy" /> : null}</div>
+        <div className="cx-head-text">
+          <h2 id={`cx-${b.id}`}>
+            <button type="button" className="link-btn dash-booking-title" onClick={() => b.trips && openTrip(b.trips)} disabled={!b.trips}>
+              {tr(b.trips?.title ?? "Trip")}
+            </button>
+          </h2>
+          <p className="meta">
+            {tr(b.trips?.date_label)} · {t("dash.code")}: <b dir="ltr">{b.booking_code}</b>
+          </p>
+        </div>
+        <StatusBadge status={b.payment_status} />
+      </div>
+
+      <dl className="cx-money">
+        <div>
+          <dt>{t("cx.refund")}</dt>
+          <dd className="cx-amount" dir="ltr">{amount ?? "—"}</dd>
+          {due && due.pct < 100 ? <dd className="cx-small">{t("dash.refundSub", { pct: due.pct, paid: formatPkr(Number(b.amount_pkr)) })}</dd> : null}
+        </div>
+        <div>
+          <dt>{t("cx.sentTo")}</dt>
+          {acct ? (
+            <>
+              <dd className="cx-acct">
+                {refundAccountLabel(acct)} · <span dir="ltr">{acct.number}</span>
+              </dd>
+              <dd className="cx-small">{acct.name}</dd>
+            </>
+          ) : (
+            <dd className="cx-small">{refunded ? "—" : t("cx.noAccount")}</dd>
+          )}
+        </div>
+      </dl>
+
+      <ol className="cx-steps" aria-label={t("cx.track")}>
+        {steps.map((st, i) => (
+          <li key={st.label} className={`cx-step ${st.state}`} aria-current={st.state === "now" ? "step" : undefined}>
+            <span className="cx-dot" aria-hidden="true">
+              {st.state === "done" ? <Check /> : i + 1}
+            </span>
+            <div className="cx-step-text">
+              <strong>{st.label}</strong>
+              <span className="sr-only"> ({t(stateText[st.state])})</span>
+              {st.sub ? <p>{st.sub}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {refunded ? null : (
+        <a
+          className="text-link dash-contact"
+          href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About the refund for my cancelled booking ${b.booking_code} (${b.trips?.title ?? ""}).`)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("dash.contact")} →
+        </a>
+      )}
+    </section>
+  );
+}
+
+/**
  * "Cancel booking" button + confirmation dialog, kept to the point: the one
  * thing members need is how much comes back, shown large before anything
  * happens. The full refund policy sits one click away, with today's tier
- * highlighted. "Keep my booking" is the safe default (H1, H3, H5, H8). On
- * departure day it explains why online cancellation is closed and points to
- * WhatsApp instead.
+ * highlighted. The member then says where the refund should go (JazzCash,
+ * Easypaisa or a bank account, with the account holder's name), checked
+ * before sending so the admin isn't left chasing details. "Keep my booking"
+ * is the safe default (H1, H3, H5, H8). On departure day it explains why
+ * online cancellation is closed and points to WhatsApp instead.
  */
 function CancelBooking({ b }: { b: MyBooking }) {
   const { t } = useLocale();
@@ -513,8 +673,14 @@ function CancelBooking({ b }: { b: MyBooking }) {
   const toast = useToast();
   const wait = useWait();
   const changed = useContext(BookingChanged);
+  const go = useContext(GoToView);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [method, setMethod] = useState<RefundMethod>("jazzcash");
+  const [bank, setBank] = useState("");
+  const [accName, setAccName] = useState(b.customer_name ?? "");
+  const [accNumber, setAccNumber] = useState("");
+  const [tried, setTried] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const today = pakistanToday();
@@ -528,13 +694,39 @@ function CancelBooking({ b }: { b: MyBooking }) {
   const whenLine =
     daysLeft === null ? null : daysLeft <= 0 ? t("dash.cancelWhen0") : daysLeft === 1 ? t("dash.cancelWhen1") : t("dash.cancelWhen", { n: daysLeft });
 
+  const check = checkRefundAccount(method, bank, accName, accNumber);
+  const errs: RefundAccountErrors = tried ? check.errors : {};
+  const wallet = method !== "bank";
+
   const confirm = async () => {
+    setTried(true);
+    if (!check.ok) {
+      const first = check.errors.bank ? "bank" : check.errors.name ? "name" : "number";
+      document.getElementById(`${titleId}-${first}`)?.focus();
+      return;
+    }
     const supabase = getBrowserClient();
     if (!supabase) return setError(true);
+    const acct = check.account;
     setBusy(true);
     setError(false);
     wait.start({ title: t("dash.cancelWait"), steps: [t("dash.cancelStep1"), t("dash.cancelStep2")] });
-    const { data, error: err } = await supabase.rpc("cancel_my_booking", { p_booking_id: b.id, p_reason: reason.trim() || null });
+    let { data, error: err } = await supabase.rpc("cancel_my_booking", {
+      p_booking_id: b.id,
+      p_reason: reason.trim() || null,
+      p_refund_method: acct.method,
+      p_refund_bank: acct.bank,
+      p_account_name: acct.name,
+      p_account_number: acct.number,
+    });
+    // Database not updated yet (older two-argument function): still cancel, and
+    // put the refund account in the note so the admin has it.
+    if (err?.code === "PGRST202") {
+      ({ data, error: err } = await supabase.rpc("cancel_my_booking", {
+        p_booking_id: b.id,
+        p_reason: `Send refund to: ${refundAccountLine(acct)}${reason.trim() ? `. ${reason.trim()}` : ""}`,
+      }));
+    }
     wait.stop();
     setBusy(false);
     if (err || !data) {
@@ -543,8 +735,20 @@ function CancelBooking({ b }: { b: MyBooking }) {
     }
     setOpen(false);
     changed(data);
+    go("cancellations");
     toast({ title: t("dash.cancelDone"), description: `${b.booking_code} · ${tr(b.trips?.title ?? "")}` });
   };
+
+  const field = (key: "bank" | "name" | "number") =>
+    errs[key]
+      ? { "aria-invalid": true, "aria-describedby": `${titleId}-${key}-err` }
+      : {};
+  const errLine = (key: "bank" | "name" | "number", errKey: DictKey) =>
+    errs[key] ? (
+      <p id={`${titleId}-${key}-err`} className="field-err">
+        {t(errKey)}
+      </p>
+    ) : null;
 
   return (
     <>
@@ -580,6 +784,42 @@ function CancelBooking({ b }: { b: MyBooking }) {
           </details>
           {closed ? null : (
             <>
+              <fieldset className="refund-acct">
+                <legend>{t("dash.refundTo")}</legend>
+                <p className="refund-acct-hint">{t("dash.refundCheck")}</p>
+                <div className="refund-pick">
+                  {REFUND_METHODS.map((m) => (
+                    <label key={m} className={method === m ? "on" : undefined}>
+                      <input type="radio" name={`${titleId}-method`} value={m} checked={method === m} onChange={() => setMethod(m)} />
+                      {m === "bank" ? t("dash.mBank") : WALLET_LABEL[m]}
+                    </label>
+                  ))}
+                </div>
+                {wallet ? null : (
+                  <>
+                    <label htmlFor={`${titleId}-bank`}>{t("dash.bankName")}</label>
+                    <input id={`${titleId}-bank`} type="text" maxLength={80} value={bank} onChange={(e) => setBank(e.target.value)} placeholder="Meezan, HBL, UBL…" {...field("bank")} />
+                    {errLine("bank", "dash.errBank")}
+                  </>
+                )}
+                <label htmlFor={`${titleId}-name`}>{t("dash.accName")}</label>
+                <input id={`${titleId}-name`} type="text" maxLength={80} autoComplete="name" value={accName} onChange={(e) => setAccName(e.target.value)} {...field("name")} />
+                {errLine("name", "dash.errName")}
+                <label htmlFor={`${titleId}-number`}>{wallet ? t("dash.walletNo", { method: WALLET_LABEL[method as "jazzcash" | "easypaisa"] }) : t("dash.bankNo")}</label>
+                <input
+                  id={`${titleId}-number`}
+                  type={wallet ? "tel" : "text"}
+                  inputMode={wallet ? "numeric" : "text"}
+                  dir="ltr"
+                  maxLength={wallet ? 16 : 40}
+                  autoComplete="off"
+                  value={accNumber}
+                  onChange={(e) => setAccNumber(e.target.value)}
+                  placeholder={wallet ? "03XX XXXXXXX" : "PK00 XXXX 0000 0000 0000 0000"}
+                  {...field("number")}
+                />
+                {errLine("number", wallet ? "dash.errWallet" : "dash.errBankNo")}
+              </fieldset>
               <label htmlFor={`${titleId}-why`}>{t("dash.cancelReason")}</label>
               <input
                 id={`${titleId}-why`}

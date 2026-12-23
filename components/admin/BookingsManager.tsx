@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Download, ExternalLink, FileText, Loader2, Mail, RotateCcw, Search, X, XCircle } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileText, Loader2, Mail, RotateCcw, Search, X, XCircle } from "lucide-react";
 import { useWait } from "../WaitOverlay";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { notifyBookingStatus, revalidatePublicSite } from "@/app/admin/actions";
-import { refundDue } from "@/lib/cancellation";
+import { refundAccount, refundAccountLabel, refundDue } from "@/lib/cancellation";
 import { whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import { requireBrowserClient } from "@/lib/supabase/client";
@@ -193,10 +193,41 @@ function RefundLine({ b }: { b: BookingWithTrip }) {
   if (b.payment_status === "refunded") {
     return r ? <div className="mt-1 text-xs text-muted">Refunded {formatPkr(r.amount)}</div> : null;
   }
+  const a = refundAccount(b);
   return (
-    <div className="mt-1 whitespace-nowrap text-xs font-bold">
-      {r ? <>Refund due: {formatPkr(r.amount)}</> : <span className="font-semibold text-muted">Refund: see notes</span>}
+    <div className="mt-1 text-xs">
+      <div className="whitespace-nowrap font-bold">
+        {r ? <>Refund due: {formatPkr(r.amount)}</> : <span className="font-semibold text-muted">Refund: see notes</span>}
+      </div>
+      {a ? <div className="whitespace-nowrap text-muted">to {refundAccountLabel(a)}</div> : null}
     </div>
+  );
+}
+
+/** A value the admin needs to paste into their banking app, with a one-click copy. */
+function CopyValue({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  const toast = useToast();
+  return (
+    <>
+      <dt className="text-muted">{label}</dt>
+      <dd className="m-0 flex items-center gap-2">
+        <span className={`font-semibold ${mono ? "font-mono" : ""}`} style={{ overflowWrap: "anywhere" }}>{value}</span>
+        <button
+          type="button"
+          className={btn.icon}
+          aria-label={`Copy ${label.toLowerCase()}`}
+          title="Copy"
+          onClick={() =>
+            navigator.clipboard
+              ?.writeText(value)
+              .then(() => toast({ title: `${label} copied` }))
+              .catch(() => undefined)
+          }
+        >
+          <Copy className="h-4 w-4" />
+        </button>
+      </dd>
+    </>
   );
 }
 
@@ -216,6 +247,7 @@ function RefundBox({ b }: { b: BookingWithTrip }) {
   }
   const paid = formatPkr(Number(b.amount_pkr));
   const when = r.days === null ? null : `cancelled ${r.days} day${r.days === 1 ? "" : "s"} before departure`;
+  const a = refundAccount(b);
   return (
     <div className="rounded-xl border border-accent p-4" style={{ background: "color-mix(in srgb, var(--accent) 12%, var(--surface))" }}>
       <p className="m-0 text-xs font-bold uppercase tracking-wide text-muted">{refunded ? "Refunded" : "Refund due to the member"}</p>
@@ -224,6 +256,20 @@ function RefundBox({ b }: { b: BookingWithTrip }) {
         {r.pct === 100 ? `Full refund of ${paid}` : `${r.pct}% of ${paid} paid · ${formatPkr(r.fee)} cancellation fee kept`}
         {when ? ` · ${when}` : ""}
       </p>
+      <div className="mt-3 rounded-lg border border-line bg-surface p-3">
+        <p className="m-0 mb-2 text-xs font-bold uppercase tracking-wide text-muted">{refunded ? "Sent to" : "Send to"}</p>
+        {a ? (
+          <dl className="m-0 grid grid-cols-[110px_1fr] items-center gap-x-3 gap-y-1.5">
+            <dt className="text-muted">{a.method === "bank" ? "Bank" : "Wallet"}</dt>
+            <dd className="m-0 font-semibold">{refundAccountLabel(a)}</dd>
+            <CopyValue label="Account name" value={a.name} />
+            <CopyValue label={a.method === "bank" ? "Account / IBAN" : "Mobile number"} value={a.number} mono />
+            <CopyValue label="Amount" value={String(r.amount)} />
+          </dl>
+        ) : (
+          <p className="m-0 text-muted">The member didn&apos;t give a refund account. Ask them on WhatsApp where to send it.</p>
+        )}
+      </div>
       {refunded ? null : (
         <p className="m-0 mt-2">
           Send this amount to the member, then press <strong>Mark refunded</strong> so they get an email.
@@ -315,7 +361,7 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
       : b.payment_status === "rejected"
         ? `Hi ${b.customer_name}, we couldn't verify the payment for WILD booking ${b.booking_code}. ${b.admin_notes ?? ""}`
         : b.payment_status === "cancelled"
-          ? `Hi ${b.customer_name}, we've received the cancellation of WILD booking ${b.booking_code} for ${b.trips?.title}. ${refundDue(b) ? `Under our policy you're due a refund of ${formatPkr(refundDue(b)!.amount)}, which we'll send shortly.` : "We'll send any refund due under our policy shortly."}`
+          ? `Hi ${b.customer_name}, we've received the cancellation of WILD booking ${b.booking_code} for ${b.trips?.title}. ${refundDue(b) ? `Under our policy you're due a refund of ${formatPkr(refundDue(b)!.amount)}, which we'll send shortly${refundAccount(b) ? ` to your ${refundAccountLabel(refundAccount(b)!)} account ${refundAccount(b)!.number}` : ". Please reply with the account we should send it to"}.` : "We'll send any refund due under our policy shortly."}`
           : `Hi ${b.customer_name}, regarding your WILD booking ${b.booking_code} for ${b.trips?.title}…`;
 
   return (

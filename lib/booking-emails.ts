@@ -1,4 +1,4 @@
-import { refundDue } from "@/lib/cancellation";
+import { refundAccount, refundAccountLabel, refundDue } from "@/lib/cancellation";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import type { BookingWithTrip } from "@/lib/types";
@@ -52,6 +52,8 @@ export function bookingStatusEmail(b: BookingWithTrip, status: EmailStatus, mess
   } else {
     const due = refundDue(b);
     if (due) rows.push(["Refunded", due.pct === 100 ? formatPkr(due.amount) : `${formatPkr(due.amount)} (${due.pct}% under our cancellation policy)`]);
+    const acct = refundAccount(b);
+    if (acct) rows.push(["Sent to", `${refundAccountLabel(acct)} · ${acct.number} (${acct.name})`]);
     subject = `Refund sent for ${b.booking_code}`;
     heading = "Your refund has been sent";
     intro = `Hi ${first}, we've refunded ${due ? formatPkr(due.amount) : "your booking"}${due ? ` for your booking on ${trip}` : ` on ${trip}`}. Depending on your bank it can take a few working days to arrive.`;

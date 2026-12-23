@@ -1,4 +1,5 @@
 import { daysBetween } from "./dates";
+import type { RefundMethod } from "./types";
 
 /**
  * Member cancellation policy. Days are counted in Pakistan time, from today to
@@ -68,4 +69,64 @@ export function refundFor(amountPkr: number, tier: CancelTier) {
   const paid = Math.max(0, Math.round(amountPkr || 0));
   const back = Math.round((paid * tier.refundPct) / 100);
   return { paid, back, fee: paid - back };
+}
+
+/* ------------------------------------------------------------------ */
+/* Refund account: where a member wants their refund sent.            */
+/* ------------------------------------------------------------------ */
+
+export const REFUND_METHODS: RefundMethod[] = ["jazzcash", "easypaisa", "bank"];
+export const WALLET_LABEL: Record<Exclude<RefundMethod, "bank">, string> = { jazzcash: "JazzCash", easypaisa: "Easypaisa" };
+
+export type RefundAccount = { method: RefundMethod; bank: string | null; name: string; number: string };
+export type RefundAccountErrors = Partial<Record<"bank" | "name" | "number", true>>;
+
+/**
+ * Tidies and checks what the member typed (the same rules as
+ * cancel_my_booking()): wallets need an 11-digit 03XXXXXXXXX number,
+ * bank accounts a bank name and an 8–34 character account number or IBAN.
+ */
+export function checkRefundAccount(method: RefundMethod, bank: string, name: string, number: string) {
+  let num = number.replace(/[\s-]/g, "").toUpperCase();
+  if (method !== "bank") num = num.replace(/^(\+?92|0092)/, "0");
+  const errors: RefundAccountErrors = {};
+  if (name.trim().length < 2) errors.name = true;
+  if (method === "bank") {
+    if (!bank.trim()) errors.bank = true;
+    if (!/^[A-Z0-9]{8,34}$/.test(num)) errors.number = true;
+  } else if (!/^03\d{9}$/.test(num)) {
+    errors.number = true;
+  }
+  const account: RefundAccount = { method, bank: method === "bank" ? bank.trim() : null, name: name.trim(), number: num };
+  return { account, errors, ok: Object.keys(errors).length === 0 };
+}
+
+/** "JazzCash", "Easypaisa" or "Meezan Bank" (falls back to "Bank"). */
+export function refundAccountLabel(a: Pick<RefundAccount, "method" | "bank">): string {
+  return a.method === "bank" ? a.bank || "Bank" : WALLET_LABEL[a.method];
+}
+
+/** One line for notes and messages: "JazzCash · Sami Khan · 03001234567". */
+export function refundAccountLine(a: RefundAccount): string {
+  return `${a.method === "bank" ? `Bank (${a.bank ?? ""})` : WALLET_LABEL[a.method]} · ${a.name} · ${a.number}`;
+}
+
+/**
+ * The account a cancelled booking's refund goes to: from the booking's
+ * columns, or from the "Send refund to: …" line in the admin note.
+ */
+export function refundAccount(b: {
+  refund_method?: RefundMethod | null;
+  refund_bank?: string | null;
+  refund_account_name?: string | null;
+  refund_account_number?: string | null;
+  admin_notes?: string | null;
+}): RefundAccount | null {
+  if (b.refund_method && b.refund_account_number) {
+    return { method: b.refund_method, bank: b.refund_bank ?? null, name: b.refund_account_name ?? "", number: b.refund_account_number };
+  }
+  const m = b.admin_notes?.match(/Send refund to: (JazzCash|Easypaisa|Bank \(([^)]*)\)) · (.+?) · ([A-Z0-9+]+)/);
+  if (!m) return null;
+  const method: RefundMethod = m[1] === "JazzCash" ? "jazzcash" : m[1] === "Easypaisa" ? "easypaisa" : "bank";
+  return { method, bank: method === "bank" ? m[2] ?? null : null, name: m[3], number: m[4] };
 }

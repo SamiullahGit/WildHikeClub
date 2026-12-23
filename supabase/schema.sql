@@ -460,9 +460,12 @@ grant execute on function public.place_rating_summary() to anon, authenticated;
 --   2-4 days before -> 75% back (25% fee)
 --   1 day before    -> 50% back (50% fee)
 --   departure day   -> can't be cancelled online
--- The refund amount is written into admin_notes so the admin knows what to
--- send. Keep these numbers in step with lib/cancellation.ts.
--- Safe to run again: it only replaces the functions.
+-- The member says where the refund should go (JazzCash, Easypaisa or a bank
+-- account, with the account holder's name and number). The amount and the
+-- account are stored on the booking and copied into admin_notes, so the
+-- admin knows what to send and where. refunded_at dates the last step of the
+-- member's refund timeline. Keep these numbers in step with lib/cancellation.ts.
+-- Safe to run again: it only adds missing columns and replaces the functions.
 -- =====================================================================
 
 alter table public.bookings drop constraint if exists bookings_payment_status_check;
@@ -474,8 +477,15 @@ alter table public.bookings add column if not exists cancelled_at       timestam
 alter table public.bookings add column if not exists cancel_days_before integer;
 alter table public.bookings add column if not exists refund_pct         integer;
 alter table public.bookings add column if not exists refund_due_pkr     numeric(14, 2);
+-- Where the member wants the refund sent, and when the admin sent it.
+alter table public.bookings add column if not exists refund_method         text;
+alter table public.bookings add column if not exists refund_bank           text;
+alter table public.bookings add column if not exists refund_account_name   text;
+alter table public.bookings add column if not exists refund_account_number text;
+alter table public.bookings add column if not exists refunded_at           timestamptz;
 
--- Same as before, but admins may also set 'cancelled'.
+-- Same as before, but admins may also set 'cancelled', and marking a booking
+-- refunded records when (shown on the member's refund timeline).
 create or replace function public.set_booking_status(
   p_booking_id uuid,
   p_status     text,
@@ -518,6 +528,7 @@ begin
 
   update public.bookings
      set payment_status = p_status,
+         refunded_at    = case when p_status = 'refunded' then now() else null end,
          admin_notes    = coalesce(nullif(trim(p_note), ''), admin_notes)
    where id = p_booking_id
   returning * into b;
@@ -526,7 +537,17 @@ begin
 end;
 $$;
 
-create or replace function public.cancel_my_booking(p_booking_id uuid, p_reason text default null)
+-- The older two-argument version is replaced by one that also takes the refund account.
+drop function if exists public.cancel_my_booking(uuid, text);
+
+create or replace function public.cancel_my_booking(
+  p_booking_id     uuid,
+  p_reason         text default null,
+  p_refund_method  text default null,
+  p_refund_bank    text default null,
+  p_account_name   text default null,
+  p_account_number text default null
+)
 returns public.bookings
 language plpgsql
 security definer
@@ -541,6 +562,10 @@ declare
   paid numeric;
   refund_amt numeric;
   note text;
+  v_method text := lower(nullif(trim(p_refund_method), ''));
+  v_bank   text := nullif(trim(left(p_refund_bank, 80)), '');
+  v_name   text := nullif(trim(left(p_account_name, 80)), '');
+  v_number text := upper(regexp_replace(coalesce(p_account_number, ''), '[\s-]', '', 'g'));
 begin
   if auth.uid() is null then
     raise exception 'Please sign in to cancel a booking' using errcode = '42501';
@@ -552,6 +577,27 @@ begin
   end if;
   if b.payment_status not in ('pending_verification', 'approved') then
     raise exception 'This booking can no longer be cancelled';
+  end if;
+
+  if v_method is null or v_method not in ('jazzcash', 'easypaisa', 'bank') then
+    raise exception 'Choose where to send your refund: JazzCash, Easypaisa or a bank account';
+  end if;
+  if v_name is null or length(v_name) < 2 then
+    raise exception 'Enter the name on the refund account';
+  end if;
+  if v_method = 'bank' then
+    if v_bank is null then
+      raise exception 'Enter the name of your bank';
+    end if;
+    if v_number !~ '^[A-Z0-9]{8,34}$' then
+      raise exception 'Enter a valid account number or IBAN';
+    end if;
+  else
+    v_bank := null;
+    v_number := regexp_replace(v_number, '^(\+?92|0092)', '0');
+    if v_number !~ '^03[0-9]{9}$' then
+      raise exception 'Enter an 11-digit mobile number starting with 03';
+    end if;
   end if;
 
   select * into t from public.trips where id = b.trip_id for update;
@@ -584,6 +630,9 @@ begin
        || case when v_pct < 100
                then ' (cancellation fee kept: Rs ' || to_char(paid - refund_amt, 'FM999,999,999,990') || ')'
                else '' end
+       || '. Send refund to: '
+       || case v_method when 'jazzcash' then 'JazzCash' when 'easypaisa' then 'Easypaisa' else 'Bank (' || v_bank || ')' end
+       || ' · ' || v_name || ' · ' || v_number
        || coalesce('. Reason: ' || nullif(trim(left(p_reason, 300)), ''), '');
 
   update public.bookings
@@ -592,6 +641,11 @@ begin
          cancel_days_before = days_left,
          refund_pct         = v_pct,
          refund_due_pkr     = refund_amt,
+         refund_method         = v_method,
+         refund_bank           = v_bank,
+         refund_account_name   = v_name,
+         refund_account_number = v_number,
+         refunded_at           = null,
          admin_notes        = case when coalesce(admin_notes, '') = '' then note else admin_notes || E'\n' || note end
    where id = b.id
   returning * into b;
@@ -600,5 +654,5 @@ begin
 end;
 $$;
 
-revoke execute on function public.cancel_my_booking(uuid, text) from public, anon;
-grant  execute on function public.cancel_my_booking(uuid, text) to authenticated;
+revoke execute on function public.cancel_my_booking(uuid, text, text, text, text, text) from public, anon;
+grant  execute on function public.cancel_my_booking(uuid, text, text, text, text, text) to authenticated;
