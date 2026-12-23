@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Check, ListChecks, TriangleAlert, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ListChecks, RotateCcw, TriangleAlert, Users, X } from "lucide-react";
 import Link from "next/link";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { DictKey } from "@/lib/i18n";
-import { BUDGET_PKR, recommend, topMatches, type Answers, type Reason, type Recommendation } from "@/lib/recommend";
+import { BUDGET_PKR, recommend, tooHardMatches, topMatches, type Answers, type Reason, type Recommendation } from "@/lib/recommend";
 import type { Trip } from "@/lib/types";
 import { Dialog } from "./Dialog";
 import { useLocale } from "./LocaleProvider";
@@ -15,16 +15,89 @@ import { useContentTranslation } from "./ContentTranslation";
 const OpenQuizContext = createContext<() => void>(() => undefined);
 export const useOpenQuiz = () => useContext(OpenQuizContext);
 
-/** Provides the "Find my perfect hike" quiz to the whole public site. */
+type Progress = { step: number; answers: Answers };
+const PROGRESS_KEY = "wild-quiz";
+
+/**
+ * Provides the "Find my perfect hike" quiz to the whole public site. The
+ * answers live here (and in sessionStorage), not in the dialog, so closing
+ * the quiz by mistake loses nothing: reopening it offers "Continue where you
+ * left off" or "Start again" (H3 user control and freedom).
+ */
 export function TripQuizProvider({ trips, children }: { trips: Trip[]; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [progress, setProgressState] = useState<Progress>({ step: 0, answers: EMPTY });
+  const [resume, setResume] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) || "null") as Progress | null;
+      if (saved && typeof saved.step === "number" && saved.answers) setProgressState(saved);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const setProgress = useCallback((p: Progress) => {
+    setProgressState(p);
+    try {
+      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const openQuiz = useCallback(() => {
+    // Part-way through the questions: ask before carrying on.
+    setResume(progress.step > 0 && progress.step < QUESTIONS.length);
+    setOpen(true);
+  }, [progress.step]);
+
   return (
-    <OpenQuizContext.Provider value={() => setOpen(true)}>
+    <OpenQuizContext.Provider value={openQuiz}>
       {children}
       <Dialog open={open} onClose={() => setOpen(false)} className="dg quiz" labelledBy="quizTitle">
-        <QuizBody trips={trips} onClose={() => setOpen(false)} />
+        {resume ? (
+          <ResumePrompt
+            step={progress.step}
+            onContinue={() => setResume(false)}
+            onRestart={() => {
+              setProgress({ step: 0, answers: EMPTY });
+              setResume(false);
+            }}
+            onClose={() => setOpen(false)}
+          />
+        ) : (
+          <QuizBody trips={trips} progress={progress} setProgress={setProgress} onClose={() => setOpen(false)} />
+        )}
       </Dialog>
     </OpenQuizContext.Provider>
+  );
+}
+
+function ResumePrompt({ step, onContinue, onRestart, onClose }: { step: number; onContinue: () => void; onRestart: () => void; onClose: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="dl quiz-body" style={{ paddingTop: 26 }}>
+      <button type="button" className="dg-close" onClick={onClose} aria-label={t("common.close")}>
+        <X width={20} height={20} aria-hidden />
+      </button>
+      <p className="quiz-kicker">{t("quiz.title")}</p>
+      <h3 id="quizTitle">{t("quiz.resumeTitle")}</h3>
+      <p className="meta">{t("quiz.resumeText", { n: step, total: QUESTIONS.length })}</p>
+      <div className="quiz-opts">
+        <button type="button" className="quiz-opt on" onClick={onContinue} autoFocus>
+          <strong>{t("quiz.continue")}</strong>
+          <small>{t("quiz.progress", { n: step + 1, total: QUESTIONS.length })}</small>
+        </button>
+        <button type="button" className="quiz-opt" onClick={onRestart}>
+          <strong>
+            <RotateCcw width={16} height={16} aria-hidden style={{ verticalAlign: "-3px", marginInlineEnd: 6 }} />
+            {t("quiz.restart")}
+          </strong>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -99,23 +172,23 @@ const QUESTIONS: { key: QKey; title: DictKey; options: Opt[] }[] = [
 
 const EMPTY: Answers = { fitness: null, duration: null, budget: null, scenery: null, when: null };
 
-function QuizBody({ trips, onClose }: { trips: Trip[]; onClose: () => void }) {
+function QuizBody({
+  trips, progress, setProgress, onClose,
+}: { trips: Trip[]; progress: Progress; setProgress: (p: Progress) => void; onClose: () => void }) {
   const { t, price } = useLocale();
   const openTrip = useOpenTrip();
-  const [step, setStep] = useState(0); // 0..4 questions, 5 = results
-  const [answers, setAnswers] = useState<Answers>(EMPTY);
+  const { step, answers } = progress; // step 0..4 = questions, 5 = results
+  const setStep = (n: number) => setProgress({ step: n, answers });
 
-  const results = useMemo(() => (step === QUESTIONS.length ? topMatches(recommend(trips, answers)) : []), [step, trips, answers]);
+  const recs = useMemo(() => (step === QUESTIONS.length ? recommend(trips, answers) : []), [step, trips, answers]);
+  const results = useMemo(() => topMatches(recs), [recs]);
+  const harder = useMemo(() => tooHardMatches(recs), [recs]);
 
   const answer = (key: QKey, value: string | null) => {
-    setAnswers((a) => ({ ...a, [key]: value }) as Answers);
-    setStep((s) => s + 1);
+    setProgress({ step: step + 1, answers: { ...answers, [key]: value } as Answers });
   };
 
-  const restart = () => {
-    setAnswers(EMPTY);
-    setStep(0);
-  };
+  const restart = () => setProgress({ step: 0, answers: EMPTY });
 
   const close = (
     <button type="button" className="dg-close" onClick={onClose} aria-label={t("common.close")}>
@@ -202,6 +275,28 @@ function QuizBody({ trips, onClose }: { trips: Trip[]; onClose: () => void }) {
         </ol>
       )}
 
+      {/* Far harder than the chosen level: never in the matches, folded away with a clear warning. */}
+      {harder.length ? (
+        <details className="quiz-harder">
+          <summary>{t("quiz.harderTitle", { n: harder.length })}</summary>
+          <p className="quiz-harder-warn" role="note">
+            <TriangleAlert aria-hidden /> {t("quiz.harderWarn")}
+          </p>
+          <ol className="quiz-results">
+            {harder.map((r) => (
+              <ResultCard
+                key={r.trip.id}
+                rec={r}
+                onView={() => {
+                  onClose();
+                  openTrip(r.trip);
+                }}
+              />
+            ))}
+          </ol>
+        </details>
+      ) : null}
+
       <div className="acts">
         <button type="button" className="btn g" onClick={restart}>
           {t("quiz.restart")}
@@ -237,7 +332,7 @@ function ResultCard({ rec, onView }: { rec: Recommendation; onView: () => void }
       </div>
       <ul className="qr-reasons">
         {reasons.map((r, i) => (
-          <li key={i} className={"info" in r ? "info" : r.ok ? "ok" : "warn"}>
+          <li key={i} className={"info" in r ? "qr-info" : r.ok ? "ok" : "warn"}>
             {"info" in r ? <Users aria-hidden /> : r.ok ? <Check aria-hidden /> : <TriangleAlert aria-hidden />}
             <ReasonText r={r} />
           </li>

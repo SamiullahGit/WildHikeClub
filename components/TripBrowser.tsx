@@ -1,15 +1,21 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { formatMoney } from "@/lib/currency";
 import { HTML_LANG, type DictKey } from "@/lib/i18n";
-import { parseQuery, removeFromQuery, runSearch, type SearchFilter } from "@/lib/smart-search";
+import { parseQuery, removeFromQuery, runSearch, suggestQuery, type SearchFilter } from "@/lib/smart-search";
 import { DIFFICULTIES, type Trip } from "@/lib/types";
+import { useContentTranslation } from "./ContentTranslation";
 import { useLocale } from "./LocaleProvider";
 import { TripGrid } from "./TripCard";
+import { useOpenTrip } from "./TripModalProvider";
 import { QuizButton } from "./TripQuiz";
+
+/** Trips listed on the other page (tours on /hikes, hikes on /tours), searched too so nothing is hidden. */
+export type Elsewhere = { trips: Trip[]; href: string; page: DictKey };
 
 function useChipLabel() {
   const { t, lang } = useLocale();
@@ -49,10 +55,12 @@ function useChipLabel() {
  * removable filter chips; typos are corrected and the correction is shown.
  * State is mirrored to ?q=&diff= without a server round-trip. Wrap in <Suspense>.
  */
-export function TripBrowser({ trips }: { trips: Trip[] }) {
+export function TripBrowser({ trips, elsewhere }: { trips: Trip[]; elsewhere?: Elsewhere }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const { t, currency, rates } = useLocale();
+  const { tr } = useContentTranslation();
+  const openTrip = useOpenTrip();
   const chipLabel = useChipLabel();
   const initialDiff = params.get("diff") ?? "all";
 
@@ -65,6 +73,18 @@ export function TripBrowser({ trips }: { trips: Trip[] }) {
     const r = runSearch(trips, parsed, toPkr);
     return { ...r, trips: diff === "all" ? r.trips : r.trips.filter((x) => x.difficulty === diff) };
   }, [trips, parsed, diff, rates]);
+
+  // The same search on the other page's trips: "hunza" on Hikes finds the Hunza tour (H9).
+  const other = useMemo(() => {
+    if (!elsewhere || !query.trim()) return null;
+    const toPkr = (amount: number, cur: string) => (cur === "PKR" ? amount : amount / (rates[cur] || 1));
+    const r = runSearch(elsewhere.trips, parsed, toPkr);
+    return { ...r, trips: diff === "all" ? r.trips : r.trips.filter((x) => x.difficulty === diff) };
+  }, [elsewhere, query, parsed, diff, rates]);
+  // Don't say "No trips mention hunza" when the other page has one.
+  const unmatched = result.unmatched.filter((term) => !other || other.unmatched.includes(term));
+  // A suggestion that leads to trips with free seats (H5).
+  const placeholder = useMemo(() => t("search.smartPlaceholder", { q: suggestQuery(trips, currency) }), [trips, currency, t]);
 
   useEffect(() => {
     const next = new URLSearchParams();
@@ -86,7 +106,7 @@ export function TripBrowser({ trips }: { trips: Trip[] }) {
       <div className="tools">
         <input
           type="search"
-          placeholder={t("search.smartPlaceholder")}
+          placeholder={placeholder}
           aria-label={t("filter.placeholder")}
           aria-describedby="search-understood"
           value={query}
@@ -132,7 +152,7 @@ export function TripBrowser({ trips }: { trips: Trip[] }) {
             {t("search.correction", c)}
           </p>
         ))}
-        {result.unmatched.map((term) => (
+        {unmatched.map((term) => (
           <p key={term} className="search-note warn">
             {t("search.noTerm", { term })}
           </p>
@@ -144,9 +164,31 @@ export function TripBrowser({ trips }: { trips: Trip[] }) {
           {t("filter.count", { n: list.length, total: trips.length })}
         </p>
       ) : null}
+      {other && other.trips.length && elsewhere ? (
+        <div className="search-elsewhere" role="status">
+          <p>
+            <strong>
+              {other.trips.length === 1
+                ? t("search.elsewhere1", { page: t(elsewhere.page) })
+                : t("search.elsewhereN", { n: other.trips.length, page: t(elsewhere.page) })}
+            </strong>{" "}
+            {other.trips.slice(0, 3).map((x, i) => (
+              <span key={x.id}>
+                {i ? ", " : ""}
+                <button type="button" className="link-btn text-link" onClick={() => openTrip(x)}>
+                  {tr(x.title)}
+                </button>
+              </span>
+            ))}
+          </p>
+          <Link className="btn g" href={`${elsewhere.href}?q=${encodeURIComponent(query)}${diff !== "all" ? `&diff=${diff}` : ""}`}>
+            {t("search.elsewhereGo", { page: t(elsewhere.page) })} <ArrowRight aria-hidden />
+          </Link>
+        </div>
+      ) : null}
       {list.length ? (
         <TripGrid trips={list} level={2} />
-      ) : trips.length ? (
+      ) : other && other.trips.length ? null : trips.length ? (
         <p className="meta">
           {t("filter.none")}{" "}
           <button className="btn g" type="button" onClick={reset}>

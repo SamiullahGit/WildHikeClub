@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Clock, Info, Loader2, X } from "lucide-react";
+import { BellRing, CalendarCheck, Clock, Info, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useWait } from "./WaitOverlay";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MAX_PROOF_BYTES, PAYMENT, PROOF_MIME_TYPES, SITE, whatsappLink } from "@/lib/config";
 import type { PaymentMethod, Trip } from "@/lib/types";
 import { Dialog } from "./Dialog";
-import type { OpenTripOptions } from "./TripModalProvider";
+import { useOpenTrip, type OpenTripOptions } from "./TripModalProvider";
+import { similarOpenTrips, useAllTrips } from "./TripsContext";
 import { useLocale } from "./LocaleProvider";
 import { Price } from "./Price";
 import { useSessionUser } from "./useSessionUser";
@@ -74,6 +75,10 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
 
   const maxSeats = Math.max(0, Math.min(trip.seats_left, 10));
   const soldOut = maxSeats === 0;
+  // Sold out: offer a waitlist and trips that still have seats, instead of a dead end (H5).
+  const allTrips = useAllTrips();
+  const openTrip = useOpenTrip();
+  const similar = soldOut ? similarOpenTrips(trip, allTrips) : [];
 
   // Form state
   const [name, setName] = useState(prefill?.name ?? "");
@@ -366,6 +371,26 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           ))}
         </>
       ) : null}
+      {soldOut && similar.length ? (
+        <>
+          <h4>{t("trip.similar")}</h4>
+          <ul className="similar-trips">
+            {similar.map((x) => (
+              <li key={x.id}>
+                <button type="button" onClick={() => openTrip(x)}>
+                  {x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : null}
+                  <span>
+                    <strong>{tr(x.title)}</strong>
+                    <small>
+                      {tr(x.date_label)} · {t(`diff.${x.difficulty}`)} · {price(x.pkr_price)} · {t("card.spotsLeft", { n: x.seats_left })}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {/* Price and the next step stay visible while the itinerary scrolls (H1, Fitts's law). */}
       <div className="dl-foot dl-sticky">
         <div>
@@ -383,9 +408,20 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           <button className="btn g" type="button" onClick={onClose}>
             {t("common.close")}
           </button>
-          <button className="btn" type="button" disabled={soldOut} onClick={() => setStep("book")}>
-            {soldOut ? t("card.soldOut") : t("card.reserve")}
-          </button>
+          {soldOut ? (
+            <a
+              className="btn"
+              href={whatsappLink(SITE.whatsappNumber, `Hi WILD! ${trip.title} (${trip.date_label}) is sold out. Please add me to the waitlist and message me if a seat opens up.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <BellRing aria-hidden /> {t("trip.waitlist")}
+            </a>
+          ) : (
+            <button className="btn" type="button" onClick={() => setStep("book")}>
+              {t("card.reserve")}
+            </button>
+          )}
         </div>
       </div>
     </div>

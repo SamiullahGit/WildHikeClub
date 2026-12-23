@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "./LocaleProvider";
 
@@ -21,8 +22,11 @@ const storageKey = (lang: string) => `wild-tr-${lang}`;
 const MAX_STORED = 3000;
 
 export function ContentTranslationProvider({ children }: { children: ReactNode }) {
-  const { lang } = useLocale();
+  const { lang, t } = useLocale();
   const [map, setMap] = useState<Record<string, string>>({});
+  // True while texts are waiting for their translation: a small "Translating…"
+  // notice tells visitors the half-English page is still loading (H1).
+  const [busy, setBusy] = useState(false);
   const queue = useRef<Set<string>>(new Set());
   const asked = useRef<Set<string>>(new Set()); // already requested this session (avoids loops when unavailable)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -33,6 +37,7 @@ export function ContentTranslationProvider({ children }: { children: ReactNode }
   useEffect(() => {
     queue.current.clear();
     asked.current.clear();
+    setBusy(false);
     if (lang === "EN") return setMap({});
     try {
       setMap(JSON.parse(localStorage.getItem(storageKey(lang)) || "{}") as Record<string, string>);
@@ -46,7 +51,8 @@ export function ContentTranslationProvider({ children }: { children: ReactNode }
     const forLang = langRef.current;
     const batch = [...queue.current].slice(0, 60);
     batch.forEach((t) => queue.current.delete(t));
-    if (!batch.length || forLang === "EN") return;
+    if (!batch.length || forLang === "EN") return setBusy(false);
+    setBusy(true);
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
@@ -76,6 +82,7 @@ export function ContentTranslationProvider({ children }: { children: ReactNode }
       /* offline: originals stay */
     } finally {
       if (queue.current.size) timer.current = setTimeout(flush, 30);
+      else setBusy(false);
     }
   }, []);
 
@@ -96,7 +103,18 @@ export function ContentTranslationProvider({ children }: { children: ReactNode }
   );
 
   const value = useMemo<Ctx>(() => ({ tr, isMachine: lang !== "EN" }), [tr, lang]);
-  return <ContentTranslationContext.Provider value={value}>{children}</ContentTranslationContext.Provider>;
+  return (
+    <ContentTranslationContext.Provider value={value}>
+      {children}
+      <div className="tr-busy" role="status" aria-live="polite" hidden={!busy || lang === "EN"}>
+        {busy && lang !== "EN" ? (
+          <>
+            <Loader2 className="animate-spin" aria-hidden /> {t("tr.busy")}
+          </>
+        ) : null}
+      </div>
+    </ContentTranslationContext.Provider>
+  );
 }
 
 /** Translate database content into the visitor's language (falls back to the original). */

@@ -249,3 +249,25 @@ export function removeFromQuery(query: string, source: string): string {
   if (idx < 0) return query;
   return `${query.slice(0, idx)} ${query.slice(idx + source.length)}`.replace(/\s+/g, " ").trim();
 }
+
+/**
+ * An example query for the search box that leads to trips with free seats
+ * (never to a sold-out one): built from an open trip, e.g. "moderate hike
+ * under 5000", and checked by running it. Prices are said in rupees.
+ */
+export function suggestQuery(trips: Trip[], displayCurrency: string): string {
+  const rs = displayCurrency === "PKR" ? "" : "rs ";
+  let best = "hike this month";
+  let bestScore = 0;
+  for (const x of trips.filter((t) => t.seats_left > 0)) {
+    const q = `${x.difficulty.toLowerCase()} ${x.type === "hike" ? "hike" : "tour"} under ${rs}${Math.ceil((x.pkr_price + 1) / 1000) * 1000}`;
+    const found = runSearch(trips, parseQuery(q, displayCurrency), (amount) => amount).trips;
+    const open = found.filter((t) => t.seats_left > 0).length;
+    const score = found.length === open ? open : 0; // every result must be bookable
+    if (score > bestScore) {
+      best = q;
+      bestScore = score;
+    }
+  }
+  return best;
+}

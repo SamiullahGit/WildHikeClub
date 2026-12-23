@@ -4,6 +4,19 @@
  */
 export const SHOW_GALLERY = true;
 
+/** The club's official WhatsApp number (same as SITE.contact.phone). */
+const OFFICIAL_WHATSAPP = "923135224679";
+
+/**
+ * One setting for every WhatsApp link. An old placeholder (923000000000)
+ * left in a hosting environment variable is ignored, so help links can
+ * never point at a dummy number again.
+ */
+function whatsappFromEnv(): string {
+  const env = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+  return env.length >= 10 && !/^(0|92)?30{8,}$/.test(env) ? env : OFFICIAL_WHATSAPP;
+}
+
 export const SITE = {
   name: "WILD Hike Club",
   cities: "Islamabad · Lahore · Faisalabad",
@@ -14,7 +27,7 @@ export const SITE = {
     email: "imranyasinkhokhar31@gmail.com",
     location: "NUST, H-12, Islamabad, Pakistan",
   },
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923135224679",
+  whatsappNumber: whatsappFromEnv(),
 };
 
 export const PAYMENT = {

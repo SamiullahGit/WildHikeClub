@@ -45,7 +45,7 @@ export default async function HomePage() {
           <p>
             <T k="hero.subtitle" />
           </p>
-          <HeroSearch />
+          <HeroSearch trips={trips} />
           <div className="hero-links">
             <QuizButton />
             <Link className="hero-link" href="/custom">
@@ -66,7 +66,8 @@ export default async function HomePage() {
               <CurrencyCode />
             </p>
           </div>
-          <Link className="text-link" href="/tours">
+          {/* Every hike and tour (the home list shows both), with search and a level filter */}
+          <Link className="text-link" href="/search">
             <T k="home.viewAll" />
           </Link>
         </div>

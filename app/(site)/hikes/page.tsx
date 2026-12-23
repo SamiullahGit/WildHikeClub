@@ -9,13 +9,15 @@ export const revalidate = 60;
 export const metadata: Metadata = { title: "Weekend Day Hikes" };
 
 export default async function HikesPage() {
-  const trips = await getPublishedTrips("hike");
+  // All trips, so a search here can also point to matching tours (e.g. "hunza").
+  const all = await getPublishedTrips();
+  const trips = all.filter((t) => t.type === "hike");
   return (
     <section className="sec">
       <h1><T k="hikes.title" /></h1>
       <p><T k="hikes.desc" /></p>
       <Suspense fallback={<TripGridSkeleton count={3} />}>
-        <TripBrowser trips={trips} />
+        <TripBrowser trips={trips} elsewhere={{ trips: all.filter((t) => t.type === "tour"), href: "/tours", page: "nav.tours" }} />
       </Suspense>
     </section>
   );

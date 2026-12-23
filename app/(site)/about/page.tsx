@@ -1,6 +1,8 @@
 import { Compass, Flame, Instagram, Mail, MapPin, Mountain, Phone, Route, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { T } from "@/components/LocaleProvider";
+import { RefundTiers } from "@/components/RefundPolicy";
 import { SITE } from "@/lib/config";
 import type { DictKey } from "@/lib/i18n";
 
@@ -19,10 +21,41 @@ const FOUNDERS: { name: string; photo: string; role: DictKey; study: string }[] 
   { name: "Muhammad Abu Bakr Khan", photo: "/founders/muhammad-abu-bakr-khan.jpg", role: "about.cofounder", study: "BS Mathematics · NUST" },
 ];
 
-const FAQ: [DictKey, DictKey][] = [
-  ["faq.1q", "faq.1a"],
-  ["faq.2q", "faq.2a"],
-  ["faq.3q", "faq.3a"],
+const BOOKING_STEPS: DictKey[] = ["faq.step1", "faq.step2", "faq.step3", "faq.step4", "faq.step5"];
+
+/**
+ * FAQ: booking step by step first, then the questions people get stuck on
+ * (cancelling, refunds, changes, a rejected payment) before the general ones.
+ * The refund answer shows the same policy table as the footer's Refund policy.
+ */
+const FAQ: { q: DictKey; a: ReactNode }[] = [
+  {
+    q: "faq.2q",
+    a: (
+      <ol className="faq-steps">
+        {BOOKING_STEPS.map((k) => (
+          <li key={k}>
+            <T k={k} />
+          </li>
+        ))}
+      </ol>
+    ),
+  },
+  { q: "faq.4q", a: <p className="meta"><T k="faq.4a" /></p> },
+  {
+    q: "faq.5q",
+    a: (
+      <>
+        <p className="meta"><T k="faq.5a" /></p>
+        <RefundTiers />
+        <p className="meta"><T k="faq.5b" /></p>
+      </>
+    ),
+  },
+  { q: "faq.6q", a: <p className="meta"><T k="faq.6a" /></p> },
+  { q: "faq.7q", a: <p className="meta"><T k="faq.7a" /></p> },
+  { q: "faq.1q", a: <p className="meta"><T k="faq.1a" /></p> },
+  { q: "faq.3q", a: <p className="meta"><T k="faq.3a" /></p> },
 ];
 
 /** About page: kept short on purpose. Who we are → what we do → vision → founders → contact → FAQ. */
@@ -150,14 +183,12 @@ export default function AboutPage() {
       <h2 className="faq-title" id="faq">
         <T k="about.faq" />
       </h2>
-      {FAQ.map(([q, a], i) => (
+      {FAQ.map(({ q, a }, i) => (
         <details className="q" key={q} open={i === 0}>
           <summary>
             <T k={q} />
           </summary>
-          <p className="meta">
-            <T k={a} />
-          </p>
+          {a}
         </details>
       ))}
     </section>

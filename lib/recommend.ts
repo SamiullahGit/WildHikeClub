@@ -27,7 +27,8 @@ export type Reason =
   | { ok: boolean; key: "reason.dateOk" | "reason.dateOff"; dateLabel: string }
   | { ok: boolean; key: "reason.fewSeats"; n: number; info: true };
 
-export type Recommendation = { trip: Trip; score: number; reasons: Reason[] };
+/** tooHard: two difficulty levels above the user's fitness (Challenging for a beginner). Never recommended. */
+export type Recommendation = { trip: Trip; score: number; reasons: Reason[]; tooHard: boolean };
 
 const RANK: Record<Difficulty, number> = { Easy: 0, Moderate: 1, Challenging: 2 };
 const LEVEL = { beginner: 0, some: 1, experienced: 2 } as const;
@@ -44,6 +45,7 @@ export function recommend(trips: Trip[], a: Answers, today = todayISO()): Recomm
     .map((trip) => {
       let score = 0;
       const reasons: Reason[] = [];
+      const tooHard = a.fitness !== null && RANK[trip.difficulty] - LEVEL[a.fitness] >= 2;
 
       // Fitness (30)
       if (a.fitness) {
@@ -105,12 +107,21 @@ export function recommend(trips: Trip[], a: Answers, today = todayISO()): Recomm
 
       // Show strengths first, then trade-offs.
       reasons.sort((x, y) => Number(y.ok) - Number(x.ok));
-      return { trip, score: Math.round(score), reasons };
+      return { trip, score: Math.round(score), reasons, tooHard };
     })
     .sort((x, y) => y.score - x.score || (x.trip.start_date ?? "").localeCompare(y.trip.start_date ?? ""));
 }
 
-/** Top matches worth showing (≥ 45% fit), at most `limit`. */
+/**
+ * Top matches worth showing (≥ 45% fit), at most `limit`. Trips two levels
+ * above the user's fitness are never among them (error prevention: a
+ * beginner is not offered a Challenging summit).
+ */
 export function topMatches(recs: Recommendation[], limit = 3): Recommendation[] {
-  return recs.filter((r) => r.score >= 45).slice(0, limit);
+  return recs.filter((r) => !r.tooHard && r.score >= 45).slice(0, limit);
+}
+
+/** Trips that would fit apart from being far too hard: shown separately, folded away, with a warning. */
+export function tooHardMatches(recs: Recommendation[], limit = 2): Recommendation[] {
+  return recs.filter((r) => r.tooHard && r.score >= 45).slice(0, limit);
 }

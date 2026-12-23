@@ -5,6 +5,7 @@ import { T } from "@/components/LocaleProvider";
 import { Navbar } from "@/components/Navbar";
 import { TripModalProvider } from "@/components/TripModalProvider";
 import { TripQuizProvider } from "@/components/TripQuiz";
+import { TripsProvider } from "@/components/TripsContext";
 import { VoiceAssistant } from "@/components/VoiceAssistant";
 import { getPublishedTrips } from "@/lib/data";
 
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const trips = await getPublishedTrips();
   return (
     <AccessibilityPanelProvider>
+      <TripsProvider trips={trips}>
       <TripModalProvider>
         <TripQuizProvider trips={trips}>
           <a className="skip-link" href="#app">
@@ -26,6 +28,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <VoiceAssistant trips={trips} />
         </TripQuizProvider>
       </TripModalProvider>
+      </TripsProvider>
     </AccessibilityPanelProvider>
   );
 }

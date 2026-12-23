@@ -22,16 +22,16 @@ const created = "2026-11-01T00:00:00.000Z";
 export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "hunza-autumn", slug: "hunza-autumn", type: "tour",
-    title: "Hunza & Attabad Autumn Expedition", region: "Gilgit-Baltistan", days: 5, difficulty: "Easy",
+    title: "Hunza & Attabad Winter Expedition", region: "Gilgit-Baltistan", days: 5, difficulty: "Easy",
     date_label: "Jan 15 – 19", start_date: "2027-01-15", seats_left: 4, total_seats: 16,
     pkr_price: 24500, old_pkr_price: 28000, image_url: IMAGES.hunza,
-    summary: "Golden poplar valleys, Passu Cones sunrise, Hussaini Suspension Bridge, and lakeside glamping at Attabad.",
+    summary: "Snow-dusted Passu Cones at sunrise, frozen views over Attabad Lake, the Hussaini Suspension Bridge, and warm hotel stays in Karimabad.",
     itinerary: [
       "Day 1: Departure from Islamabad via Karakoram Highway, night stay in Chilas.",
       "Day 2: Drive to Karimabad, sunset at Eagle's Nest viewpoint.",
-      "Day 3: Attabad Lake boating, Passu Cones, and Hussaini Bridge walk.",
-      "Day 4: Khunjerab Pass excursion & Altit Fort heritage walk.",
-      "Day 5: Return journey via Babusar / KKH to Islamabad.",
+      "Day 3: Attabad Lake viewpoint, Passu Cones, and Hussaini Bridge walk.",
+      "Day 4: Altit and Baltit Fort heritage walks and Ganish village (Khunjerab Pass is closed for snow in winter).",
+      "Day 5: Return journey via the Karakoram Highway to Islamabad.",
     ],
     includes: ["4x4 & Coaster Transport", "3-Star Boutique Hotels", "Daily Breakfast & Dinner", "Certified Mountain Guide"],
     is_published: true, created_at: created,

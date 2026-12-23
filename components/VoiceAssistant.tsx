@@ -74,14 +74,9 @@ export function VoiceAssistant({ trips }: { trips: Trip[] }) {
   const [interim, setInterim] = useState("");
   const [draft, setDraft] = useState("");
   const [readAloud, setReadAloud] = useState(true);
-  // Extended button at the top of the page; shrinks to a round mic button once the user scrolls.
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 120);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // Always the small round mic button, so it never covers trip names or buttons (heuristic
+  // evaluation, H8); its "Voice assistant" label slides out on hover and keyboard focus.
+  const compact = true;
 
   // Keep the button out of the way of forms: small on form pages, and while the visitor types
   // (hidden while typing on phones, where it would cover the fields and the keyboard is open).
