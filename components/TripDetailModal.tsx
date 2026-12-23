@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Info, Loader2, X } from "lucide-react";
+import { CalendarCheck, Clock, Info, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useWait } from "./WaitOverlay";
 import { usePathname, useRouter } from "next/navigation";
@@ -196,7 +196,11 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
         <p className="ok-badge" dir="ltr">
           {result.bookingCode}
         </p>
-        <p className="meta">{method === "raast_bank" ? t("done.raast") : t("done.card", { amount: result.amountLabel })}</p>
+        {/* The seat is only held until the payment is checked: say so prominently, not in small grey text (H1). */}
+        <p className="done-pending" role="status">
+          <Clock aria-hidden />
+          <span>{method === "raast_bank" ? t("done.raast") : t("done.card", { amount: result.amountLabel })}</span>
+        </p>
         <div className="acts">
           <a className="btn g" href={whatsappLink(SITE.whatsappNumber, waText)} target="_blank" rel="noopener noreferrer">
             {t("done.whatsapp")}

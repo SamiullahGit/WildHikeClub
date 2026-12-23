@@ -271,7 +271,7 @@ const dict: Dict = {
   "steps.label": "Adım {n} / {total}: {name}",
   "steps.details": "Gezi ayrıntıları",
   "steps.book": "Bilgileriniz ve ödeme",
-  "steps.done": "Onay",
+  "steps.done": "Onay bekleniyor",
   "diff.help.Easy": "Kolay: az yokuşlu, rahat patikalar — yeni başlayanlar ve aileler için uygundur.",
   "diff.help.Moderate": "Orta: bazı dik bölümler ve bütün gün yürüyüş — temel kondisyon gerekir.",
   "diff.help.Challenging": "Zorlu: yüksek rakımda uzun ve dik günler — önceki yürüyüş deneyimi önerilir.",

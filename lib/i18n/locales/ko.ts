@@ -287,7 +287,7 @@ const dict: Dict = {
   "steps.label": "{total}단계 중 {n}단계: {name}",
   "steps.details": "여행 상세 정보",
   "steps.book": "내 정보 및 결제",
-  "steps.done": "확인",
+  "steps.done": "확인 대기 중",
   "diff.help.Easy": "쉬움: 오르막이 적은 완만한 길 — 초보자와 가족에게 적합합니다.",
   "diff.help.Moderate": "보통: 가파른 구간이 있고 하루 종일 걷습니다 — 기본 체력이 필요합니다.",
   "diff.help.Challenging": "어려움: 고지대에서 길고 가파른 일정 — 하이킹 경험을 권장합니다.",

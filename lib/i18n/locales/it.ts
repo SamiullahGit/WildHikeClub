@@ -271,7 +271,7 @@ const dict: Dict = {
   "steps.label": "Passaggio {n} di {total}: {name}",
   "steps.details": "Dettagli del viaggio",
   "steps.book": "I tuoi dati e pagamento",
-  "steps.done": "Conferma",
+  "steps.done": "In attesa di conferma",
   "diff.help.Easy": "Facile: sentieri dolci con poche salite — adatto a principianti e famiglie.",
   "diff.help.Moderate": "Medio: alcuni tratti ripidi e un'intera giornata a piedi — serve una forma fisica di base.",
   "diff.help.Challenging": "Impegnativo: giornate lunghe e ripide in quota — consigliata esperienza escursionistica.",

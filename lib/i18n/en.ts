@@ -287,7 +287,7 @@ const en = {
   "steps.label": "Step {n} of {total}: {name}",
   "steps.details": "Trip details",
   "steps.book": "Your details & payment",
-  "steps.done": "Confirmation",
+  "steps.done": "Pending confirmation",
   "diff.help.Easy": "Easy: gentle trails with few climbs — suitable for beginners and families.",
   "diff.help.Moderate": "Moderate: some steep sections and a full day on foot — basic fitness needed.",
   "diff.help.Challenging": "Challenging: long, steep days at altitude — previous hiking experience recommended.",

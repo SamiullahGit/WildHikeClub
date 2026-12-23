@@ -287,7 +287,7 @@ const dict: Dict = {
   "steps.label": "ステップ {n}／{total}：{name}",
   "steps.details": "ツアーの詳細",
   "steps.book": "お客様情報とお支払い",
-  "steps.done": "ご確認",
+  "steps.done": "確認待ち",
   "diff.help.Easy": "初級：登りの少ないなだらかな道 — 初心者やご家族向け。",
   "diff.help.Moderate": "中級：急な区間があり丸一日歩きます — 基本的な体力が必要です。",
   "diff.help.Challenging": "上級：標高の高い場所で長く急な行程 — ハイキング経験をおすすめします。",

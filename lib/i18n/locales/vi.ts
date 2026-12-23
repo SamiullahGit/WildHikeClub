@@ -271,7 +271,7 @@ const dict: Dict = {
   "steps.label": "Bước {n}/{total}: {name}",
   "steps.details": "Chi tiết chuyến đi",
   "steps.book": "Thông tin của bạn & thanh toán",
-  "steps.done": "Xác nhận",
+  "steps.done": "Đang chờ xác nhận",
   "diff.help.Easy": "Dễ: đường mòn thoải, ít dốc — phù hợp với người mới và gia đình.",
   "diff.help.Moderate": "Trung bình: có vài đoạn dốc và đi bộ cả ngày — cần thể lực cơ bản.",
   "diff.help.Challenging": "Khó: nhiều ngày dài, dốc ở độ cao — nên có kinh nghiệm đi bộ đường dài.",

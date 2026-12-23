@@ -795,6 +795,10 @@ html[data-motion="reduced"] .book-gate { animation: none; }
 .dash-cancel { padding-top: 26px; max-width: 520px; }
 .dash-cancel h2 { font-size: 1.5rem; margin-bottom: 12px; }
 .dash-cancel-trip { margin: 0 0 14px; line-height: 1.5; }
+/* Booking done: the "we'll check your payment" note is the key next step, so it gets a highlighted box */
+.done-pending { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 18px; padding: 14px 16px; border-radius: 14px; font-weight: 600; line-height: 1.5; background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-inline-start-width: 5px; }
+.done-pending svg { flex-shrink: 0; width: 22px; height: 22px; margin-top: 2px; }
+
 /* Cancel dialog: one large "you get back" amount, the policy folded away underneath */
 .dash-refund { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .dash-refund p { margin: 0; }

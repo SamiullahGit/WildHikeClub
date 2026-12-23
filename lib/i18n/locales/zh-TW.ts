@@ -287,7 +287,7 @@ const dict: Dict = {
   "steps.label": "第 {n} 步，共 {total} 步：{name}",
   "steps.details": "行程詳情",
   "steps.book": "您的資料與付款",
-  "steps.done": "確認",
+  "steps.done": "等待確認",
   "diff.help.Easy": "簡單：坡度平緩、爬升很少的步道 — 適合新手和家庭。",
   "diff.help.Moderate": "中等：有部分陡坡，需要走一整天 — 需要基本體能。",
   "diff.help.Challenging": "困難：高海拔地區漫長陡峭的行程 — 建議有健行經驗。",
