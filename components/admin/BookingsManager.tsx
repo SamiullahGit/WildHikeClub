@@ -9,7 +9,7 @@ import { refundAccount, refundAccountLabel, refundDue } from "@/lib/cancellation
 import { whatsappLink } from "@/lib/config";
 import { formatMoney, formatPkr } from "@/lib/currency";
 import { requireBrowserClient } from "@/lib/supabase/client";
-import type { Booking, BookingWithTrip, PaymentStatus, Trip } from "@/lib/types";
+import { ADMIN_NEXT_STATUS, type Booking, type BookingWithTrip, type PaymentStatus, type Trip } from "@/lib/types";
 import { useToast } from "../Toast";
 import { StatusBadge } from "./StatusBadge";
 import { EmptyState, PageHeader, Tabs, btn, card, formatDate } from "./ui";
@@ -309,9 +309,11 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
   }, [b.id, b.payment_proof_url]);
 
   const isPdf = b.payment_proof_url?.toLowerCase().endsWith(".pdf");
+  const allowed = ADMIN_NEXT_STATUS[b.payment_status];
 
   const act = async (next: PaymentStatus) => {
     const supabase = requireBrowserClient();
+    if (!ADMIN_NEXT_STATUS[b.payment_status].includes(next)) return;
     if (next === "rejected" && !note.trim()) {
       toast({ title: "Add a reason", description: "A rejection reason is required so the customer can be told why.", variant: "error" });
       return;
@@ -439,37 +441,42 @@ function ReviewDrawer({ booking: b, onClose, onUpdated }: { booking: BookingWith
             )}
           </div>
 
-          <div>
-            <label htmlFor="adminNote" className="mb-1.5 block font-bold">
-              Note / rejection reason
-            </label>
-            <textarea id="adminNote" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Amount received doesn't match, please resend receipt" aria-describedby="adminNoteHelp" />
-            <p id="adminNoteHelp" className="m-0 mt-1 text-xs text-muted">Required to reject. When you approve, reject or refund, this note is included in the customer&apos;s email.</p>
-            <label className="mt-3 flex cursor-pointer items-center gap-2 font-semibold">
-              <input type="checkbox" className="h-5 w-5" checked={emailCustomer} onChange={(e) => setEmailCustomer(e.target.checked)} />
-              <Mail className="h-4 w-4 text-brand" aria-hidden /> Email the customer ({b.customer_email})
-            </label>
-          </div>
+          {allowed.length ? (
+            <div>
+              <label htmlFor="adminNote" className="mb-1.5 block font-bold">
+                Note / rejection reason
+              </label>
+              <textarea id="adminNote" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Amount received doesn't match, please resend receipt" aria-describedby="adminNoteHelp" />
+              <p id="adminNoteHelp" className="m-0 mt-1 text-xs text-muted">Required to reject. When you approve, reject or refund, this note is included in the customer&apos;s email.</p>
+              <label className="mt-3 flex cursor-pointer items-center gap-2 font-semibold">
+                <input type="checkbox" className="h-5 w-5" checked={emailCustomer} onChange={(e) => setEmailCustomer(e.target.checked)} />
+                <Mail className="h-4 w-4 text-brand" aria-hidden /> Email the customer ({b.customer_email})
+              </label>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">
-          {b.payment_status === "approved" || b.payment_status === "cancelled" ? (
+          {/* Only the changes ADMIN_NEXT_STATUS allows: rejected and refunded bookings are final. */}
+          {allowed.length === 0 ? (
+            <p className="m-0 mr-auto self-center text-sm text-muted">
+              {b.payment_status === "rejected"
+                ? "This booking was rejected, so it's closed and can't be approved. If the member still wants to go, they need to book again."
+                : "This booking was refunded and is closed."}
+            </p>
+          ) : null}
+          {allowed.includes("refunded") ? (
             <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => act("refunded")}>
               {busy === "refunded" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Mark refunded
               {b.payment_status === "cancelled" && refundDue(b) ? ` · ${formatPkr(refundDue(b)!.amount)}` : ""}
             </button>
           ) : null}
-          {b.payment_status === "rejected" || b.payment_status === "refunded" ? (
-            <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => act("pending_verification")}>
-              {busy === "pending_verification" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Reopen
-            </button>
-          ) : null}
-          {b.payment_status !== "rejected" && b.payment_status !== "cancelled" ? (
+          {allowed.includes("rejected") ? (
             <button type="button" className={btn.danger} disabled={busy !== null} onClick={() => act("rejected")}>
               {busy === "rejected" ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />} Reject payment
             </button>
           ) : null}
-          {b.payment_status !== "approved" && b.payment_status !== "cancelled" ? (
+          {allowed.includes("approved") ? (
             <button type="button" className={btn.primary} disabled={busy !== null} onClick={() => act("approved")}>
               {busy === "approved" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Approve payment
             </button>

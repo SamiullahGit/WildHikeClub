@@ -484,8 +484,14 @@ alter table public.bookings add column if not exists refund_account_name   text;
 alter table public.bookings add column if not exists refund_account_number text;
 alter table public.bookings add column if not exists refunded_at           timestamptz;
 
--- Same as before, but admins may also set 'cancelled', and marking a booking
--- refunded records when (shown on the member's refund timeline).
+-- Same as before, but admins may also set 'cancelled', marking a booking
+-- refunded records when (shown on the member's refund timeline), and only
+-- these status changes are allowed (same as ADMIN_NEXT_STATUS in lib/types.ts):
+--   pending_verification -> approved | rejected | cancelled
+--   approved             -> refunded | rejected | cancelled
+--   cancelled            -> refunded
+--   rejected, refunded   -> final, never changed again (so a rejected
+--                           booking can't be approved later)
 create or replace function public.set_booking_status(
   p_booking_id uuid,
   p_status     text,
@@ -511,6 +517,23 @@ begin
   select * into b from public.bookings where id = p_booking_id for update;
   if not found then
     raise exception 'Booking not found';
+  end if;
+
+  if b.payment_status = p_status then
+    raise exception 'This booking is already %', replace(p_status, '_', ' ');
+  end if;
+  if b.payment_status = 'rejected' then
+    raise exception 'This booking was rejected, so it is closed and can''t be changed. The member needs to book again.';
+  end if;
+  if b.payment_status = 'refunded' then
+    raise exception 'This booking was refunded and is closed.';
+  end if;
+  if not (
+       (b.payment_status = 'pending_verification' and p_status in ('approved', 'rejected', 'cancelled'))
+    or (b.payment_status = 'approved'             and p_status in ('refunded', 'rejected', 'cancelled'))
+    or (b.payment_status = 'cancelled'            and p_status = 'refunded')
+  ) then
+    raise exception 'A % booking can''t be changed to %', replace(b.payment_status, '_', ' '), replace(p_status, '_', ' ');
   end if;
 
   select * into t from public.trips where id = b.trip_id for update;

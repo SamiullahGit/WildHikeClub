@@ -12,6 +12,20 @@ export type CustomRequestStatus = "new" | "quoted" | "confirmed" | "archived";
 
 export const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Challenging"];
 export const PAYMENT_STATUSES: PaymentStatus[] = ["pending_verification", "approved", "rejected", "refunded", "cancelled"];
+
+/**
+ * The status changes an admin may make. Rejected and refunded are final: a
+ * rejected booking can never be approved later (the member books again).
+ * Keep in step with set_booking_status() in supabase/cancel-booking.sql,
+ * which enforces the same rules in the database.
+ */
+export const ADMIN_NEXT_STATUS: Record<PaymentStatus, PaymentStatus[]> = {
+  pending_verification: ["approved", "rejected"],
+  approved: ["refunded", "rejected"],
+  cancelled: ["refunded"],
+  rejected: [],
+  refunded: [],
+};
 export const CUSTOM_STATUSES: CustomRequestStatus[] = ["new", "quoted", "confirmed", "archived"];
 
 export type Profile = {
