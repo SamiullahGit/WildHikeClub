@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Eye, EyeOff, Loader2, Pause, Play, Ticket } from "lucide-react";
+import { CalendarClock, Check, Eye, EyeOff, Loader2, Pause, Play, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -182,7 +182,9 @@ function AuthForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next");
-  const forBooking = params.get("reason") === "book";
+  // Reserving a seat or planning a custom trip sends visitors here first; say why.
+  const gate = params.get("reason") === "book" ? "book" : params.get("reason") === "custom" ? "custom" : null;
+  const forBooking = gate !== null;
   const { t } = useLocale();
   const supabase = getBrowserClient();
 
@@ -277,11 +279,11 @@ function AuthForm() {
       {forBooking ? (
         <div className="book-gate" role="status">
           <span className="book-gate-icon" aria-hidden="true">
-            <Ticket />
+            {gate === "custom" ? <CalendarClock /> : <Ticket />}
           </span>
           <div>
-            <strong>{t("auth.bookNeedsTitle")}</strong>
-            <p>{t("auth.bookNeedsAccount")}</p>
+            <strong>{t(gate === "custom" ? "auth.customNeedsTitle" : "auth.bookNeedsTitle")}</strong>
+            <p>{t(gate === "custom" ? "auth.customNeedsAccount" : "auth.bookNeedsAccount")}</p>
           </div>
         </div>
       ) : null}

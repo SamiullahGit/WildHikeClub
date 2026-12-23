@@ -112,9 +112,14 @@ export type CustomTripRequest = {
   status: CustomRequestStatus;
   quoted_pkr: number | null;
   created_at: string;
+  /** The member who sent it (null for requests sent before accounts were required). */
+  user_id?: string | null;
+  customer_email?: string | null;
 };
 
 export type CustomTripRequestInsert = {
+  user_id?: string | null;
+  customer_email?: string | null;
   customer_name: string;
   customer_phone: string;
   destination: string;

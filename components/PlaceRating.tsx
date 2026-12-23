@@ -1,8 +1,9 @@
 "use client";
 
-import { Loader2, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { refreshPlaceRatings } from "@/app/(site)/gallery/actions";
 import { getBrowserClient } from "@/lib/supabase/client";
 import type { PlaceRatingSummary } from "@/lib/types";
 import { useLocale } from "./LocaleProvider";
@@ -37,6 +38,14 @@ export function RatingBadge({ summary }: { summary?: PlaceRatingSummary }) {
   );
 }
 
+/** The summary after `user` changes their rating from `before` (null = first rating) to `stars`. */
+function withRating(s: PlaceRatingSummary | undefined, slug: string, before: number | null, stars: number): PlaceRatingSummary {
+  const n = s?.ratings ?? 0;
+  const total = (s?.average ?? 0) * n;
+  if (before !== null && n > 0) return { place_slug: slug, ratings: n, average: (total - before + stars) / n };
+  return { place_slug: slug, ratings: n + 1, average: (total + stars) / (n + 1) };
+}
+
 /** "Rate this place" panel on a gallery album page. One rating per member; rating again changes it. */
 export function RatePlace({ slug, name, initial }: { slug: string; name: string; initial?: PlaceRatingSummary }) {
   const { t } = useLocale();
@@ -45,7 +54,8 @@ export function RatePlace({ slug, name, initial }: { slug: string; name: string;
   const [summary, setSummary] = useState(initial);
   const [mine, setMine] = useState<number | null>(null);
   const [hover, setHover] = useState(0);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const latest = useRef(0);
 
   useEffect(() => {
     if (!user) return setMine(null);
@@ -56,25 +66,41 @@ export function RatePlace({ slug, name, initial }: { slug: string; name: string;
       .eq("place_slug", slug)
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => !cancelled && setMine(data?.stars ?? null));
+      // Skip if the member already clicked a star while this was loading.
+      .then(({ data }) => !cancelled && latest.current === 0 && setMine(data?.stars ?? null));
     return () => {
       cancelled = true;
     };
   }, [user, slug]);
 
+  /**
+   * Optimistic: the stars, the thank-you line and the average change the
+   * moment the member clicks; the save happens in the background and is
+   * undone (with an error message) only if it fails.
+   */
   const rate = async (stars: number) => {
     const supabase = getBrowserClient();
     if (!supabase || !user) return;
-    setStatus("saving");
+    const before = { mine, summary };
+    const call = ++latest.current;
+    setMine(stars);
+    setSummary(withRating(summary, slug, mine, stars));
+    setStatus("saved");
     const { error } = await supabase
       .from("place_ratings")
       .upsert({ place_slug: slug, user_id: user.id, stars, updated_at: new Date().toISOString() }, { onConflict: "place_slug,user_id" });
-    if (error) return setStatus("error");
-    setMine(stars);
-    setStatus("saved");
+    if (call !== latest.current) return; // a newer click is in charge
+    if (error) {
+      setMine(before.mine);
+      setSummary(before.summary);
+      setStatus("error");
+      return;
+    }
+    refreshPlaceRatings(slug).catch(() => undefined);
+    // Settle on the server's exact numbers (other members may have rated too).
     const { data } = await supabase.rpc("place_rating_summary");
     const row = data?.find((r) => r.place_slug === slug);
-    if (row) setSummary({ place_slug: slug, average: Number(row.average), ratings: Number(row.ratings) });
+    if (row && call === latest.current) setSummary({ place_slug: slug, average: Number(row.average), ratings: Number(row.ratings) });
   };
 
   const shown = hover || mine || 0;
@@ -105,7 +131,6 @@ export function RatePlace({ slug, name, initial }: { slug: string; name: string;
                 className={n <= shown ? "on" : undefined}
                 aria-label={t("gallery.rateStar", { n })}
                 aria-pressed={mine === n}
-                disabled={status === "saving"}
                 onMouseEnter={() => setHover(n)}
                 onFocus={() => setHover(n)}
                 onBlur={() => setHover(0)}
@@ -114,7 +139,6 @@ export function RatePlace({ slug, name, initial }: { slug: string; name: string;
                 <Star aria-hidden />
               </button>
             ))}
-            {status === "saving" ? <Loader2 className="rate-spin animate-spin" aria-hidden /> : null}
           </div>
           <p className={`rate-msg${status === "error" ? " err" : ""}`} role="status" aria-live="polite">
             {status === "error"

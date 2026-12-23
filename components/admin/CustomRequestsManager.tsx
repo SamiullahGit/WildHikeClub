@@ -94,6 +94,12 @@ function RequestCard({ request: r, onSaved }: { request: CustomTripRequest; onSa
           <p className="m-0 text-sm text-muted">
             {r.customer_phone} · {formatDate(r.created_at, true)}
           </p>
+          {r.customer_email ? (
+            <p className="m-0 text-sm">
+              <a href={`mailto:${r.customer_email}`} className="break-all">{r.customer_email}</a>
+              <span className="text-muted"> · member account</span>
+            </p>
+          ) : null}
         </div>
         <StatusBadge status={r.status} />
       </div>

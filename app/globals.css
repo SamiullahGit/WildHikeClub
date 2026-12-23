@@ -887,6 +887,21 @@ html[data-motion="reduced"] .book-gate { animation: none; }
   .cx-step-text { padding-top: 7px; }
 }
 
+/* Custom trips: same card + timeline as cancellations, with a status chip */
+.dash-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.dash-head-row .btn svg { width: 18px; height: 18px; }
+.cr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cr-head h2 { margin: 0; font-size: 1.25rem; }
+.cr-head .meta { margin: 2px 0 0; }
+.cr-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 12px; border-radius: 999px; font-weight: 800; font-size: 0.875rem; white-space: nowrap; }
+.cr-chip.new { background: color-mix(in srgb, #0284C7 16%, var(--surface)); border: 1px solid color-mix(in srgb, #0284C7 50%, var(--line)); color: var(--ink); }
+.cr-chip.quoted { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); color: var(--ink); }
+.cr-chip.confirmed { background: var(--brand); color: var(--bi); }
+.cr-chip.archived { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.cr-closed { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.cr-notes { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--bg); white-space: pre-wrap; font-size: 0.9375rem; }
+.cx-card > .dash-policy { margin: 0; }
+
 /* Sidebar: count of refunds still on their way */
 .dash-nav-item { position: relative; }
 .dash-nav-count { margin-inline-start: auto; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center; font: 800 0.8125rem "DM Sans", sans-serif; background: #B45309; color: #fff; }

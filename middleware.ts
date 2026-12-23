@@ -31,11 +31,15 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  if (!user && (path.startsWith("/admin") || path.startsWith("/account"))) {
+  // Planning a custom trip needs an account (like reserving a seat), so the
+  // request can be followed in the member's dashboard.
+  const isCustom = path === "/custom" || path.startsWith("/custom/");
+  if (!user && (path.startsWith("/admin") || path.startsWith("/account") || isCustom)) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     // Keep the query too, so /account?view=bookings comes back to the bookings list after sign-in.
-    login.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
+    const next = encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search);
+    login.search = isCustom ? `?mode=signup&reason=custom&next=${next}` : `?next=${next}`;
     return NextResponse.redirect(login);
   }
 

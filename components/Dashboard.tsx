@@ -16,7 +16,7 @@ import { formatPkr } from "@/lib/currency";
 import { daysBetween, formatDate, todayISO, tripEnd } from "@/lib/dates";
 import type { DictKey } from "@/lib/i18n";
 import { getBrowserClient } from "@/lib/supabase/client";
-import type { Booking, PaymentStatus, Profile, RefundMethod, Trip } from "@/lib/types";
+import type { Booking, CustomTripRequest, PaymentStatus, Profile, RefundMethod, Trip } from "@/lib/types";
 import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
 import { Dialog } from "./Dialog";
 import { useWait } from "./WaitOverlay";
@@ -33,8 +33,8 @@ import { WeatherLine } from "./Weather";
 
 type MyBooking = Booking & { trips: Trip | null };
 type Tab = "upcoming" | "past" | "all";
-type View = "overview" | "bookings" | "cancellations" | "profile";
-const VIEWS: View[] = ["overview", "bookings", "cancellations", "profile"];
+type View = "overview" | "bookings" | "cancellations" | "custom" | "profile";
+const VIEWS: View[] = ["overview", "bookings", "cancellations", "custom", "profile"];
 
 const STATUS_HELP: Record<PaymentStatus, DictKey> = {
   pending_verification: "dash.statusPending",
@@ -84,6 +84,7 @@ export function Dashboard() {
   const params = useSearchParams();
   const { user, profile, setProfile, loading, displayName, initials, isAdmin } = useProfile();
   const [bookings, setBookings] = useState<MyBooking[] | null>(null);
+  const [requests, setRequests] = useState<CustomTripRequest[] | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
@@ -119,6 +120,13 @@ export function Dashboard() {
       .order("created_at", { ascending: false })
       .returns<MyBooking[]>()
       .then(({ data }) => setBookings(data ?? []));
+    // The member's custom trip requests (an error just means the table isn't linked to members yet).
+    getBrowserClient()
+      ?.from("custom_trip_requests")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setRequests(data ?? []));
   }, [user]);
 
   const onBookingChanged = (nb: Booking) =>
@@ -126,6 +134,7 @@ export function Dashboard() {
 
   const cancellations = (bookings ?? []).filter(isCancellation);
   const refundsOpen = cancellations.filter((b) => b.payment_status === "cancelled").length;
+  const customOpen = (requests ?? []).filter((r) => r.status === "new" || r.status === "quoted").length;
 
   if (loading) return <DashboardSkeleton />;
   if (!user) {
@@ -159,6 +168,8 @@ export function Dashboard() {
         isAdmin={isAdmin}
         showCancellations={cancellations.length > 0 || view === "cancellations"}
         refundsOpen={refundsOpen}
+        showCustom={(requests ?? []).length > 0 || view === "custom"}
+        customOpen={customOpen}
       />
 
       <GoToView.Provider value={go}>
@@ -170,6 +181,8 @@ export function Dashboard() {
           <BookingsView bookings={bookings} />
         ) : view === "cancellations" ? (
           <CancellationsView bookings={bookings} />
+        ) : view === "custom" ? (
+          <CustomTripsView requests={requests} />
         ) : (
           <ProfileSettings
             userId={user.id}
@@ -190,10 +203,10 @@ export function Dashboard() {
 }
 
 function Sidebar({
-  open, onClose, collapsed, onToggleCollapsed, view, go, name, initials, isAdmin, showCancellations, refundsOpen,
+  open, onClose, collapsed, onToggleCollapsed, view, go, name, initials, isAdmin, showCancellations, refundsOpen, showCustom, customOpen,
 }: {
   open: boolean; onClose: () => void; collapsed: boolean; onToggleCollapsed: () => void; view: View; go: (v: View) => void;
-  name: string; initials: string; isAdmin: boolean; showCancellations: boolean; refundsOpen: number;
+  name: string; initials: string; isAdmin: boolean; showCancellations: boolean; refundsOpen: number; showCustom: boolean; customOpen: number;
 }) {
   const { t } = useLocale();
   const signOut = useSignOut();
@@ -212,6 +225,7 @@ function Sidebar({
   const nav: { v: View; icon: LucideIcon; label: DictKey; count?: number }[] = [
     { v: "overview", icon: LayoutDashboard, label: "dash.overview" },
     { v: "bookings", icon: CalendarCheck, label: "nav.myBookings" },
+    ...(showCustom ? [{ v: "custom" as View, icon: CalendarClock, label: "dash.customTrips" as DictKey, count: customOpen }] : []),
     ...(showCancellations ? [{ v: "cancellations" as View, icon: RotateCcw, label: "dash.cancellations" as DictKey, count: refundsOpen }] : []),
     { v: "profile", icon: UserRound, label: "dash.settings" },
   ];
@@ -564,6 +578,140 @@ function CancellationsView({ bookings }: { bookings: MyBooking[] | null }) {
 }
 
 type StepState = "done" | "now" | "todo";
+type Step = { label: string; state: StepState; sub: string | null };
+const STATE_TEXT: Record<StepState, DictKey> = { done: "cx.done", now: "cx.inProgress", todo: "cx.todo" };
+
+/** Three-step status timeline (dots + connecting line; vertical on phones). The current step is aria-current. */
+function Timeline({ label, steps }: { label: string; steps: Step[] }) {
+  const { t } = useLocale();
+  return (
+    <ol className="cx-steps" aria-label={label}>
+      {steps.map((st, i) => (
+        <li key={st.label} className={`cx-step ${st.state}`} aria-current={st.state === "now" ? "step" : undefined}>
+          <span className="cx-dot" aria-hidden="true">
+            {st.state === "done" ? <Check /> : i + 1}
+          </span>
+          <div className="cx-step-text">
+            <strong>{st.label}</strong>
+            <span className="sr-only"> ({t(STATE_TEXT[st.state])})</span>
+            {st.sub ? <p>{st.sub}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * The member's custom trip requests, each with a timeline:
+ * Request sent → Price quoted → Confirmed (or a "Closed" note when the team
+ * archives it). It follows the status and quote the admin sets.
+ */
+function CustomTripsView({ requests }: { requests: CustomTripRequest[] | null }) {
+  const { t } = useLocale();
+  return (
+    <>
+      <header className="dash-head dash-head-row">
+        <div>
+          <h1>{t("dash.customTrips")}</h1>
+          <p>{t("cr.sub")}</p>
+        </div>
+        <Link className="btn" href="/custom">
+          <CalendarClock aria-hidden /> {t("cr.new")}
+        </Link>
+      </header>
+      {requests === null ? (
+        <div className="sk" style={{ height: 260, borderRadius: 22 }} />
+      ) : requests.length === 0 ? (
+        <section className="dash-card">
+          <p className="dash-muted">{t("cr.empty")}</p>
+        </section>
+      ) : (
+        requests.map((r) => <CustomTripCard key={r.id} r={r} />)
+      )}
+    </>
+  );
+}
+
+const CUSTOM_LABEL: Record<CustomTripRequest["status"], DictKey> = {
+  new: "cr.step1",
+  quoted: "cr.step2",
+  confirmed: "cr.step3",
+  archived: "cr.closed",
+};
+
+function CustomTripCard({ r }: { r: CustomTripRequest }) {
+  const { t } = useLocale();
+  const quoted = r.quoted_pkr != null;
+  const perPerson = quoted ? formatPkr(Number(r.quoted_pkr)) : null;
+  const total = quoted ? formatPkr(Number(r.quoted_pkr) * r.group_size) : null;
+  const closed = r.status === "archived";
+  const confirmed = r.status === "confirmed";
+
+  const steps: Step[] = [
+    { label: t("cr.step1"), state: "done", sub: formatDate(r.created_at) },
+    {
+      label: t("cr.step2"),
+      state: quoted || confirmed ? "done" : closed ? "todo" : "now",
+      sub: perPerson ? t("cr.step2Done", { amount: perPerson }) : closed ? null : t("cr.step2Wait"),
+    },
+    {
+      label: t("cr.step3"),
+      state: confirmed ? "done" : r.status === "quoted" ? "now" : "todo",
+      sub: confirmed ? t("cr.step3Done") : closed ? null : r.status === "quoted" ? t("cr.step3Wait") : t("cr.step3Todo"),
+    },
+  ];
+
+  return (
+    <section className="dash-card cx-card" aria-labelledby={`cr-${r.id}`}>
+      <div className="cr-head">
+        <div className="cx-head-text">
+          <h2 id={`cr-${r.id}`}>{r.destination}</h2>
+          <p className="meta">
+            {t("cr.sent", { date: formatDate(r.created_at) })} · {t("ct.people", { n: r.group_size })}
+          </p>
+        </div>
+        <span className={`cr-chip ${r.status}`}>{t(CUSTOM_LABEL[r.status])}</span>
+      </div>
+
+      {quoted ? (
+        <dl className="cx-money">
+          <div>
+            <dt>{t("cr.quote")}</dt>
+            <dd className="cx-amount" dir="ltr">{perPerson}</dd>
+            <dd className="cx-small">{t("cr.perPerson")}</dd>
+          </div>
+          <div>
+            <dt>{t("cr.total", { n: r.group_size })}</dt>
+            <dd className="cx-acct" dir="ltr">{total}</dd>
+          </div>
+        </dl>
+      ) : null}
+
+      {closed ? (
+        <p className="cr-closed" role="note">{t("cr.closedMsg")}</p>
+      ) : (
+        <Timeline label={t("cr.track")} steps={steps} />
+      )}
+
+      {r.notes ? (
+        <details className="dash-policy">
+          <summary>{t("cr.details")}</summary>
+          <p className="cr-notes">{r.notes}</p>
+        </details>
+      ) : null}
+
+      <a
+        className="text-link dash-contact"
+        href={whatsappLink(SITE.whatsappNumber, `Hi WILD! About my custom trip request: ${r.destination} for ${r.group_size} people (sent ${formatDate(r.created_at)}).`)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("cr.talk")} →
+      </a>
+    </section>
+  );
+}
 
 function CancellationCard({ b }: { b: MyBooking }) {
   const { t } = useLocale();
@@ -588,8 +736,6 @@ function CancellationCard({ b }: { b: MyBooking }) {
       sub: refunded ? (amount && sentOn ? t("cx.step3Done", { amount, date: sentOn }) : amount ?? sentOn) : t("cx.step3Wait"),
     },
   ];
-  const stateText: Record<StepState, DictKey> = { done: "cx.done", now: "cx.inProgress", todo: "cx.todo" };
-
   return (
     <section className="dash-card cx-card" aria-labelledby={`cx-${b.id}`}>
       <div className="cx-head">
@@ -628,20 +774,7 @@ function CancellationCard({ b }: { b: MyBooking }) {
         </div>
       </dl>
 
-      <ol className="cx-steps" aria-label={t("cx.track")}>
-        {steps.map((st, i) => (
-          <li key={st.label} className={`cx-step ${st.state}`} aria-current={st.state === "now" ? "step" : undefined}>
-            <span className="cx-dot" aria-hidden="true">
-              {st.state === "done" ? <Check /> : i + 1}
-            </span>
-            <div className="cx-step-text">
-              <strong>{st.label}</strong>
-              <span className="sr-only"> ({t(stateText[st.state])})</span>
-              {st.sub ? <p>{st.sub}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <Timeline label={t("cx.track")} steps={steps} />
 
       {refunded ? null : (
         <a

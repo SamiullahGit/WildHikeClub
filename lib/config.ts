@@ -14,7 +14,7 @@ export const SITE = {
     email: "imranyasinkhokhar31@gmail.com",
     location: "NUST, H-12, Islamabad, Pakistan",
   },
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923000000000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923135224679",
 };
 
 export const PAYMENT = {

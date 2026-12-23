@@ -2,12 +2,15 @@
 
 import { Check, Loader2, MessageCircle, Minus, Plus } from "lucide-react";
 import { useWait } from "./WaitOverlay";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatShortDate, todayISO } from "@/lib/dates";
 import { HTML_LANG, type DictKey } from "@/lib/i18n";
 import { Dialog } from "./Dialog";
 import { useLocale } from "./LocaleProvider";
+import { useProfile } from "./useProfile";
 
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&h=300&q=70`;
 
@@ -60,6 +63,20 @@ export function CustomTripForm() {
   const [offline, setOffline] = useState(false);
   const [done, setDone] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // Members only (the middleware sends visitors to sign up first): start with
+  // the name and phone from their profile so there's less to type.
+  const { user, profile, displayName } = useProfile();
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !user) return;
+    if (!profile && !displayName) return;
+    prefilled.current = true;
+    setName((n) => n || profile?.full_name?.trim() || displayName);
+    setPhone((p) => p || profile?.phone || "");
+  }, [user, profile, displayName]);
 
   const destination = dest === OTHER ? other.trim() : dest ?? "";
   const lengthLabel = LENGTHS.find((l) => l.value === length);
@@ -114,6 +131,11 @@ export function CustomTripForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ customer_name: name, customer_phone: phone, destination, group_size: group, notes: fullNotes() }),
       });
+      if (res.status === 401) {
+        // Signed out in another tab: sign in again, then come back here.
+        router.push(`/login?mode=signup&reason=custom&next=${encodeURIComponent(pathname)}`);
+        return;
+      }
       if (!res.ok) throw new Error();
       setDone(true);
     } catch {
@@ -456,10 +478,14 @@ export function CustomTripForm() {
             <SumRow label={t("ct.sumDest")} value={destination} />
             <SumRow label={t("ct.sumGroup")} value={t("ct.people", { n: group })} />
           </dl>
+          <p className="dash-help">{t("ct.trackNote")}</p>
           <div className="acts">
-            <button className="btn" type="button" onClick={resetForm}>
+            <button className="btn g" type="button" onClick={resetForm}>
               {t("common.close")}
             </button>
+            <Link className="btn" href="/account?view=custom">
+              {t("ct.track")}
+            </Link>
           </div>
         </div>
       </Dialog>
