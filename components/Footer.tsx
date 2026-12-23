@@ -7,11 +7,11 @@ import { SHOW_GALLERY, SITE, whatsappLink } from "@/lib/config";
 import { useOpenAccessibilityPanel } from "./AccessibilityPanel";
 import { useLocale } from "./LocaleProvider";
 import { LogoMark } from "./Logo";
-import { PaymentDetailsModal } from "./PaymentDetailsModal";
+import { RefundPolicyModal } from "./RefundPolicy";
 import { SocialLinks } from "./SocialLinks";
 
 export function Footer() {
-  const [payOpen, setPayOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
   const { t } = useLocale();
   const openA11y = useOpenAccessibilityPanel();
 
@@ -37,8 +37,8 @@ export function Footer() {
         </div>
         <div>
           <h2>{t("footer.help")}</h2>
-          <button type="button" className="link-btn" onClick={() => setPayOpen(true)}>
-            {t("footer.payment")}
+          <button type="button" className="link-btn" onClick={() => setRefundOpen(true)}>
+            {t("footer.refunds")}
           </button>
           <button type="button" className="link-btn" onClick={openA11y}>
             {t("a11y.open")}
@@ -60,7 +60,7 @@ export function Footer() {
           </a>
         </div>
       </footer>
-      <PaymentDetailsModal open={payOpen} onClose={() => setPayOpen(false)} />
+      <RefundPolicyModal open={refundOpen} onClose={() => setRefundOpen(false)} />
     </>
   );
 }

@@ -7,7 +7,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { CANCEL_TIERS, cancelTier, daysToDeparture, pakistanToday, refundFor, type CancelTierId } from "@/lib/cancellation";
+import { cancelTier, daysToDeparture, pakistanToday, refundFor } from "@/lib/cancellation";
 import { SITE, whatsappLink } from "@/lib/config";
 import { formatPkr } from "@/lib/currency";
 import { daysBetween, formatDate, todayISO, tripEnd } from "@/lib/dates";
@@ -24,6 +24,7 @@ import { useToast } from "./Toast";
 import { useOpenTrip } from "./TripModalProvider";
 import { useContentTranslation } from "./ContentTranslation";
 import { useOpenQuiz } from "./TripQuiz";
+import { RefundTiers } from "./RefundPolicy";
 import { useProfile, useSignOut } from "./useProfile";
 import { WeatherLine } from "./Weather";
 
@@ -53,13 +54,6 @@ function showCancel(b: MyBooking, today: string) {
   const start = b.trips?.start_date;
   return !start || start >= today;
 }
-
-const TIER_LABEL: Record<CancelTierId, { when: DictKey; out: DictKey }> = {
-  full: { when: "dash.tier5", out: "dash.tierFull" },
-  "75": { when: "dash.tier2", out: "dash.tier75" },
-  "50": { when: "dash.tier1", out: "dash.tier50" },
-  none: { when: "dash.tier0", out: "dash.tierNone" },
-};
 
 const COLLAPSE_KEY = "wild-dash-collapsed";
 
@@ -506,11 +500,12 @@ function BookingRow({ b, onOpen }: { b: MyBooking; onOpen: () => void }) {
 }
 
 /**
- * "Cancel booking" button + confirmation dialog. Before anything happens the
- * dialog shows the whole cancellation policy with the row that applies today
- * highlighted, and the exact amount that comes back. "Keep my booking" is the
- * safe default (H1, H3, H5). On departure day it explains why online
- * cancellation is closed and points to WhatsApp instead.
+ * "Cancel booking" button + confirmation dialog, kept to the point: the one
+ * thing members need is how much comes back, shown large before anything
+ * happens. The full refund policy sits one click away, with today's tier
+ * highlighted. "Keep my booking" is the safe default (H1, H3, H5, H8). On
+ * departure day it explains why online cancellation is closed and points to
+ * WhatsApp instead.
  */
 function CancelBooking({ b }: { b: MyBooking }) {
   const { t } = useLocale();
@@ -529,7 +524,6 @@ function CancelBooking({ b }: { b: MyBooking }) {
   const tier = cancelTier(daysLeft);
   const closed = tier.id === "none";
   const money = refundFor(Number(b.amount_pkr), tier);
-  const pkr = (n: number) => formatPkr(n);
   const titleId = `cancel-${b.id}`;
   const whenLine =
     daysLeft === null ? null : daysLeft <= 0 ? t("dash.cancelWhen0") : daysLeft === 1 ? t("dash.cancelWhen1") : t("dash.cancelWhen", { n: daysLeft });
@@ -561,46 +555,35 @@ function CancelBooking({ b }: { b: MyBooking }) {
         <div className="dl dash-cancel">
           <h2 id={titleId}>{t("dash.cancelTitle")}</h2>
           <p className="dash-cancel-trip">
-            <strong>{tr(b.trips?.title ?? "")}</strong>
-            <br />
-            {tr(b.trips?.date_label)} · {b.seats_booked === 1 ? t("book.seat1") : t("book.seatsN", { n: b.seats_booked })} ·{" "}
-            {t("dash.code")}: <b dir="ltr">{b.booking_code}</b>
+            <strong>{tr(b.trips?.title ?? "")}</strong> · {tr(b.trips?.date_label)} · <b dir="ltr">{b.booking_code}</b>
           </p>
-          <section className="dash-policy" aria-labelledby={`${titleId}-policy`}>
-            <h3 id={`${titleId}-policy`}>{t("dash.policyTitle")}</h3>
-            {whenLine ? <p className="dash-policy-when">{whenLine}</p> : null}
-            <ul>
-              {CANCEL_TIERS.map((row) => {
-                const here = row.id === tier.id;
-                return (
-                  <li key={row.id} className={`tier-${row.id}`} aria-current={here ? "true" : undefined}>
-                    <span>
-                      {t(TIER_LABEL[row.id].when)}
-                      {here ? <span className="tier-you">{t("dash.tierYou")}</span> : null}
-                    </span>
-                    <span className="tier-out">{t(TIER_LABEL[row.id].out)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
           {closed ? (
-            <p className="dash-cancel-refund none">{t("dash.cancelToday")}</p>
+            <div className="dash-refund none">
+              <p className="dash-refund-big">{t("dash.tierNone")}</p>
+              <p className="dash-refund-sub">{t("dash.cancelToday")}</p>
+            </div>
           ) : (
-            <p className="dash-cancel-refund">
-              {tier.refundPct === 100
-                ? t("dash.cancelBackFull", { paid: pkr(money.paid) })
-                : t("dash.cancelBackPart", { paid: pkr(money.paid), back: pkr(money.back), pct: tier.refundPct, fee: pkr(money.fee) })}{" "}
-              {t("dash.cancelHow")}
-            </p>
+            <div className="dash-refund">
+              <p className="dash-refund-label">{t("dash.youGetBack")}</p>
+              <p className="dash-refund-big">
+                <span dir="ltr">{formatPkr(money.back)}</span>
+              </p>
+              <p className="dash-refund-sub">
+                {t("dash.refundSub", { pct: tier.refundPct, paid: formatPkr(money.paid) })}
+                {whenLine ? <> · {whenLine}</> : null}
+              </p>
+            </div>
           )}
+          <details className="dash-policy">
+            <summary>{t("footer.refunds")}</summary>
+            <RefundTiers current={tier.id} />
+          </details>
           {closed ? null : (
             <>
-              <p className="meta">{t("dash.cancelSeats")}</p>
               <label htmlFor={`${titleId}-why`}>{t("dash.cancelReason")}</label>
-              <textarea
+              <input
                 id={`${titleId}-why`}
-                rows={2}
+                type="text"
                 maxLength={300}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}

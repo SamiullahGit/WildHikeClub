@@ -795,22 +795,38 @@ html[data-motion="reduced"] .book-gate { animation: none; }
 .dash-cancel { padding-top: 26px; max-width: 520px; }
 .dash-cancel h2 { font-size: 1.5rem; margin-bottom: 12px; }
 .dash-cancel-trip { margin: 0 0 14px; line-height: 1.5; }
-.dash-cancel-refund { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; font-weight: 600; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-inline-start: 4px solid var(--brand); }
-.dash-cancel-refund.none { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-inline-start-color: var(--accent); }
-/* Cancellation policy table: every tier is listed, the one that applies today is highlighted and tagged */
-.dash-policy { margin: 0 0 12px; }
-.dash-policy h3 { font-size: 1.05rem; margin: 0 0 4px; }
-.dash-policy-when { margin: 0 0 8px; color: var(--muted); }
-.dash-policy ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.dash-policy li { display: flex; justify-content: space-between; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line); border-inline-start: 4px solid transparent; }
-.dash-policy li:first-child { border-top: 0; }
-.dash-policy .tier-out { font-weight: 700; text-align: end; }
-.dash-policy .tier-none .tier-out { color: var(--danger); }
-.dash-policy li[aria-current="true"] { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); border-inline-start-color: var(--brand); font-weight: 700; }
-.dash-policy .tier-you { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; background: var(--brand); color: var(--bi); font-size: 0.8rem; font-weight: 700; vertical-align: 1px; }
+/* Cancel dialog: one large "you get back" amount, the policy folded away underneath */
+.dash-refund { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line)); }
+.dash-refund p { margin: 0; }
+.dash-refund-label { font-weight: 600; color: var(--muted); }
+.dash-refund-big { font-size: 1.9rem; font-weight: 800; line-height: 1.2; color: var(--brand); }
+.dash-refund-sub { margin-top: 4px !important; color: var(--muted); }
+.dash-refund.none { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+.dash-refund.none .dash-refund-big { font-size: 1.25rem; color: var(--danger); }
+.dash-refund.none .dash-refund-sub { color: inherit; }
+.dash-policy { margin: 0 0 6px; }
+.dash-policy summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.dash-policy summary::-webkit-details-marker { display: none; }
+.dash-policy summary::before { content: ""; margin-inline-end: 8px; border-block: 5px solid transparent; border-inline-start: 7px solid currentColor; transition: transform 0.15s; }
+.dash-policy[open] summary::before { transform: rotate(90deg); }
+[dir="rtl"] .dash-policy[open] summary::before { transform: rotate(-90deg); }
+.dash-policy[open] summary { margin-bottom: 6px; }
+
+/* Refund tiers (cancel dialog + footer "Refund policy"); the tier that applies now is highlighted */
+.refund-tiers { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.refund-tiers li { display: flex; justify-content: space-between; align-items: center; gap: 4px 14px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line); }
+.refund-tiers li:first-child { border-top: 0; }
+.refund-tiers .tier-out { font-weight: 700; text-align: end; }
+.refund-tiers .tier-none .tier-out { color: var(--danger); }
+.refund-tiers li[aria-current="true"] { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); box-shadow: inset 4px 0 0 var(--brand); font-weight: 700; }
+[dir="rtl"] .refund-tiers li[aria-current="true"] { box-shadow: inset -4px 0 0 var(--brand); }
+.refund-policy { padding-top: 26px; max-width: 520px; }
+.refund-policy h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.refund-policy > p { margin: 0 0 12px; }
+.refund-policy > .meta { margin-top: 12px; }
 .dash-cancel .acts .btn svg { width: 18px; height: 18px; }
 .dash-cancel label { display: block; font-weight: 700; margin: 14px 0 6px; }
-.dash-cancel textarea { width: 100%; }
+.dash-cancel input[type="text"] { width: 100%; }
 
 .dash-none { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 10px; gap: 6px; }
 .dash-none > svg { width: 34px; height: 34px; color: var(--brand); }
