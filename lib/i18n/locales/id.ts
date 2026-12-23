@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Kirim pesan WhatsApp dengan kode pemesanan dan perubahan yang diinginkan. Kami pindahkan pemesanan jika jadwal lain masih ada kursi, atau jelaskan pilihan Anda.",
   "faq.7q": "Pembayaran saya ditolak. Apa yang harus dilakukan?",
   "faq.7a": "Buka Pemesanan saya untuk melihat alasannya; kami juga mengirimkannya lewat email. Biasanya bukti bayar kurang jelas atau jumlahnya tidak sesuai. Pesan lagi dengan bukti yang jelas, atau hubungi kami lewat WhatsApp.",
+  "card.departed": "Sudah berangkat · pemesanan ditutup",
+  "trip.departedMsg": "Trip ini sudah berangkat, jadi tidak bisa dipesan lagi.",
   "dash.refundTo": "Ke mana kami kirim pengembalian dana Anda?",
   "dash.refundCheck": "Periksa data ini dengan teliti. Uang Anda dikirim ke sini.",
   "dash.mBank": "Rekening bank",

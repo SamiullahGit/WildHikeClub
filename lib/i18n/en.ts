@@ -626,6 +626,8 @@ const en = {
   "faq.6a": "Message us on WhatsApp with your booking code and the change you'd like. We'll move your booking if the other departure has free seats, or explain your options.",
   "faq.7q": "My payment was rejected. What should I do?",
   "faq.7a": "Open My bookings to see the reason; we email it to you too. Usually the receipt was unclear or the amount didn't match. Book again with a clear receipt, or message us on WhatsApp and we'll help.",
+  "card.departed": "Departed · bookings closed",
+  "trip.departedMsg": "This trip has already departed, so it can no longer be booked.",
   "dash.refundTo": "Where should we send your refund?",
   "dash.refundCheck": "Please check these carefully. This is where your money goes.",
   "dash.mBank": "Bank account",

@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Napisz na WhatsApp, podając kod rezerwacji i żądaną zmianę. Przeniesiemy rezerwację, jeśli inny termin ma wolne miejsca, albo wyjaśnimy możliwości.",
   "faq.7q": "Moja płatność została odrzucona. Co robić?",
   "faq.7a": "Otwórz Moje rezerwacje, aby zobaczyć powód; wysyłamy go też e-mailem. Zwykle potwierdzenie było nieczytelne lub kwota się nie zgadzała. Zarezerwuj ponownie z czytelnym potwierdzeniem lub napisz na WhatsApp.",
+  "card.departed": "Wyjazd się odbył · rezerwacje zamknięte",
+  "trip.departedMsg": "Ta wycieczka już wyruszyła, więc nie można jej zarezerwować.",
   "dash.refundTo": "Gdzie mamy wysłać zwrot?",
   "dash.refundCheck": "Sprawdź dokładnie te dane – tu trafią Twoje pieniądze.",
   "dash.mBank": "Konto bankowe",

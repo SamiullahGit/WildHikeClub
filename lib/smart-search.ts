@@ -11,6 +11,7 @@
  */
 import { addDays, overlaps, todayISO, toISO, tripEnd } from "./dates";
 import type { Difficulty, Trip, TripType } from "./types";
+import { isBookable } from "@/lib/availability";
 
 export type WhenKind = "today" | "tomorrow" | "weekend" | "nextWeekend" | "week" | "nextWeek" | "month" | "namedMonth";
 
@@ -259,10 +260,10 @@ export function suggestQuery(trips: Trip[], displayCurrency: string): string {
   const rs = displayCurrency === "PKR" ? "" : "rs ";
   let best = "hike this month";
   let bestScore = 0;
-  for (const x of trips.filter((t) => t.seats_left > 0)) {
+  for (const x of trips.filter((t) => isBookable(t))) {
     const q = `${x.difficulty.toLowerCase()} ${x.type === "hike" ? "hike" : "tour"} under ${rs}${Math.ceil((x.pkr_price + 1) / 1000) * 1000}`;
     const found = runSearch(trips, parseQuery(q, displayCurrency), (amount) => amount).trips;
-    const open = found.filter((t) => t.seats_left > 0).length;
+    const open = found.filter((t) => isBookable(t)).length;
     const score = found.length === open ? open : 0; // every result must be bookable
     if (score > bestScore) {
       best = q;

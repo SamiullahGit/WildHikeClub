@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Rezervasyon kodunuz ve istediğiniz değişiklikle WhatsApp'tan yazın. Diğer tarihte boş yer varsa rezervasyonu taşırız, yoksa seçeneklerinizi anlatırız.",
   "faq.7q": "Ödemem reddedildi. Ne yapmalıyım?",
   "faq.7a": "Nedenini görmek için Rezervasyonlarım'ı açın; e-postayla da göndeririz. Genellikle dekont okunaksızdır ya da tutar uyuşmaz. Net bir dekontla yeniden rezervasyon yapın veya WhatsApp'tan yazın.",
+  "card.departed": "Yola çıktı · rezervasyon kapalı",
+  "trip.departedMsg": "Bu gezi zaten yola çıktı, artık rezervasyon yapılamaz.",
   "dash.refundTo": "İadenizi nereye gönderelim?",
   "dash.refundCheck": "Bu bilgileri dikkatle kontrol edin; paranız buraya gönderilecek.",
   "dash.mBank": "Banka hesabı",

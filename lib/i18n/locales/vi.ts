@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Nhắn WhatsApp kèm mã đặt chỗ và thay đổi bạn muốn. Chúng tôi sẽ chuyển đặt chỗ nếu chuyến khác còn chỗ, hoặc giải thích các lựa chọn.",
   "faq.7q": "Thanh toán của tôi bị từ chối. Tôi nên làm gì?",
   "faq.7a": "Mở Đặt chỗ của tôi để xem lý do; chúng tôi cũng gửi qua email. Thường là biên lai không rõ hoặc số tiền không khớp. Hãy đặt lại với biên lai rõ ràng, hoặc nhắn WhatsApp để được hỗ trợ.",
+  "card.departed": "Đã khởi hành · ngừng nhận đặt chỗ",
+  "trip.departedMsg": "Chuyến này đã khởi hành nên không thể đặt chỗ nữa.",
   "dash.refundTo": "Chúng tôi nên chuyển tiền hoàn lại đến đâu?",
   "dash.refundCheck": "Vui lòng kiểm tra kỹ. Tiền của bạn sẽ được chuyển vào đây.",
   "dash.mBank": "Tài khoản ngân hàng",

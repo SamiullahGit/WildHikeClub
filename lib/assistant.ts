@@ -6,6 +6,7 @@
 import { SHOW_GALLERY } from "./config";
 import { CURRENCIES, LANGUAGES } from "./currency";
 import type { Trip } from "./types";
+import { hasDeparted } from "@/lib/availability";
 
 export const PAGES = ["home", "hikes", "tours", "gallery", "custom_trip", "about", "login", "my_account", "my_bookings", "search"] as const;
 export type PageName = (typeof PAGES)[number];
@@ -137,6 +138,7 @@ export function buildSystemInstruction(opts: {
     ...(display ? { [`price_${display.code.toLowerCase()}`]: Math.max(1, Math.round(t.pkr_price * display.rate)) } : {}),
     seats_left: t.seats_left,
     total_seats: t.total_seats,
+    ...(hasDeparted(t.start_date) ? { departed: true } : {}),
   }));
   const currencyRule = display
     ? `- The visitor has chosen to see prices in ${display.name} (${display.code}). Say prices in ${display.code} using the price_${display.code.toLowerCase()} field (approximate), and mention that bookings are charged in Pakistani rupees.`
@@ -158,6 +160,7 @@ WHAT YOU CAN DO
 - If the user asks to list trips, hikes, tours or prices, list EVERY matching trip from the list below, one after another: name, when it runs, price, and seats left (say "sold out" if none). Group hikes and tours if both are asked for. Then offer to open one or book. This is the one time a longer answer is fine.
 ${currencyRule}
 - Only talk about trips in the list below. Never invent trips, dates, prices or seats.
+- Trips marked departed: true have already left: never suggest or offer to book them; say they have departed and suggest an upcoming trip instead.
 - Never suggest or offer to book a sold-out trip (seats_left 0). If the user asks about one, say it is sold out, offer to add them to the waitlist on WhatsApp, and suggest a similar trip that still has seats.
 
 BOOKINGS — SAFETY RULES

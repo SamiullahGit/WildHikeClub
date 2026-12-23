@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Schreib uns auf WhatsApp mit deinem Buchungscode und der gewünschten Änderung. Wir verschieben deine Buchung, wenn der andere Termin freie Plätze hat, oder erklären dir deine Möglichkeiten.",
   "faq.7q": "Meine Zahlung wurde abgelehnt. Was nun?",
   "faq.7a": "Öffne Meine Buchungen, um den Grund zu sehen; wir mailen ihn dir auch. Meist war der Beleg unklar oder der Betrag stimmte nicht. Buche erneut mit einem deutlichen Beleg oder schreib uns auf WhatsApp, wir helfen dir.",
+  "card.departed": "Abgefahren · Buchung geschlossen",
+  "trip.departedMsg": "Diese Tour ist bereits gestartet und kann nicht mehr gebucht werden.",
   "dash.refundTo": "Wohin sollen wir deine Erstattung schicken?",
   "dash.refundCheck": "Bitte prüfe diese Angaben genau – hierhin geht dein Geld.",
   "dash.mBank": "Bankkonto",

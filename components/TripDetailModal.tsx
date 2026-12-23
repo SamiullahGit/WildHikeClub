@@ -15,6 +15,7 @@ import { Price } from "./Price";
 import { useSessionUser } from "./useSessionUser";
 import { WeatherPanel } from "./Weather";
 import { useContentTranslation } from "./ContentTranslation";
+import { hasDeparted, isBookable } from "@/lib/availability";
 
 type Step = "details" | "book" | "done";
 type BookingResult = { bookingCode: string; amountLabel: string };
@@ -69,7 +70,8 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   const router = useRouter();
   const pathname = usePathname();
   const prefill = options?.prefill;
-  const [step, setStep] = useState<Step>(options?.book && trip.seats_left > 0 ? "book" : "details");
+  const departed = hasDeparted(trip.start_date);
+  const [step, setStep] = useState<Step>(options?.book && isBookable(trip) ? "book" : "details");
   const formRef = useRef<HTMLFormElement>(null);
   const [result, setResult] = useState<BookingResult | null>(null);
 
@@ -78,7 +80,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
   // Sold out: offer a waitlist and trips that still have seats, instead of a dead end (H5).
   const allTrips = useAllTrips();
   const openTrip = useOpenTrip();
-  const similar = soldOut ? similarOpenTrips(trip, allTrips) : [];
+  const similar = soldOut || departed ? similarOpenTrips(trip, allTrips) : [];
 
   // Form state
   const [name, setName] = useState(prefill?.name ?? "");
@@ -371,7 +373,7 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
           ))}
         </>
       ) : null}
-      {soldOut && similar.length ? (
+      {similar.length ? (
         <>
           <h4>{t("trip.similar")}</h4>
           <ul className="similar-trips">
@@ -401,14 +403,14 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
             </span>
           </div>
           <p className="meta" style={{ margin: "2px 0 0" }}>
-            {soldOut ? t("trip.soldOutMsg") : t("trip.spotsOf", { n: trip.seats_left, total: trip.total_seats })}
+            {departed ? t("trip.departedMsg") : soldOut ? t("trip.soldOutMsg") : t("trip.spotsOf", { n: trip.seats_left, total: trip.total_seats })}
           </p>
         </div>
         <div className="acts">
           <button className="btn g" type="button" onClick={onClose}>
             {t("common.close")}
           </button>
-          {soldOut ? (
+          {departed ? null : soldOut ? (
             <a
               className="btn"
               href={whatsappLink(SITE.whatsappNumber, `Hi WILD! ${trip.title} (${trip.date_label}) is sold out. Please add me to the waitlist and message me if a seat opens up.`)}

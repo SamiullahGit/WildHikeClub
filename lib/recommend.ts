@@ -8,6 +8,7 @@
  */
 import { addDays, daysBetween, todayISO } from "./dates";
 import type { Difficulty, Trip } from "./types";
+import { isBookable } from "@/lib/availability";
 
 export type Answers = {
   fitness: "beginner" | "some" | "experienced" | null;
@@ -41,7 +42,7 @@ const SCENERY: Record<NonNullable<Answers["scenery"]>, RegExp> = {
 
 export function recommend(trips: Trip[], a: Answers, today = todayISO()): Recommendation[] {
   return trips
-    .filter((t) => t.seats_left > 0)
+    .filter((t) => isBookable(t))
     .map((trip) => {
       let score = 0;
       const reasons: Reason[] = [];

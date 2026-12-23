@@ -7,6 +7,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import type { PaymentMethod, Trip } from "@/lib/types";
 import { TripDetailModal } from "./TripDetailModal";
 import { useSessionUser } from "./useSessionUser";
+import { isBookable } from "@/lib/availability";
 
 /** Optional: open straight on the booking form, pre-filled (used by the voice assistant). */
 export type OpenTripOptions = {
@@ -76,7 +77,7 @@ function ReserveFromLink({ openTrip }: { openTrip: OpenTrip }) {
       const query = rest.toString();
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
       // Signed in -> straight to the booking form; otherwise just show the trip.
-      if (trip) openTrip(trip, { book: Boolean(user) && trip.seats_left > 0 });
+      if (trip) openTrip(trip, { book: Boolean(user) && isBookable(trip) });
     })();
     return () => {
       cancelled = true;

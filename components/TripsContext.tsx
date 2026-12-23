@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { Trip } from "@/lib/types";
+import { isBookable } from "@/lib/availability";
 
 /**
  * All published trips, shared with client components that need to look one
@@ -21,7 +22,7 @@ const RANK = { Easy: 0, Moderate: 1, Challenging: 2 } as const;
 export function similarOpenTrips(trip: Trip, trips: Trip[], limit = 3): Trip[] {
   const day = (d: string | null) => (d ? Date.parse(d) / 864e5 : Number.POSITIVE_INFINITY);
   return trips
-    .filter((x) => x.id !== trip.id && x.seats_left > 0)
+    .filter((x) => x.id !== trip.id && isBookable(x))
     .map((x) => ({
       x,
       cost:

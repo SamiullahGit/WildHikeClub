@@ -101,7 +101,7 @@ export const FALLBACK_TRIPS: Trip[] = [
   {
     id: "miranjani-summit", slug: "miranjani-summit", type: "hike",
     title: "Miranjani Summit (9,816 ft)", region: "Galiyat", days: 1, difficulty: "Challenging",
-    date_label: "Sat, Jan 9 · 6:30 AM", start_date: "2027-01-09", seats_left: 4, total_seats: 15,
+    date_label: "Sat, Dec 19 · 6:30 AM", start_date: "2026-12-19", seats_left: 4, total_seats: 15,
     pkr_price: 4900, old_pkr_price: 5600, image_url: IMAGES.miranjani,
     summary: "Highest peak in the Galiyat range offering clear-day views of Nanga Parbat and Tarbela Dam.",
     itinerary: [

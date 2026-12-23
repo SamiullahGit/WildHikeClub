@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Skriv till oss på WhatsApp med bokningskoden och ändringen du vill göra. Vi flyttar bokningen om den andra avgången har lediga platser, annars förklarar vi dina alternativ.",
   "faq.7q": "Min betalning avvisades. Vad gör jag?",
   "faq.7a": "Öppna Mina bokningar för att se orsaken; vi mejlar den också. Oftast var kvittot otydligt eller beloppet stämde inte. Boka igen med ett tydligt kvitto eller skriv till oss på WhatsApp.",
+  "card.departed": "Avrest · bokningen stängd",
+  "trip.departedMsg": "Den här resan har redan gått och kan inte längre bokas.",
   "dash.refundTo": "Vart ska vi skicka din återbetalning?",
   "dash.refundCheck": "Kontrollera uppgifterna noga – hit skickas dina pengar.",
   "dash.mBank": "Bankkonto",

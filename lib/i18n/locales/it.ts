@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Scrivici su WhatsApp con il codice di prenotazione e la modifica desiderata. Spostiamo la prenotazione se l'altra partenza ha posti liberi, altrimenti ti spieghiamo le opzioni.",
   "faq.7q": "Il mio pagamento è stato rifiutato. Cosa faccio?",
   "faq.7a": "Apri Le mie prenotazioni per vedere il motivo; te lo inviamo anche via email. Di solito la ricevuta non era chiara o l'importo non corrispondeva. Prenota di nuovo con una ricevuta chiara o scrivici su WhatsApp.",
+  "card.departed": "Partito · prenotazioni chiuse",
+  "trip.departedMsg": "Questo viaggio è già partito, quindi non si può più prenotare.",
   "dash.refundTo": "Dove inviamo il tuo rimborso?",
   "dash.refundCheck": "Controlla bene questi dati: qui arriveranno i tuoi soldi.",
   "dash.mBank": "Conto bancario",

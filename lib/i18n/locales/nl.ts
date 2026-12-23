@@ -609,6 +609,8 @@ const dict: Dict = {
   "faq.6a": "Stuur ons een WhatsApp met je boekingscode en de gewenste wijziging. We verplaatsen je boeking als de andere vertrekdatum vrije plaatsen heeft, of leggen je opties uit.",
   "faq.7q": "Mijn betaling is afgewezen. Wat nu?",
   "faq.7a": "Open Mijn boekingen om de reden te zien; we mailen die ook. Meestal was het betaalbewijs onduidelijk of klopte het bedrag niet. Boek opnieuw met een duidelijk bewijs, of app ons en we helpen je.",
+  "card.departed": "Vertrokken · boeken gesloten",
+  "trip.departedMsg": "Deze reis is al vertrokken en kan niet meer worden geboekt.",
   "dash.refundTo": "Waar moeten we je terugbetaling naartoe sturen?",
   "dash.refundCheck": "Controleer deze gegevens goed: hier komt je geld terecht.",
   "dash.mBank": "Bankrekening",

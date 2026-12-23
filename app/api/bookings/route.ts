@@ -5,6 +5,7 @@ import { SUPPORTED_CURRENCY_CODES, convertFromPkr } from "@/lib/currency";
 import { getRates } from "@/lib/rates";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
 import type { BookingInsert, PaymentMethod } from "@/lib/types";
+import { hasDeparted } from "@/lib/availability";
 
 export const runtime = "nodejs";
 
@@ -72,10 +73,11 @@ export async function POST(req: NextRequest) {
 
   const { data: trip, error: tripErr } = await admin
     .from("trips")
-    .select("id, slug, pkr_price, seats_left, is_published")
+    .select("id, slug, pkr_price, seats_left, is_published, start_date")
     .eq("id", tripId)
     .maybeSingle();
   if (tripErr || !trip || !trip.is_published) return bad("This trip is no longer available.", 404);
+  if (hasDeparted(trip.start_date)) return bad("This trip has already departed, so it can no longer be booked.", 409);
   if (trip.seats_left < seats) {
     return bad(trip.seats_left === 0 ? "Sorry, this departure just sold out." : `Only ${trip.seats_left} seat(s) left.`, 409);
   }

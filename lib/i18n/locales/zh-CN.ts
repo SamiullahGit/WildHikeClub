@@ -625,6 +625,8 @@ const dict: Dict = {
   "faq.6a": "请通过 WhatsApp 发送预订编号和想要的更改。若其他班期有空位，我们会为您调整，否则会说明可选方案。",
   "faq.7q": "我的付款被拒绝了，怎么办？",
   "faq.7a": "打开“我的预订”查看原因，我们也会发邮件告知。通常是凭证不清晰或金额不符。请用清晰的凭证重新预订，或通过 WhatsApp 联系我们。",
+  "card.departed": "已出发 · 停止预订",
+  "trip.departedMsg": "该行程已出发，无法再预订。",
   "dash.refundTo": "退款应转到哪里？",
   "dash.refundCheck": "请仔细核对，退款将转入此账户。",
   "dash.mBank": "银行账户",
