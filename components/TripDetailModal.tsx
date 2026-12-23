@@ -281,9 +281,14 @@ function TripDetailBody({ trip, options, onClose }: { trip: Trip; options?: Open
             <div className="pay-box">
               <strong>{t("pay.accountTitle")}</strong> {PAYMENT.accountTitle}
               <br />
-              <strong>IBAN:</strong> <span dir="ltr">{PAYMENT.iban}</span>
+              <strong>JazzCash / Raast ID:</strong> <span dir="ltr">{PAYMENT.raastId}</span>
               <br />
-              <strong>Raast ID:</strong> <span dir="ltr">{PAYMENT.raastId}</span>
+              {PAYMENT.iban ? (
+                <>
+                  <strong>IBAN:</strong> <span dir="ltr">{PAYMENT.iban}</span>
+                  <br />
+                </>
+              ) : null}
               <br />
               <span className="meta">{t("pay.policyText")}</span>
             </div>

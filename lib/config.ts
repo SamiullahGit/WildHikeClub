@@ -30,10 +30,27 @@ export const SITE = {
   whatsappNumber: whatsappFromEnv(),
 };
 
+/** The club's JazzCash account, which is also its Raast ID: the official WhatsApp number in local form. */
+const OFFICIAL_JAZZCASH = "03135224679";
+
+/** Raast ID / JazzCash number from the environment; the old 03000000000 placeholder falls back to the real one. */
+function raastFromEnv(): string {
+  let digits = (process.env.NEXT_PUBLIC_PAYMENT_RAAST_ID ?? "").replace(/\D/g, "");
+  if (digits.startsWith("92")) digits = "0" + digits.slice(2);
+  return /^03\d{9}$/.test(digits) && !/^030{9}$/.test(digits) ? digits : OFFICIAL_JAZZCASH;
+}
+
+/** A real Pakistani IBAN (PK + 2 check digits + 4-letter bank code + 16 digits), or "" so none is shown. */
+function ibanFromEnv(): string {
+  const v = (process.env.NEXT_PUBLIC_PAYMENT_IBAN ?? "").replace(/\s/g, "").toUpperCase();
+  return /^PK\d{2}[A-Z]{4}\d{16}$/.test(v) && !v.startsWith("PK00") ? v : "";
+}
+
 export const PAYMENT = {
   accountTitle: process.env.NEXT_PUBLIC_PAYMENT_ACCOUNT_TITLE || "WILD Hike Club",
-  iban: process.env.NEXT_PUBLIC_PAYMENT_IBAN || "PK00WILD0000123456789",
-  raastId: process.env.NEXT_PUBLIC_PAYMENT_RAAST_ID || "03000000000",
+  /** Empty while no real bank account is set up: the booking form then shows only JazzCash / Raast. */
+  iban: ibanFromEnv(),
+  raastId: raastFromEnv(),
   policy: "50% advance to confirm your seat. Refund if you cancel: 5+ days before departure, full refund; 2–4 days, 75%; 1 day, 50%; no online cancellation on the day.",
 };
 
